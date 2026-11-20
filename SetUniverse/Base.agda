@@ -133,3 +133,31 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
     field
       BoolU   : U
       BoolIso : Iso (El BoolU) Bool
+
+  -- An internal universe: a code `Univ` whose elements decode to codes.  On
+  -- its own this is no constraint (any code with any map will do); what makes
+  -- it a universe is closure under the type formers, `hasUniverseΠ` and
+  -- `hasUniverseΣ` below (cf. Angiuli–Gratzer, Structure 6.4.17).
+  record hasUniverse : Type (ℓ-max ℓU ℓEl) where
+    field
+      Univ   : U
+      decode : El Univ → U
+
+  module _ (𝒰 : hasUniverse) where
+    open hasUniverse 𝒰
+
+    -- the internal universe is closed under Π
+    record hasUniverseΠ (P : hasΠ) : Type (ℓ-max ℓU ℓEl) where
+      open hasΠ P
+      field
+        piU        : (c : El Univ) → (El (decode c) → El Univ) → El Univ
+        decode-piU : (c : El Univ) (d : El (decode c) → El Univ)
+                   → decode (piU c d) ≡ PiU (decode c) (λ x → decode (d x))
+
+    -- the internal universe is closed under Σ
+    record hasUniverseΣ (S : hasΣ) : Type (ℓ-max ℓU ℓEl) where
+      open hasΣ S
+      field
+        sigU        : (c : El Univ) → (El (decode c) → El Univ) → El Univ
+        decode-sigU : (c : El Univ) (d : El (decode c) → El Univ)
+                    → decode (sigU c d) ≡ SigmaU (decode c) (λ x → decode (d x))

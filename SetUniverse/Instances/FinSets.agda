@@ -8,6 +8,7 @@ open import Cubical.Data.Unit
 open import Cubical.Data.SumFin
 open import Cubical.Data.Nat
 open import Cubical.Data.Bool using (Bool ; true ; false ; Bool→Type)
+open import Cubical.Data.Nat.Properties using (+-zero ; ·-identityʳ)
 
 open import SetUniverse.Base
 
@@ -51,3 +52,45 @@ module _ where
   hasEqℕ : hasEq SetUniverseℕ
   hasEqℕ .hasEq.EqU n a b   = Bool→ℕ (SumFin≡ n a b)
   hasEqℕ .hasEq.EqIso n a b = equivToIso (compEquiv (Bool→ℕ≃ _) (invEquiv (SumFin≡≃ n a b)))
+
+  -- | The decidable propositions form an internal universe: codes `Fin 2`,
+  -- decoding to the sizes `0` and `1`.  Π and Σ over a proposition are
+  -- computed by cases on it: over `0` they are `1` and `0`, over `1` they are
+  -- the single fibre.
+  decodeProp : Fin 2 → ℕ
+  decodeProp fzero        = 0
+  decodeProp (fsuc fzero) = 1
+
+  hasUniverseℕ : hasUniverse SetUniverseℕ
+  hasUniverseℕ .hasUniverse.Univ   = 2
+  hasUniverseℕ .hasUniverse.decode = decodeProp
+
+  piProp : (c : Fin 2) → (Fin (decodeProp c) → Fin 2) → Fin 2
+  piProp fzero        _ = fsuc fzero
+  piProp (fsuc fzero) d = d fzero
+
+  -- `piProp` decodes to the product of the decodings
+  decode-piProp : (c : Fin 2) (d : Fin (decodeProp c) → Fin 2)
+                → -------------------------------------------------------------
+                  decodeProp (piProp c d) ≡ totalProd (λ x → decodeProp (d x))
+  decode-piProp fzero        _ = refl
+  decode-piProp (fsuc fzero) d = sym (·-identityʳ (decodeProp (d fzero)))
+
+  sigProp : (c : Fin 2) → (Fin (decodeProp c) → Fin 2) → Fin 2
+  sigProp fzero        _ = fzero
+  sigProp (fsuc fzero) d = d fzero
+
+  -- `sigProp` decodes to the sum of the decodings
+  decode-sigProp : (c : Fin 2) (d : Fin (decodeProp c) → Fin 2)
+                 → -----------------------------------------------------------
+                   decodeProp (sigProp c d) ≡ totalSum (λ x → decodeProp (d x))
+  decode-sigProp fzero        _ = refl
+  decode-sigProp (fsuc fzero) d = sym (+-zero (decodeProp (d fzero)))
+
+  hasUniverseΠℕ : hasUniverseΠ SetUniverseℕ hasUniverseℕ hasΠℕ
+  hasUniverseΠℕ .hasUniverseΠ.piU        = piProp
+  hasUniverseΠℕ .hasUniverseΠ.decode-piU = decode-piProp
+
+  hasUniverseΣℕ : hasUniverseΣ SetUniverseℕ hasUniverseℕ hasΣℕ
+  hasUniverseΣℕ .hasUniverseΣ.sigU        = sigProp
+  hasUniverseΣℕ .hasUniverseΣ.decode-sigU = decode-sigProp

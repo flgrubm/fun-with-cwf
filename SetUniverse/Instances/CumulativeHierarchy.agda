@@ -1,3 +1,4 @@
+{-# OPTIONS --lossy-unification #-}
 module SetUniverse.Instances.CumulativeHierarchy where
 
 open import Cubical.Foundations.Prelude
@@ -12,7 +13,10 @@ open import Cubical.Data.Sigma
 open import SetUniverse.Instances.IterativeSets renaming ( SetUniverseV to SetUniverseV⁰
                                                           ; hasUnitV     to hasUnitV⁰
                                                           ; hasΣV        to hasΣV⁰
-                                                          ; hasΠV        to hasΠV⁰ )
+                                                          ; hasΠV        to hasΠV⁰
+                                                          ; hasUniverseV  to hasUniverseV⁰
+                                                          ; hasUniverseΠV to hasUniverseΠV⁰
+                                                          ; hasUniverseΣV to hasUniverseΣV⁰ )
 open import SetUniverse.Base
 
 -- The set universe instance for the cumulative hierarchy.  It is the
@@ -60,4 +64,28 @@ module _ {ℓ : Level} where
   hasΣV : hasΣ SetUniverseV
   hasΣV = transportStructure hasΣ (hasΣV⁰ ℓ)
 
-  -- TODO: implement hasΠV : hasΠ SetUniverseV, this is a bit more tedious but should be easy using the SIP
+  hasΠV : hasΠ SetUniverseV
+  hasΠV = transportStructure hasΠ (hasΠV⁰ ℓ)
+
+-- The internal universe at a successor level depends on the universe and,
+-- through its closure, on Π and Σ: transport all of them together.
+-- (Without `--lossy-unification` this block exhausts memory, as the V⁰
+-- universe does.)
+module _ {ℓ : Level} where
+  private
+    UnivStructure : SetUniverse (ℓ-suc (ℓ-suc ℓ)) (ℓ-suc ℓ) → Type (ℓ-suc (ℓ-suc ℓ))
+    UnivStructure SU = Σ[ 𝒰 ∈ hasUniverse SU ] Σ[ P ∈ hasΠ SU ] Σ[ S ∈ hasΣ SU ]
+                         hasUniverseΠ SU 𝒰 P × hasUniverseΣ SU 𝒰 S
+
+    univStructureV : UnivStructure (SetUniverseV {ℓ-suc ℓ})
+    univStructureV = transportStructure {ℓ-suc ℓ} UnivStructure
+      (hasUniverseV⁰ ℓ , hasΠV⁰ (ℓ-suc ℓ) , hasΣV⁰ (ℓ-suc ℓ) , hasUniverseΠV⁰ ℓ , hasUniverseΣV⁰ ℓ)
+
+  hasUniverseV : hasUniverse (SetUniverseV {ℓ-suc ℓ})
+  hasUniverseV = univStructureV .fst
+
+  hasUniverseΠV : hasUniverseΠ SetUniverseV hasUniverseV (hasΠV {ℓ-suc ℓ})
+  hasUniverseΠV = univStructureV .snd .snd .snd .fst
+
+  hasUniverseΣV : hasUniverseΣ SetUniverseV hasUniverseV (hasΣV {ℓ-suc ℓ})
+  hasUniverseΣV = univStructureV .snd .snd .snd .snd

@@ -34,3 +34,15 @@ module _ (ℓ : Level) where
   hasΠUnit .hasΠ.PiIso _ _ .Iso.sec _ _ _ = tt*
   hasΠUnit .hasΠ.PiIso _ _ .Iso.ret tt* = refl
 
+  -- the universe is again the unit type, and everything decodes to `tt*`
+  hasUniverseUnit : hasUniverse Unit-SetUniverse
+  hasUniverseUnit .hasUniverse.Univ     = tt*
+  hasUniverseUnit .hasUniverse.decode _ = tt*
+
+  hasUniverseΠUnit : hasUniverseΠ Unit-SetUniverse hasUniverseUnit hasΠUnit
+  hasUniverseΠUnit .hasUniverseΠ.piU _ _        = tt*
+  hasUniverseΠUnit .hasUniverseΠ.decode-piU _ _ = refl
+
+  hasUniverseΣUnit : hasUniverseΣ Unit-SetUniverse hasUniverseUnit hasΣUnit
+  hasUniverseΣUnit .hasUniverseΣ.sigU _ _        = tt*
+  hasUniverseΣUnit .hasUniverseΣ.decode-sigU _ _ = refl

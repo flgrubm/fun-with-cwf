@@ -1,4 +1,4 @@
-module Utils.TarskiHEq where
+module Utils.SetUniverseHEq where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -6,9 +6,9 @@ open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 
-open import TarskiUniverse.Base
+open import SetUniverse.Base
 
--- | Heterogeneous equality of elements of a Tarski universe.
+-- | Heterogeneous equality of elements of a set universe.
 --
 -- An element together with its code is a point of the total space `∫El`.
 -- Codes and elements form sets, so a path there is as good as a path of
@@ -16,10 +16,10 @@ open import TarskiUniverse.Base
 -- of equations between elements of different (but equal) codes can thus be
 -- written as an ordinary path composite and turned into a `PathP` only at
 -- the end.  Together with the Σ-lemmas below this is what the CwF of
--- families in a Tarski universe needs to reason about elements of
+-- families in a set universe needs to reason about elements of
 -- `El (Sigma Γ A)`, which are pairs only up to `SigmaIso`.
-module TarskiHEq {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
+module SetUniverseHEq {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
+  open SetUniverse SU
 
   ∫El : Type (ℓ-max ℓU ℓEl)
   ∫El = Σ U El

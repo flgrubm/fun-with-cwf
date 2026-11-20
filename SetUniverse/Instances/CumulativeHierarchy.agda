@@ -67,10 +67,12 @@ module _ {ℓ : Level} where
   hasΠV : hasΠ SetUniverseV
   hasΠV = transportStructure hasΠ (hasΠV⁰ ℓ)
 
--- The internal universe at a successor level depends on the universe and,
--- through its closure, on Π and Σ: transport all of them together.
--- (Without `--lossy-unification` this block exhausts memory, as the V⁰
--- universe does.)
+-- The internal universe of V at a successor level.  `hasUniverseΠ` and
+-- `hasUniverseΣ` are stated over a universe, a Π and a Σ, so the five
+-- structures are transported as one tuple.  Its Π and Σ components are
+-- definitionally `hasΠV` and `hasΣV`; the types of `hasUniverseΠV` and
+-- `hasUniverseΣV` rely on this.  (Without `--lossy-unification` this block
+-- exhausts memory.)
 module _ {ℓ : Level} where
   private
     UnivStructure : SetUniverse (ℓ-suc (ℓ-suc ℓ)) (ℓ-suc ℓ) → Type (ℓ-suc (ℓ-suc ℓ))

@@ -12,7 +12,8 @@ open import Cubical.Data.Sigma
 open import SetUniverse.Instances.IterativeSets renaming ( SetUniverseV to SetUniverseV⁰
                                                           ; hasUnitV     to hasUnitV⁰
                                                           ; hasΣV        to hasΣV⁰
-                                                          ; hasΠV        to hasΠV⁰ )
+                                                          ; hasΠV        to hasΠV⁰
+                                                          ; hasWV        to hasWV⁰ )
 open import SetUniverse.Base
 
 -- The set universe instance for the cumulative hierarchy.  It is the
@@ -61,3 +62,6 @@ module _ {ℓ : Level} where
   hasΣV = transportStructure hasΣ (hasΣV⁰ ℓ)
 
   -- TODO: implement hasΠV : hasΠ SetUniverseV, this is a bit more tedious but should be easy using the SIP
+
+  hasWV : hasW SetUniverseV
+  hasWV = transportStructure hasW (hasWV⁰ ℓ)

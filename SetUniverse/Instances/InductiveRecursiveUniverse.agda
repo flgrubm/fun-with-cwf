@@ -33,3 +33,5 @@ module _ {ℓ : Level} where
   hasEqIR .hasEq.EqU         = EqC
   hasEqIR .hasEq.EqIso A a b = idIso
 
+  -- No `hasW`: every `El` is contractible, but W with one label and one
+  -- branch is empty.

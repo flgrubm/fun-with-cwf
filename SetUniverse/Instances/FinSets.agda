@@ -51,3 +51,6 @@ module _ where
   hasEqℕ : hasEq SetUniverseℕ
   hasEqℕ .hasEq.EqU n a b   = Bool→ℕ (SumFin≡ n a b)
   hasEqℕ .hasEq.EqIso n a b = equivToIso (compEquiv (Bool→ℕ≃ _) (invEquiv (SumFin≡≃ n a b)))
+
+  -- No `hasW`: a W-type of finite sets need not be finite (W with labels
+  -- `Fin 2` and branchings `Fin 0`, `Fin 1` is ℕ).

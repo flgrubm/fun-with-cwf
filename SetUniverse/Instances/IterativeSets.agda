@@ -11,6 +11,7 @@ open import Cubical.Data.IterativeSets.Unit
 open import Cubical.Data.IterativeSets.Identity
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
+open import Cubical.Data.IterativeSets.W
 
 open import SetUniverse.Base
 
@@ -45,3 +46,8 @@ module _ (ℓ : Level) where
   hasBoolV : hasBool SetUniverseV
   hasBoolV .hasBool.BoolU   = bool⁰
   hasBoolV .hasBool.BoolIso = invIso LiftIso
+
+  -- `El⁰ (W⁰ A B)` is `W (El⁰ A) (El⁰ ∘ B)` by definition.
+  hasWV : hasW SetUniverseV
+  hasWV .hasW.WU       = W⁰
+  hasWV .hasW.WIso _ _ = idIso

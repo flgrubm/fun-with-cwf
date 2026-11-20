@@ -6,7 +6,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Sigma
-open import Cubical.Data.W.W using (sup-W) renaming (W to 𝕎)
+open import Cubical.Data.W.W using () renaming (W to 𝕎)
 open import Cubical.Data.Unit
 
 -- A "set universe" is a set U of codes with a decoding function
@@ -142,6 +142,3 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
       WU   : (A : U) (B : El A → U) → U
       WIso : (A : U) (B : El A → U)
            → Iso (El (WU A B)) (𝕎 (El A) (λ a → El (B a)))
-
-    supW : {A : U} {B : El A → U} (a : El A) → (El (B a) → El (WU A B)) → El (WU A B)
-    supW a f = WIso _ _ .inv (sup-W a (λ b → WIso _ _ .fun (f b)))

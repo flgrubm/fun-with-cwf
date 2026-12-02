@@ -33,7 +33,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (cwf : A
       --             (F : Tm Γ (ΠTy A B))
       --             (σ : Δ ⟶ Γ)
       --           → {!ΠTmIso A B .fun F [ σ ⁺ ]Tm!}
-                     
+
       ΠTmIsoInvNat : (A : Ty Γ)
                   (B : Ty (Γ ▹ A))
                   (f : Tm (Γ ▹ A) B)

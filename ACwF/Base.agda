@@ -158,6 +158,21 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
          → PathP (λ i → Tm Γ (e i)) (subst⁻ (Tm Γ) e x) x
     coeP {Γ = Γ} e x = symP (subst-filler (Tm Γ) (sym e) x)
 
+
+    -- weakening a term and instantiating the new variable gives the term back
+    [p][⟨⟩]Tm : {A B : Ty Γ} (b : Tm Γ B) (a : Tm Γ A)
+              → PathP (λ i → Tm Γ ([p][⟨⟩]Ty B a i)) (b [ p {A = A} ]Tm [ ⟨ a ⟩ ]Tm) b
+    [p][⟨⟩]Tm b a =
+      reindex (symP ([][]Tm b ⟨ a ⟩ p) ∙Tm (λ i → b [ p∘⟨⟩≡id a i ]Tm) ∙Tm [id]Tm b)
+
+    -- weakening a term commutes with weakening a substitution
+    [p][⁺]Tm : {A B : Ty Γ} (b : Tm Γ B) (σ : Δ ⟶ Γ)
+             → PathP (λ i → Tm (Δ ▹ A [ σ ]Ty) ([p][⁺]Ty B σ i))
+                     (b [ p {A = A} ]Tm [ σ ⁺ ]Tm) (b [ σ ]Tm [ p ]Tm)
+    [p][⁺]Tm b σ =
+      reindex (symP ([][]Tm b (σ ⁺) p) ∙Tm (λ i → b [ p∘⁺ σ i ]Tm) ∙Tm [][]Tm b p σ)
+
+
   open CwF
 
   -- | Two CwFs on the same base category are equal as soon as their

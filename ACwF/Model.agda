@@ -18,10 +18,13 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   -- A model of type theory with Π, Σ, ⊥, Unit, Bool and intensional identity types
   record Model (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
+
+    no-eta-equality
+
     field
       cwf   : CwF ℓTy ℓTm
-      Πs    : Π-Structure C cwf
-      Σs    : Σ-Structure C cwf
+      Πs    : Π-Structure cwf
+      Σs    : Σ-Structure cwf
       ⊥s    : ⊥-Structure cwf
       Units : Unit-Structure cwf
       Bools : Bool-Structure cwf
@@ -30,7 +33,7 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     open CwF cwf public
     open Π-Structure Πs public
     open Σ-Structure Σs public
-    open ⊥-Structure ⊥s public renaming (_↑ to _↑⊥)
+    open ⊥-Structure ⊥s public
     open Unit-Structure Units public
-    open Bool-Structure Bools public renaming (_↑ to _↑Bool)
+    open Bool-Structure Bools public
     open Id-Structure Ids public

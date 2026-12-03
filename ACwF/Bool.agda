@@ -21,6 +21,9 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     Θ Δ Γ : Ctx
 
   record Bool-Structure : Type level where
+
+    no-eta-equality
+
     field
       BoolTy : Ty Γ
       BoolTyNat : (σ : Δ ⟶ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
@@ -31,8 +34,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     BoolCases : ∀ A → Tm (Γ ▹ BoolTy) A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
     BoolCases A a = a [ ⟨ Btrue ⟩ ]Tm , a [ ⟨ Bfalse ⟩ ]Tm
 
-    _↑ : (σ : Δ ⟶ Γ) → Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
-    σ ↑ = subst (λ X → _ ▹ X ⟶ _ ▹ BoolTy) (BoolTyNat σ) (σ ⁺)
+    _↑Bool : (σ : Δ ⟶ Γ) → Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
+    σ ↑Bool = subst (λ X → _ ▹ X ⟶ _ ▹ BoolTy) (BoolTyNat σ) (σ ⁺)
     field
       Bool-elim : ∀ A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty) → Tm (Γ ▹ BoolTy) A
       Bool-elimβ : ∀ A → section (BoolCases {Γ} A) (Bool-elim A)
@@ -43,11 +46,15 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       -- `elim (t, f) [σ ↑] ≡ elim (t[σ], f[σ])` (modulo some transports). TODO
       -- actually do this.
       Bool-elimNat : ∀ A (σ : Δ ⟶ Γ) (tf : _) →
-          Bool-elim (A [ σ ↑ ]Ty) (BoolCases (A [ σ ↑ ]Ty) (Bool-elim A tf [ σ ↑ ]Tm))
-        ≡ Bool-elim A tf [ σ ↑ ]Tm
+          Bool-elim (A [ σ ↑Bool ]Ty) (BoolCases (A [ σ ↑Bool ]Ty) (Bool-elim A tf [ σ ↑Bool ]Tm))
+        ≡ Bool-elim A tf [ σ ↑Bool ]Tm
 
   record BoolStrong (B : Bool-Structure) : Type level where
+
+    no-eta-equality
+
     open Bool-Structure B
+
     field
       Bool-elimη : ∀ A → retract (BoolCases {Γ} A) (Bool-elim A)
 

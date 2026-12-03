@@ -27,11 +27,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
   Psh-Unit-structure : Unit-Structure (Psh-CwF C Univ)
   Psh-Unit-structure .Unit-Structure.UnitTy                         = Psh-UnitType C Univ
-  Psh-Unit-structure .Unit-Structure.UnitTyNat _                    = Functor≡ (λ _ → refl) (λ _ → refl)
+  Psh-Unit-structure .Unit-Structure.Unit[]Ty _                    = Functor≡ (λ _ → refl) (λ _ → refl)
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.fun _           = tt
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-ob _ _ = isContrElUnit .fst
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-hom _  = refl
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.sec _           = refl
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.ret a           =
     makeNatTransPath (funExt λ _ → funExt λ x → isContrElUnit .snd (a .N-ob _ x))
-  Psh-Unit-structure .Unit-Structure.UnitTmIsoInvNat _ _            = makeNatTransPathP refl _ refl
+  Psh-Unit-structure .Unit-Structure.Unit[]TmIsoInv _ _            = makeNatTransPathP refl _ refl

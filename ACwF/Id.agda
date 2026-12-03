@@ -1,4 +1,4 @@
-module ACwF.NewId where
+module ACwF.Id where
 
 open import Cubical.Foundations.Prelude
 
@@ -33,21 +33,20 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                Tm Γ (IdTy A a a)
 
       reflId[]Tm : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
-                   (e : IdTy A a a [ σ ]Ty ≡ IdTy (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
-                 → -------------------------------------------------------------
-                   PathP (λ i → Tm Δ (e i)) (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
+                 → -----------------------------------------------------------------------------
+                   PathP (λ i → Tm Δ (Id[]Ty A a a σ i)) (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
 
-      -- variant of refl in the form ⟪_,_⟫ needs (Forded)
+      -- variant of refl in the form ⟪_,_⟫ needs (Fording)
       reflId' : {A : Ty Γ} (a : Tm Γ A)
-              → -----------------------
+              → -------------------------------------------------
                 Tm Γ (IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
 
       reflId≡reflId' : {A : Ty Γ} (a : Tm Γ A)
                        (p : IdTy A a a ≡ IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
-                     → ---------------------------------------------------
+                     → -------------------------------------------------------------
                        PathP (λ i → Tm Γ (p i)) (reflId a) (reflId' a)
 
-    -- the context with a free endpoint and a path to it from a used
+    -- The context with a free endpoint and a path to it from a used
     -- in the type of the motive in elim
     IdCtx : (A : Ty Γ) (a : Tm Γ A) → Ctx
     IdCtx {Γ} A a = Γ ▹ A ▹ IdTy (A [ p ]Ty) (a [ p ]Tm) q
@@ -58,26 +57,26 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       elimId : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                (d : Tm Γ (P [ reflSub a ]Ty))
-             → ----------------------------------
+             → --------------------------------------------
                Tm (IdCtx A a) P
 
       elimIdβ : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                 (d : Tm Γ (P [ reflSub a ]Ty))
-              → ----------------------------------
+              → --------------------------------------------
                 elimId a P d [ reflSub a ]Tm ≡ d
 
       elimId[]Tm : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                    (d : Tm Γ (P [ reflSub a ]Ty))
                    (σ : Δ ⟶ Γ)
                    -- the motive
-                   (eP :  IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q)
+                   (eP : IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q)
                    {P' : Ty (IdCtx (A [ σ ]Ty) (a [ σ ]Tm))}
                    (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ eP i)) (P [ (σ ⁺) ⁺ ]Ty) P')
                    -- the method
                    {d' : Tm Δ (P' [ reflSub (a [ σ ]Tm) ]Ty)}
                    (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P' [ reflSub (a [ σ ]Tm) ]Ty)
                    (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
-                 → -------------------------------------------------------------------
+                 → ------------------------------------------------------------------------------------------------
                    PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ eP i) (pP i))
                          (elimId a P d [ (σ ⁺) ⁺ ]Tm)
                          (elimId (a [ σ ]Tm) P' d')

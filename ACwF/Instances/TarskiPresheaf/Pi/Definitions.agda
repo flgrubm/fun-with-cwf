@@ -170,7 +170,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       indexed-Πcode = solveCode (sliceObCode I ◂ sliceHomCode I ◂ hasSigmaTU ◂ hasPiTU ◂ hasEqTU ◂ ε)
 
     -- Dependent version of indexed-Π≡, for comparing indexed-Πs over genuinely
-    -- different (P , Q) — needed by ΠTyNat (Pi.agda), which relates indexed-Πs
+    -- different (P , Q) — needed by Π[]Ty (Pi.agda), which relates indexed-Πs
     -- reindexed by a context map to indexed-Πs at the substituted context.
     -- Naturality stays a proposition all along a path of (P , Q), so a PathP of
     -- indexed-Πs is still exactly a PathP of their data.

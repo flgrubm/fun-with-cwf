@@ -34,12 +34,12 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     -- Definitions, Restrict and Nat, with this module's parameters applied.
     open PiTmNat C Univ hasPiTU hasEqTU coded
 
-    Psh-Π-structure : Π-Structure _ (Psh-CwF C Univ)
-    -- Restrict.agda builds ΠTy as a functor and Nat.agda proves ΠTyNat clause by
+    Psh-Π-structure : Π-Structure (Psh-CwF C Univ)
+    -- Restrict.agda builds ΠTy as a functor and Nat.agda proves Π[]Ty clause by
     -- clause: ΠTyNat-ob is exactly Functor≡'s F-ob argument and ΠTyNat-hom exactly
     -- its F-hom argument, so both fields here are pure assembly.
     Psh-Π-structure .Π-Structure.ΠTy = ΠTy
-    Psh-Π-structure .Π-Structure.ΠTyNat A B σ =
+    Psh-Π-structure .Π-Structure.Π[]Ty A B σ =
       Functor≡ (ΠTyNat-ob A B σ) (ΠTyNat-hom A B σ)
     Psh-Π-structure .Π-Structure.ΠTmIso = ΠTmIso-at
-    Psh-Π-structure .Π-Structure.ΠTmIsoInvNat = ΠTmIsoInvNat-at
+    Psh-Π-structure .Π-Structure.Π[]TmIsoInv = ΠTmIsoInvNat-at

@@ -36,7 +36,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   -- very ugly, if not unreadable. A lot of them is just threading pairSigma and
   -- fstPairSigma deep into the terms. V-valued presheaves would not have this
   -- problem as these are definitional.
-  Psh-Σ-structure : Σ-Structure (PRESHEAFU C TU) (Psh-CwF C Univ)
+  Psh-Σ-structure : Σ-Structure (Psh-CwF C Univ)
   Psh-Σ-structure .Σ-Structure.ΣTy A B .F-ob (I , ρ) = Sigma (A .F-ob (I , ρ)) (λ x → B .F-ob (I , pairSigma ρ x))
   Psh-Σ-structure .Σ-Structure.ΣTy {Γ = Γ} A B .F-hom {x = X} {y = Y} (f , p) x =
     pairSigma (A .F-hom (f , p) (fstSigma x)) (B .F-hom (f , eqproof) (sndSigma x))
@@ -87,7 +87,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
           (congP (λ i z → A .F-hom (m₀ , refl) z) (sndPairSigma _ _))
           (funExt⁻ (F-hom-PathP A (m₀ , refl) (m₀ , mp) refl (ΣPathP (refl , mp)) refl) s))
 
-  Psh-Σ-structure .Σ-Structure.ΣTyNat {Γ = Γ} {Δ = Δ} A B σ = Functor≡
+  Psh-Σ-structure .Σ-Structure.Σ[]Ty {Γ = Γ} {Δ = Δ} A B σ = Functor≡
     (λ c → cong₂ Sigma refl (funExt λ v → cong (B .F-ob) (BObj c v)))
     (λ {c} {c'} f → funExtDep (λ {s₀} {s₁} p →
       congP₂ (λ i a b → pairSigma {B = λ v → B .F-ob (BObj c' v i)} a b)
@@ -155,7 +155,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       (ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (c' .fst)) (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _))))
       refl)
 
-  Psh-Σ-structure .Σ-Structure.ΣTmIsoInvNat {Γ} {Δ} A B a b σ =
+  Psh-Σ-structure .Σ-Structure.Σ[]TmIsoInv {Γ} {Δ} A B a b σ =
     makeNatTransPathP refl _ (λ i o u →
       let
         σo : ∫U Γ .ob

@@ -31,8 +31,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
     Psh-⊥-structure : ⊥-Structure (Psh-CwF C Univ)
     Psh-⊥-structure .⊥-Structure.⊥Ty                       = Constant _ _ Empty
-    Psh-⊥-structure .⊥-Structure.⊥TyNat σ                  = Functor≡ (λ _ → refl) (λ _ → refl)
+    Psh-⊥-structure .⊥-Structure.⊥[]Ty σ                  = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
-    Psh-⊥-structure .⊥-Structure.⊥-elimNat _ _             =
+    Psh-⊥-structure .⊥-Structure.⊥-elim[] _ _             =
       makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))

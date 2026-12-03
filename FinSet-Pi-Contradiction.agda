@@ -91,7 +91,7 @@ module _ where
   ...              | yes q = ⊥.rec (p q)
   ...              | no  q = refl
 
-  module _ (Π-S : Π-Structure _ CwF) where
+  module _ (Π-S : Π-Structure CwF) where
     open Π-Structure
     open Category
     open Functor
@@ -227,5 +227,5 @@ module _ where
     Π-Structure-FinSet→⊥ : ⊥
     Π-Structure-FinSet→⊥ = <-irrefl k<k
 
-¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (PRESHEAFU C BareTarskiUniverseℕ) (Psh-CwF C TarskiUniverseℕ))
+¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (Psh-CwF C TarskiUniverseℕ))
 ¬Π-FinSet = C , Π-Structure-FinSet→⊥

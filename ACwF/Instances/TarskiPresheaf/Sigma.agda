@@ -148,14 +148,14 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-Σ-structure .Σ-Structure.ΣTmIso {Γ = Γ} A B .Iso.ret M =
     makeNatTransPath (funExt λ o → funExt λ u → ηSigma _ ∙ cong (M .N-ob o) (isContrElUnit .snd u))
 
-  Psh-Σ-structure .Σ-Structure.coerce A B x σ = Functor≡
+  Psh-Σ-structure .Σ-Structure.[⟨⟩][]Ty A B x σ = Functor≡
     (λ c → cong (B .F-ob) (ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (c .fst)) (sym (fstPairSigma _ _ ))) (symP (sndPairSigma _ _)))))
     (λ {c} {c'} f → F-hom-PathP B _ _
       (ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (c .fst)) (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _))))
       (ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (c' .fst)) (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _))))
       refl)
 
-  Psh-Σ-structure .Σ-Structure.Σ[]TmIsoInv {Γ} {Δ} A B a b σ =
+  Psh-Σ-structure .Σ-Structure.pair[]Tm {Γ} {Δ} A B a b σ {b'} pb' =
     makeNatTransPathP refl _ (λ i o u →
       let
         σo : ∫U Γ .ob
@@ -165,11 +165,9 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         bσ : Tm Δ ((B [ ⟨ a ⟩ ]Ty) [ σ ]Ty)
         bσ = b [ σ ]Tm
         cee : (B [ ⟨ a ⟩ ]Ty) [ σ ]Ty ≡ (B [ σ ⁺ ]Ty) [ ⟨ a [ σ ]Tm ⟩ ]Ty
-        cee = Psh-Σ-structure .Σ-Structure.coerce A B a σ
-        b' : Tm Δ ((B [ σ ⁺ ]Ty) [ ⟨ a [ σ ]Tm ⟩ ]Ty)
-        b' = subst (Tm Δ) cee bσ
+        cee = Psh-Σ-structure .Σ-Structure.[⟨⟩][]Ty A B a σ
         cand : PathP (λ j → El (cee j .F-ob o)) (bσ .N-ob o u) (b' .N-ob o u)
-        cand j = subst-filler (Tm Δ) cee bσ j .N-ob o u
+        cand j = pb' j .N-ob o u
         bobj : (v : El (A .F-ob σo))
              → Path (∫U (Γ ▹ A) .ob)
                     (o .fst , pairSigma (σ .N-ob (o .fst) (o .snd)) v)

@@ -84,9 +84,8 @@ module _ {ℓHom : Level} where
   V-Σ-Structure .ΣTy A B x              = Σ⁰ (A x) (λ y → B (x , y))
   V-Σ-Structure .Σ[]Ty A B σ           = refl
   V-Σ-Structure .ΣTmIso A B             = Σ-Π-Iso
-  V-Σ-Structure .coerce A B a σ         = refl
-  V-Σ-Structure .Σ[]TmIsoInv _ _ _ b σ =
-    funExt λ x → ΣPathP (refl , sym (funExt⁻ (substRefl {B = Tm _} _) _))
+  V-Σ-Structure .[⟨⟩][]Ty A B a σ       = refl
+  V-Σ-Structure .pair[]Tm _ _ _ _ σ pb' = funExt λ x → ΣPathP (refl , funExt⁻ pb' x)
 
 module _ {ℓHom : Level} where
 
@@ -100,7 +99,7 @@ module _ {ℓHom : Level} where
 
   V-Π-Structure .Π[]Ty _ _ _         = refl
   V-Π-Structure .ΠTmIso _ _           = invIso curryIso
-  V-Π-Structure .Π[]TmIsoInv _ _ _ _ = refl
+  V-Π-Structure .lam[]Tm _ _ _ _ = refl
 
 module _ {ℓHom : Level} where
 

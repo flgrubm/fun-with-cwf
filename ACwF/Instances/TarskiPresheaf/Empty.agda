@@ -34,5 +34,6 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     Psh-⊥-structure .⊥-Structure.⊥[]Ty σ                  = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
-    Psh-⊥-structure .⊥-Structure.⊥-elim[] _ _             =
-      makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))
+    -- terms over a context extended by ⊥ form a proposition
+    Psh-⊥-structure .⊥-Structure.⊥-elim[]Tm _ _ _           = isProp→PathP (λ _ M N →
+      makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))) _ _

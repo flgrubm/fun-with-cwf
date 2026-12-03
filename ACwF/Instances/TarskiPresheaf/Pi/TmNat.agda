@@ -35,14 +35,14 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     -- Definitions, Restrict, Nat and Tm, re-exported: Pi.agda opens only this.
     open PiTm C Univ hasPiTU hasEqTU coded public
 
-    -- ΠTmIsoInvNat: lam commutes with substitution.  Split off from Tm.agda for
+    -- lam[]Tm: lam commutes with substitution.  Split off from Tm.agda for
     -- the same reason Tm.agda is split off from Nat.agda — it is by far the most
     -- expensive declaration in the Π construction, and as part of Tm.agda every
     -- edit to it paid for app, lam and both round trips as well.
     --
     -- Like the block at the end of Nat.agda it sits outside the Γ,A,B-fixed
     -- layer, so that lamData can be instantiated at both Γ,A,B and Δ,Aσ,Bσ.  The
-    -- assembly is exactly ΠTyNat-hom-canonical's — push a dependent path of
+    -- assembly is exactly Π[]Ty-hom-canonical's — push a dependent path of
     -- indexed-Πs through ΠcodePathσ by congP₂ — and the content is lamNatσData,
     -- which like lamRestrict is just f .N-ob run along a path of
     -- ∫U (Γ ▹ A)-objects: here κσ's naturality square, glued to W₁σ-ob's
@@ -79,8 +79,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                       (congP (λ i W → B ∘F W) (QPathσ A B σ x))
                       (λ i s → funExtDep (lamNatσData x s) i)
 
-        -- ΠTyNat's own path, named so that the type and the body of
-        -- ΠTmIsoInvNat-at below refer to one elaboration of it rather than two.
+        -- Π[]Ty's own path, named so that the type and the body of
+        -- lam[]Tm-at below refer to one elaboration of it rather than two.
         --
         -- This single declaration is ~2m35 of this file's ~2m41, and the cost is
         -- the *signature*, not the proof.  Measured, everything else fixed: the
@@ -99,11 +99,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         -- once in the type and again in the body took this file from ~4m45 to
         -- ~2m41.  A real fix would have to keep ΠTy's F-ob from mentioning
         -- indexed-Πcode at all.
-        ΠTyNatσ : (ΠTy A B) [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)
-        ΠTyNatσ = Functor≡ (ΠTyNat-ob A B σ) (ΠTyNat-hom A B σ)
+        Π[]Tyσ : (ΠTy A B) [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)
+        Π[]Tyσ = Functor≡ (Π[]Ty-ob A B σ) (Π[]Ty-hom A B σ)
 
-      ΠTmIsoInvNat-at :
-        PathP (λ i → Tm Δ (ΠTyNatσ i))
+      lam[]Tm-at :
+        PathP (λ i → Tm Δ (Π[]Tyσ i))
               (lam A B f [ σ ]Tm) (lam (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm))
-      ΠTmIsoInvNat-at = makeNatTransPathP refl ΠTyNatσ
+      lam[]Tm-at = makeNatTransPathP refl Π[]Tyσ
         (λ i x u → invEq (ΠcodePathσ A B σ x i .snd) (lamNatσ x i))

@@ -125,7 +125,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Unit-Structure .Unit-Structure.UnitTmIso .inv _ _   = isContrElUnit .fst
     U-Unit-Structure .Unit-Structure.UnitTmIso .sec _     = refl
     U-Unit-Structure .Unit-Structure.UnitTmIso .ret a i x = isContrElUnit .snd (a x) i
-    U-Unit-Structure .Unit-Structure.Unit[]TmIsoInv _ _  = refl
+    U-Unit-Structure .Unit-Structure.unit[]Tm _          = refl
 
   module U-⊥ (hasEmptyTU : hasEmpty TU) where
     open hasEmpty hasEmptyTU
@@ -133,4 +133,4 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-⊥-Structure .⊥-Structure.⊥Ty _         = Empty
     U-⊥-Structure .⊥-Structure.⊥[]Ty _      = refl
     U-⊥-Structure .⊥-Structure.⊥-elim _ x    = ⊥.rec (EmptyIso .fun (sndSigma x))
-    U-⊥-Structure .⊥-Structure.⊥-elim[] _ _ = funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))
+    U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _ _ i x = ⊥.rec (EmptyIso .fun (sndSigma x))

@@ -12,7 +12,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   open CwF cwf
 
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
   record Unit-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
@@ -25,7 +25,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       UnitTmIso : Iso (Tm Γ UnitTy) Unit
 
-      Unit[]TmIsoInv : (t : Unit) (σ : Δ ⟶ Γ)
-                     → PathP (λ i → Tm Δ (Unit[]Ty σ i))
-                              (UnitTmIso .Iso.inv t [ σ ]Tm)
-                              (UnitTmIso .Iso.inv t)
+    unit : Tm Γ UnitTy
+    unit = UnitTmIso .Iso.inv tt
+
+    Unitη : (t : Tm Γ UnitTy) → t ≡ unit
+    Unitη t = sym (UnitTmIso .Iso.ret t)
+
+    field
+      unit[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Unit[]Ty σ i)) (unit [ σ ]Tm) unit

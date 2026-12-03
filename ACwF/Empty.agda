@@ -25,7 +25,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       ⊥-elim : (A : Ty (Γ ▹ ⊥Ty)) → Tm (Γ ▹ ⊥Ty) A
 
-      -- stated relationally: `A'` is `A [ σ ⁺ ]Ty` moved along `⊥[]Ty`
       ⊥-elim[]Tm : (A : Ty (Γ ▹ ⊥Ty)) (σ : Δ ⟶ Γ)
                    {A' : Ty (Δ ▹ ⊥Ty)}
                    (pA : PathP (λ i → Ty (Δ ▹ ⊥[]Ty σ i)) (A [ σ ⁺ ]Ty) A')

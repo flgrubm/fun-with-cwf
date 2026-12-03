@@ -36,12 +36,12 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     open PiRestrict C Univ hasPiTU hasEqTU coded public
 
     -- The Γ,A,B-fixed layer again (Restrict.agda has its own): here it carries only
-    -- the reindexing of ΠTy along a context map, i.e. the two halves of ΠTyNat.
+    -- the reindexing of ΠTy along a context map, i.e. the two halves of Π[]Ty.
     module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat TU)) (B : Functor (∫U (Γ ▹ A)) (UCat TU)) where
       -- Πtype and Πcode at this A and B, so they can be used unqualified below.
       open PiFam A B
 
-      -- ΠTyNat, part 1/2: agreement of the *index* functor P under reindexing
+      -- Π[]Ty, part 1/2: agreement of the *index* functor P under reindexing
       -- along a context map σ : Δ ⟶ Γ, as opposed to `restrict` (Restrict.agda), which
       -- reindexes along a morphism of ∫U Γ within one fixed context. σ acts as
       -- ∫U-hom σ .F-ob (I , ρ) = (I , σ .N-ob I ρ): it never moves the C-index
@@ -51,7 +51,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       module _ {Δ : Ctx} (σ : Δ ⟶ Γ) where
         -- P-agreement: the fibre of ΠTy A B reindexed along σ is, on the nose (no
         -- transport, unlike restrict/PPath in Restrict.agda), the fibre of
-        -- ΠTy (A [ σ ]Ty) _ at x. This is ΠTyNat's part 1/2; part 2/2 is the
+        -- ΠTy (A [ σ ]Ty) _ at x. This is Π[]Ty's part 1/2; part 2/2 is the
         -- matching statement for the Q functor, right below. κσ (Definitions.agda)
         -- is σ's naturality square read off at a fibre object s lying over x.
         PPathσ : (x : ∫U Δ .ob)
@@ -60,7 +60,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
           (λ s → cong (A .F-ob) (ΣPathP (refl , κσ σ x s)))
           (λ {s} {t} m → F-hom-PathP A _ _ (ΣPathP (refl , κσ σ x s)) (ΣPathP (refl , κσ σ x t)) refl)
 
-        -- ΠTyNat, part 2/2: κ▹ is natural in σ, i.e. the two ways of building the
+        -- Π[]Ty, part 2/2: κ▹ is natural in σ, i.e. the two ways of building the
         -- fibre of the Q functor (reindex-then-take-κ▹, vs. take-κ▹-then-reindex)
         -- agree, over PPathσ. Mirrors WPath/QPath (Restrict.agda), but since there is no
         -- Jφ-style change of fibre category here (see PPathσ), W₀σ/W₁σ need no
@@ -107,7 +107,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                             (λ { {s , v} {t , w} (m , p) →
                                    ∫U-Hom-PathP (Γ ▹ A) _ _ (W₁σ-ob s v) (W₁σ-ob t w) refl })
 
-          -- ΠTyNat's two halves (PPathσ x, QPathσ x) combine through
+          -- Π[]Ty's two halves (PPathσ x, QPathσ x) combine through
           -- indexed-Πcode: it is an ordinary function of (I , P , Q), so a
           -- dependent path of its arguments gives a dependent path of its
           -- output by congruence — no extra "codes are unique" argument needed.
@@ -115,12 +115,12 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                              (Πcode (∫U-hom σ .F-ob x)) (PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x)
           ΠcodePathσ = congP₂ (λ i → indexed-Πcode (x .fst)) (PPathσ x) (congP (λ i W → B ∘F W) QPathσ)
 
-          -- ΠTyNat's F-ob clause: codes live in the constant type U, so the
+          -- Π[]Ty's F-ob clause: codes live in the constant type U, so the
           -- interesting PathP above collapses to a plain path by projecting .fst.
-          ΠTyNat-ob : Πcode (∫U-hom σ .F-ob x) .fst ≡ PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x .fst
-          ΠTyNat-ob = congP (λ i z → z .fst) ΠcodePathσ
+          Π[]Ty-ob : Πcode (∫U-hom σ .F-ob x) .fst ≡ PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x .fst
+          Π[]Ty-ob = congP (λ i z → z .fst) ΠcodePathσ
 
-    -- ΠTyNat's naturality clause: restrict itself commutes with reindexing along a
+    -- Π[]Ty's naturality clause: restrict itself commutes with reindexing along a
     -- context map.  The Γ-side restrict (along φΓ) and the Δ-side one (along φ)
     -- share the very same Jφ — it depends only on φ's underlying C-morphism, which
     -- ∫U-hom σ preserves — so the two constructions meet at a common value, exactly
@@ -151,9 +151,9 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       decodePathσ : (e : El (atΓ.Πcode xΓ .fst))
          → PathP (λ i → indexed-Π (x .fst) (PPathσ A B σ x i) (B ∘F QPathσ A B σ x i))
                  (atΓ.Πcode xΓ .snd .fst e)
-                 (atΔ.Πcode x .snd .fst (subst El (ΠTyNat-ob A B σ x) e))
+                 (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e))
       decodePathσ e i =
-        ΠcodePathσ A B σ x i .snd .fst (subst-filler El (ΠTyNat-ob A B σ x) e i)
+        ΠcodePathσ A B σ x i .snd .fst (subst-filler El (Π[]Ty-ob A B σ x) e i)
 
       -- The crux, pointwise.  Both routes factor through a shared value at
       -- s'' = Jφ .F-ob s: the Γ-side reaches it by restrictβ at Γ, the Δ-side by
@@ -166,7 +166,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         → PathP (λ i → El ((B ∘F QPathσ A B σ y i) .F-ob (s , aP i)))
                 (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e) .fst s a₀)
                 (restrict Aσ Bσ φ
-                  (atΔ.Πcode x .snd .fst (subst El (ΠTyNat-ob A B σ x) e)) .fst s a₁)
+                  (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e)) .fst s a₁)
       restrictNatσData e s {a₀} {a₁} aP = ElPathP TU
         (compPathP' {B = El} (compPathP' {B = El} (symP restrictβΓpiece) crossP) restrictβΔpiece)
         where
@@ -175,7 +175,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
           u u' : indexed-Π (x .fst) _ _
           u = atΓ.Πcode xΓ .snd .fst e
-          u' = atΔ.Πcode x .snd .fst (subst El (ΠTyNat-ob A B σ x) e)
+          u' = atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e)
 
           -- a₀ dragged back across Γ's own PPath, then forward across PPathσ at s''
           a₀' : El (((A ∘F κ Γ) ∘F ι xΓ) .F-ob s'')
@@ -212,36 +212,36 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       restrictNatσ : (e : El (atΓ.Πcode xΓ .fst))
         → PathP (λ i → indexed-Π (y .fst) (PPathσ A B σ y i) (B ∘F QPathσ A B σ y i))
                 (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e))
-                (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst (subst El (ΠTyNat-ob A B σ x) e)))
+                (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e)))
       restrictNatσ e = indexed-Π≡P (PPathσ A B σ y) (congP (λ i W → B ∘F W) (QPathσ A B σ y))
         (λ i s → funExtDep (restrictNatσData e s) i)
 
       -- restrictNatσ pushed through the code/equivalence pair ΠcodePathσ at y:
-      -- ΠTyNat's F-hom clause at e0, paired with e0's canonical image on the Δ side.
-      ΠTyNat-hom-canonical : (e0 : El (atΓ.Πcode xΓ .fst))
-        → PathP (λ i → El (ΠTyNat-ob A B σ y i))
+      -- Π[]Ty's F-hom clause at e0, paired with e0's canonical image on the Δ side.
+      Π[]Ty-hom-canonical : (e0 : El (atΓ.Πcode xΓ .fst))
+        → PathP (λ i → El (Π[]Ty-ob A B σ y i))
                 (invEq (atΓ.Πcode yΓ .snd) (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e0)))
                 (invEq (atΔ.Πcode y .snd)
-                  (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst (subst El (ΠTyNat-ob A B σ x) e0))))
-      ΠTyNat-hom-canonical e0 =
+                  (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e0))))
+      Π[]Ty-hom-canonical e0 =
         congP₂ (λ i g d → invEq (g .snd) d) (ΠcodePathσ A B σ y) (restrictNatσ e0)
 
-      -- ΠTyNat's F-hom clause.  funExtDep needs the general case, but any two paths
-      -- connecting e0 to e1 over ΠTyNat-ob agree with `subst`'s (U is a set —
+      -- Π[]Ty's F-hom clause.  funExtDep needs the general case, but any two paths
+      -- connecting e0 to e1 over Π[]Ty-ob agree with `subst`'s (U is a set —
       -- ElPathP's idiom, lifted to a whole function), so the general case is the
       -- canonical one transported along fromPathP.
       --
       -- funExtDep's A and B *must* be given here.  Left implicit, the argument's
       -- goal type is checked while they are still metas, and instead of matching
-      -- ΠTyNat-hom-canonical's endpoints syntactically the conversion checker starts
-      -- normalising ΠTyNat-ob — hence indexed-Πcode, i.e. the entire
+      -- Π[]Ty-hom-canonical's endpoints syntactically the conversion checker starts
+      -- normalising Π[]Ty-ob — hence indexed-Πcode, i.e. the entire
       -- reflection-generated code term.  That alone is the difference between this
       -- clause taking ~20s and not terminating.
-      ΠTyNat-hom : PathP (λ i → El (ΠTyNat-ob A B σ x i) → El (ΠTyNat-ob A B σ y i))
+      Π[]Ty-hom : PathP (λ i → El (Π[]Ty-ob A B σ x i) → El (Π[]Ty-ob A B σ y i))
                    (λ e → invEq (atΓ.Πcode yΓ .snd) (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e)))
                    (λ e → invEq (atΔ.Πcode y .snd) (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst e)))
-      ΠTyNat-hom = funExtDep {A = λ i → El (ΠTyNat-ob A B σ x i)}
-                             {B = λ i _ → El (ΠTyNat-ob A B σ y i)}
-        λ {e0} {e1} eP → ΠTyNat-hom-canonical e0 ▷
+      Π[]Ty-hom = funExtDep {A = λ i → El (Π[]Ty-ob A B σ x i)}
+                             {B = λ i _ → El (Π[]Ty-ob A B σ y i)}
+        λ {e0} {e1} eP → Π[]Ty-hom-canonical e0 ▷
           cong (λ z → invEq (atΔ.Πcode y .snd) (restrict Aσ Bσ φ (atΔ.Πcode x .snd .fst z)))
                (fromPathP eP)

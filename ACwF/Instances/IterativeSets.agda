@@ -118,7 +118,7 @@ module _ {ℓHom : Level} where
   V-⊥-Structure .⊥-Structure.⊥Ty _         = empty⁰
   V-⊥-Structure .⊥-Structure.⊥[]Ty _      = refl
   V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
-  V-⊥-Structure .⊥-Structure.⊥-elim[] A σ = funExt λ { (_ , lift ()) }
+  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA = λ _ → λ { (_ , lift ()) }
 
   V-Unit-Structure : Unit-Structure {ℓHom = ℓHom} VCwF
   V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰
@@ -127,7 +127,7 @@ module _ {ℓHom : Level} where
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.inv _ _ = tt*
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.sec tt  = refl
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
-  V-Unit-Structure .Unit-Structure.Unit[]TmIsoInv t σ    = refl
+  V-Unit-Structure .Unit-Structure.unit[]Tm σ            = refl
 
   private
     V-Bool-elim : ∀ {Γ} A
@@ -140,22 +140,17 @@ module _ {ℓHom : Level} where
       → (V-Bool-elim {Γ} A tf [ ⟨ (λ _ → true*) ⟩ ]Tm , V-Bool-elim A tf [ ⟨ (λ _ → false*) ⟩ ]Tm) ≡ tf
     V-Bool-elimβ _ _ = refl
 
-    V-Bool-elimNat : ∀ {Δ Γ} A (σ : El Δ → El Γ) tf
-      → let σ↑ = subst (λ X → El (Σ⁰ Δ X) → El (Σ⁰ Γ (λ _ → bool⁰))) refl (σ ⁺) in
-          V-Bool-elim (A [ σ↑ ]Ty)
-            ( V-Bool-elim A tf [ σ↑ ]Tm [ ⟨ (λ _ → true*) ⟩ ]Tm
-            , V-Bool-elim A tf [ σ↑ ]Tm [ ⟨ (λ _ → false*) ⟩ ]Tm)
-        ≡ V-Bool-elim A tf [ σ↑ ]Tm
-    V-Bool-elimNat _ _ _ = funExt λ { (_ , lift false) → refl
-                                    ; (_ , lift true)  → refl }
-
   V-Bool-Structure : Bool-Structure {ℓHom = ℓHom} VCwF
   V-Bool-Structure .Bool-Structure.BoolTy _       = bool⁰
   V-Bool-Structure .Bool-Structure.Bool[]Ty _    = refl
   V-Bool-Structure .Bool-Structure.Btrue _        = true*
   V-Bool-Structure .Bool-Structure.Bfalse _       = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm       = refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm      = refl
+  V-Bool-Structure .Bool-Structure.Btrue[]Tm _     = refl
+  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _    = refl
   V-Bool-Structure .Bool-Structure.Bool-elim      = V-Bool-elim
   V-Bool-Structure .Bool-Structure.Bool-elimβ     = V-Bool-elimβ
-  V-Bool-Structure .Bool-Structure.Bool-elim[]   = V-Bool-elimNat
+  -- each case is the given path, moved onto the path of motives (Ty is a set)
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ pt _ _  i (x , lift true)  =
+    reindex {e' = λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty} pt i x
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ _  _ pf i (x , lift false) =
+    reindex {e' = λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty} pf i x

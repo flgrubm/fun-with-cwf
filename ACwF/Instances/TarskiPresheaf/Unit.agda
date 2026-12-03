@@ -34,4 +34,4 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.sec _           = refl
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.ret a           =
     makeNatTransPath (funExt λ _ → funExt λ x → isContrElUnit .snd (a .N-ob _ x))
-  Psh-Unit-structure .Unit-Structure.Unit[]TmIsoInv _ _            = makeNatTransPathP refl _ refl
+  Psh-Unit-structure .Unit-Structure.unit[]Tm _                    = makeNatTransPathP refl _ refl

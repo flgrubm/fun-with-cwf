@@ -36,10 +36,10 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
     Psh-Π-structure : Π-Structure (Psh-CwF C Univ)
     -- Restrict.agda builds ΠTy as a functor and Nat.agda proves Π[]Ty clause by
-    -- clause: ΠTyNat-ob is exactly Functor≡'s F-ob argument and ΠTyNat-hom exactly
+    -- clause: Π[]Ty-ob is exactly Functor≡'s F-ob argument and Π[]Ty-hom exactly
     -- its F-hom argument, so both fields here are pure assembly.
     Psh-Π-structure .Π-Structure.ΠTy = ΠTy
     Psh-Π-structure .Π-Structure.Π[]Ty A B σ =
-      Functor≡ (ΠTyNat-ob A B σ) (ΠTyNat-hom A B σ)
+      Functor≡ (Π[]Ty-ob A B σ) (Π[]Ty-hom A B σ)
     Psh-Π-structure .Π-Structure.ΠTmIso = ΠTmIso-at
-    Psh-Π-structure .Π-Structure.lam[]Tm = ΠTmIsoInvNat-at
+    Psh-Π-structure .Π-Structure.lam[]Tm = lam[]Tm-at

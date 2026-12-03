@@ -82,23 +82,9 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Σ-Structure .Σ-Structure.ΣTy A B x                      = Sigma (A x) λ y → B (pairSigma x y)
     U-Σ-Structure .Σ-Structure.Σ[]Ty A B σ                   = funExt λ x → cong (Sigma (A (σ x))) (funExt λ y → cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _))))
     U-Σ-Structure .Σ-Structure.ΣTmIso A B                     = compIso (codomainIsoDep (λ _ → SigmaIso _ _)) Σ-Π-Iso
-    U-Σ-Structure .Σ-Structure.coerce A B a σ                 = funExt λ x → cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _)))
-    U-Σ-Structure .Σ-Structure.Σ[]TmIsoInv {Γ} {Δ} A B a b σ = funExt λ x → congP (λ _ z → uncurry pairSigma (a (σ x) , z)) (symP (toPathP (let
-      -- don't look at this
-      goal :
-        transp (λ i → El (B (pairSigma (σ (fstPairSigma {B = λ v → A (σ v)} x (a (σ x)) i)) (sndPairSigma {B = λ v → A (σ v)} x (a (σ x)) i))))
-        i0
-        (transp (λ i → El (B (pairSigma (σ (fstPairSigma {B = λ v → A (σ v)} (transp (λ j → El Δ) i x) (a (σ (transp (λ j → El Δ) i x))) (~ i))) (sndPairSigma {B = λ v → A (σ v)} (transp (λ j → El Δ) i x) (a (σ (transp (λ j → El Δ) i x))) (~ i)))))
-         i0
-         (b (σ (transp (λ j → El Δ) i0 x))))
-        ≡
-          b (σ x)
-      goal j = transp (λ i → El (B (pairSigma (σ (fstPairSigma {B = λ v → A (σ v)} x (a (σ x)) (i ∨ j))) (sndPairSigma {B = λ v → A (σ v)} x (a (σ x)) (i ∨ j)))))
-        j
-        (transp (λ i → El (B (pairSigma (σ (fstPairSigma {B = λ v → A (σ v)} (transp (λ _ → El Δ) (i ∨ j) x) (a (σ (transp (λ _ → El Δ) (i ∨ j) x))) (~ i ∨ j))) (sndPairSigma {B = λ v → A (σ v)} (transp (λ j → El Δ) (i ∨ j) x) (a (σ (transp (λ _ → El Δ) (i ∨ j) x))) (~ i ∨ j)))))
-          j
-         (b (σ (transp (λ _ → El Δ) j x))))
-      in goal)))
+    U-Σ-Structure .Σ-Structure.[⟨⟩][]Ty A B a σ               = funExt λ x → cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _)))
+    U-Σ-Structure .Σ-Structure.pair[]Tm A B a b σ pb'         = funExt λ x →
+      congP (λ _ z → uncurry pairSigma (a (σ x) , z)) (funExt⁻ pb' x)
 
   module U-Π (TU-Pi : hasPi TU) where
     open hasPi TU-Pi
@@ -113,7 +99,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       (∀ a b → El (B (pairSigma a b)))                                 Iso⟨ invIso curryIso ⟩
       (((a , b) : Σ (El Γ) (λ z → El (A z))) → El (B (pairSigma a b))) Iso⟨ invIso (domIsoDep (invIso (SigmaIso _ _))) ⟩
       (((x : El (Sigma Γ A)) → El (B x)))                              ∎Iso
-    U-Π-Structure .Π-Structure.Π[]TmIsoInv A B M σ i x =
+    U-Π-Structure .Π-Structure.lam[]Tm A B M σ i x =
       lamPi
         (λ y → M (pairSigma (σ (fstPairSigma x y (~ i))) (sndPairSigma {B = A [ σ ]Ty} x y (~ i))))
 

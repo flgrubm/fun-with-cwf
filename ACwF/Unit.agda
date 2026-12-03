@@ -15,11 +15,17 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     Θ Δ Γ : Ctx
 
   record Unit-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+    no-eta-equality
+
     field
       UnitTy : Ty Γ
-      UnitTyNat : (σ : Δ ⟶ Γ) → UnitTy [ σ ]Ty ≡ UnitTy
+
+      Unit[]Ty : (σ : Δ ⟶ Γ) → UnitTy [ σ ]Ty ≡ UnitTy
+
       UnitTmIso : Iso (Tm Γ UnitTy) Unit
-      UnitTmIsoInvNat : (t : Unit) (σ : Δ ⟶ Γ)
-        → PathP (λ i → Tm Δ (UnitTyNat σ i))
-            (UnitTmIso .Iso.inv t [ σ ]Tm)
-            (UnitTmIso .Iso.inv t)
+
+      Unit[]TmIsoInv : (t : Unit) (σ : Δ ⟶ Γ)
+                     → PathP (λ i → Tm Δ (Unit[]Ty σ i))
+                              (UnitTmIso .Iso.inv t [ σ ]Tm)
+                              (UnitTmIso .Iso.inv t)

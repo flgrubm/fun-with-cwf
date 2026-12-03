@@ -196,10 +196,10 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
                        (M .N-ob (I , x) (isContrElUnit .fst))
   Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath (funExt λ I → funExt λ x → fstPairSigma _ _)
-  Psh-CwF .CwF.coerce {A = A} σ M =
+  Psh-CwF .CwF.[p][⟪⟫]Ty {A = A} σ M =
     Functor≡ (λ c → cong (A .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
              (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl)
-  Psh-CwF .CwF.q⟪⟫ {A = A} σ M = makeNatTransPathP refl (coerce σ M)
+  Psh-CwF .CwF.q⟪⟫ {A = A} σ M = makeNatTransPathP refl ([p][⟪⟫]Ty σ M)
     (λ i x u → (sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (σ .N-ob (x .fst) (x .snd)) (M .N-ob x (isContrElUnit .fst))
                   ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
   Psh-CwF .CwF.⟪⟫∘ σ' σ M pa' = makeNatTransPath (funExt λ I → funExt λ x →

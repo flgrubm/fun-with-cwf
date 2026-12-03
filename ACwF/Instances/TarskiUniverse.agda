@@ -67,7 +67,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     UCwF .q[⟨⟩]Tm a        = funExt λ x → sndPairSigma _ _
     UCwF .⟪_,_⟫ σ a x      = pairSigma (σ x) (a x)
     UCwF .p⟪⟫ σ a          = funExt λ x → fstPairSigma _ _
-    UCwF .coerce {A = A} σ a = funExt λ x → cong A (fstPairSigma _ _)
+    UCwF .[p][⟪⟫]Ty {A = A} σ a = funExt λ x → cong A (fstPairSigma _ _)
     UCwF .q⟪⟫ σ a          = funExt λ x → sndPairSigma _ _
     UCwF .⟪⟫∘ σ' σ a pa' i x = pairSigma (σ (σ' x)) (pa' (~ i) x)
     UCwF .⟪p,q⟫ A          = funExt λ x → ηSigma _

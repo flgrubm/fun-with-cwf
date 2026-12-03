@@ -233,6 +233,9 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
                 (Cw ._⁺) (Cw' ._⁺))
     (⟨⟩'≡ : PathP (λ i → {Γ : Ctx} {A : Ty≡ i Γ} → Tm≡ i Γ A → Γ ⟶ ▹≡ i Γ A)
                   (Cw .⟨_⟩) (Cw' .⟨_⟩))
+    (⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ} (σ : Δ ⟶ Γ)
+                      → Tm≡ i Δ ([]Ty≡ i A σ) → Δ ⟶ ▹≡ i Γ A)
+                 (Cw .⟪_,_⟫) (Cw' .⟪_,_⟫))
     where
 
     private
@@ -350,32 +353,79 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
         (λ i → isPropImplicitΠ2 λ _ _ → isPropΠ λ _ →
                  isOfHLevelPathP' 1 (isSetTm≡ i _ _) _ _) _ _
 
+      p⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
+                          (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
+                        → p≡ i {A = A} ∘ ⟪⟫≡ i {A = A} σ a ≡ σ)
+                   (Cw .p⟪⟫) (Cw' .p⟪⟫)
+      p⟪⟫≡ = isProp→PathP
+        (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isSetHom _ _) _ _
+
+      coerce≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
+                             (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
+                           → []Ty≡ i ([]Ty≡ i A (p≡ i {A = A})) (⟪⟫≡ i {A = A} σ a)
+                             ≡ []Ty≡ i A σ)
+                      (Cw .coerce) (Cw' .coerce)
+      coerce≡ = isProp→PathP
+        (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isSetTy≡ i _ _ _) _ _
+
+      q⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
+                          (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
+                        → PathP (λ j → Tm≡ i Δ (coerce≡ i σ a j))
+                                ([]Tm≡ i (q≡ i {A = A}) (⟪⟫≡ i {A = A} σ a)) a)
+                   (Cw .q⟪⟫) (Cw' .q⟪⟫)
+      q⟪⟫≡ = isProp→PathP
+        (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ →
+                 isOfHLevelPathP' 1 (isSetTm≡ i _ _) _ _) _ _
+
+      ⟪⟫∘≡ : PathP (λ i → {Γ Θ Δ : Ctx} {A : Ty≡ i Γ}
+                          (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
+                          {a' : Tm≡ i Θ ([]Ty≡ i A (σ ∘ σ'))}
+                          (pa' : PathP (λ j → Tm≡ i Θ ([][]Ty≡ i A σ' σ j))
+                                       a' ([]Tm≡ i a σ'))
+                        → ⟪⟫≡ i {A = A} σ a ∘ σ' ≡ ⟪⟫≡ i {A = A} (σ ∘ σ') a')
+                   (Cw .⟪⟫∘) (Cw' .⟪⟫∘)
+      ⟪⟫∘≡ = isProp→PathP
+        (λ i → isPropImplicitΠ4 λ _ _ _ _ → isPropΠ3 λ _ _ _ →
+                 isPropImplicitΠ λ _ → isPropΠ λ _ → isSetHom _ _) _ _
+
+      ⟪p,q⟫≡ : PathP (λ i → {Γ : Ctx} (A : Ty≡ i Γ)
+                          → ⟪⟫≡ i {A = A} (p≡ i {A = A}) (q≡ i {A = A}) ≡ id)
+                     (Cw .⟪p,q⟫) (Cw' .⟪p,q⟫)
+      ⟪p,q⟫≡ = isProp→PathP
+        (λ i → isPropImplicitΠ λ _ → isPropΠ λ _ → isSetHom _ _) _ _
+
     makeACwFPath : Cw ≡ Cw'
     makeACwFPath i .⟨⟩ =
       Σ≡Prop (isPropIsTerminal C) {u = Cw .⟨⟩} {v = Cw' .⟨⟩} ⟨⟩≡ i
-    makeACwFPath i .Ty = Ty≡ i
-    makeACwFPath i .isSetTy = isSetTy≡ i
-    makeACwFPath i ._[_]Ty = []Ty≡ i
-    makeACwFPath i .[id]Ty = [id]Ty≡ i
-    makeACwFPath i .[][]Ty = [][]Ty≡ i
-    makeACwFPath i .Tm = Tm≡ i
-    makeACwFPath i .isSetTm = isSetTm≡ i
-    makeACwFPath i ._[_]Tm = []Tm≡ i
-    makeACwFPath i .[id]Tm = [id]Tm≡ i
-    makeACwFPath i .[][]Tm = [][]Tm≡ i
-    makeACwFPath i ._▹_ = ▹≡ i
-    makeACwFPath i .p = p≡ i
-    makeACwFPath i .q = q≡ i
-    makeACwFPath i ._⁺ = ⁺≡ i
-    makeACwFPath i .⟨_⟩ = ⟨⟩'≡ i
-    makeACwFPath i .⟨⟩∘ = ⟨⟩∘≡ i
+    makeACwFPath i .Ty        = Ty≡ i
+    makeACwFPath i .isSetTy   = isSetTy≡ i
+    makeACwFPath i ._[_]Ty    = []Ty≡ i
+    makeACwFPath i .[id]Ty    = [id]Ty≡ i
+    makeACwFPath i .[][]Ty    = [][]Ty≡ i
+    makeACwFPath i .Tm        = Tm≡ i
+    makeACwFPath i .isSetTm   = isSetTm≡ i
+    makeACwFPath i ._[_]Tm    = []Tm≡ i
+    makeACwFPath i .[id]Tm    = [id]Tm≡ i
+    makeACwFPath i .[][]Tm    = [][]Tm≡ i
+    makeACwFPath i ._▹_       = ▹≡ i
+    makeACwFPath i .p         = p≡ i
+    makeACwFPath i .q         = q≡ i
+    makeACwFPath i ._⁺        = ⁺≡ i
+    makeACwFPath i .⟨_⟩       = ⟨⟩'≡ i
+    makeACwFPath i .⟨⟩∘       = ⟨⟩∘≡ i
     makeACwFPath i .p⁺∘⟨q⟩≡id = p⁺∘⟨q⟩≡id≡ i
-    makeACwFPath i .∘⁺ = ∘⁺≡ i
-    makeACwFPath i .id⁺ = id⁺≡ i
-    makeACwFPath i .p∘⁺ = p∘⁺≡ i
-    makeACwFPath i .[p][⁺]Ty = [p][⁺]Ty≡ i
-    makeACwFPath i .q[⁺]Tm = q[⁺]Tm≡ i
-    makeACwFPath i .p∘⟨⟩≡id = p∘⟨⟩≡id≡ i
+    makeACwFPath i .∘⁺        = ∘⁺≡ i
+    makeACwFPath i .id⁺       = id⁺≡ i
+    makeACwFPath i .p∘⁺       = p∘⁺≡ i
+    makeACwFPath i .[p][⁺]Ty  = [p][⁺]Ty≡ i
+    makeACwFPath i .q[⁺]Tm    = q[⁺]Tm≡ i
+    makeACwFPath i .p∘⟨⟩≡id   = p∘⟨⟩≡id≡ i
     makeACwFPath i .[p][⟨⟩]Ty = [p][⟨⟩]Ty≡ i
-    makeACwFPath i .q[⟨⟩]Tm = q[⟨⟩]Tm≡ i
+    makeACwFPath i .q[⟨⟩]Tm   = q[⟨⟩]Tm≡ i
+    makeACwFPath i .⟪_,_⟫     = ⟪⟫≡ i
+    makeACwFPath i .p⟪⟫       = p⟪⟫≡ i
+    makeACwFPath i .coerce    = coerce≡ i
+    makeACwFPath i .q⟪⟫       = q⟪⟫≡ i
+    makeACwFPath i .⟪⟫∘       = ⟪⟫∘≡ i
+    makeACwFPath i .⟪p,q⟫     = ⟪p,q⟫≡ i
 

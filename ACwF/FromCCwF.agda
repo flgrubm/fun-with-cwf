@@ -290,6 +290,41 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
                ◁ cong (λ B → p {A = B}) (TyP.⋆IdL A)
                ▷ sym (⋆IdL p)
 
+    -- | Pairing: the inverse of `⟨p,q⟩`.
+
+    pairing : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ]) → Hom[ Δ , Γ ▹ A ]
+    pairing {A = A} σ a = ⟨p,q⟩inv A (σ , a)
+
+    p∘pairing : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ])
+              → p ∘ pairing σ a ≡ σ
+    p∘pairing σ a = cong fst (invChar σ a)
+
+    Ty-pairing : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ])
+               → A [ p ]Ty [ pairing σ a ]Ty ≡ A [ σ ]Ty
+    Ty-pairing {A = A} σ a = Ty-∘ A p (pairing σ a) ∙ TyP.⟨ p∘pairing σ a ⟩⋆⟨⟩
+
+    q[pairing] : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ])
+               → PathP (λ i → Tm[ Δ , Ty-pairing σ a i ]) (q [ pairing σ a ]Tm) a
+    q[pairing] σ a = reindex (qv[]≡ (pairing σ a) ∙Tm cong snd (invChar σ a))
+
+    pairing∘ : {A : Ty[ Γ ]} (σ' : Hom[ Θ , Δ ]) (σ : Hom[ Δ , Γ ])
+               (a : Tm[ Δ , A [ σ ]Ty ]) {a' : Tm[ Θ , A [ σ ∘ σ' ]Ty ]}
+             → PathP (λ i → Tm[ Θ , funExt⁻ (Ty .F-seq σ σ') A i ]) a' (a [ σ' ]Tm)
+             → pairing σ a ∘ σ' ≡ pairing (σ ∘ σ') a'
+    pairing∘ σ' σ a {a'} pa' =
+      ctxExtη ( ⋆Assoc σ' (pairing σ a) p
+              ∙ ⟨⟩⋆⟨ p∘pairing σ a ⟩
+              ∙ sym (p∘pairing (σ ∘ σ') a'))
+              (reindex ( qv[]∘ (pairing σ a) σ'
+                     ∙Tm congP (λ _ x → x [ σ' ]Tm) (cong snd (invChar σ a))
+                     ∙Tm symP pa'
+                     ∙Tm symP (cong snd (invChar (σ ∘ σ') a'))))
+
+    pairingPQ : {A : Ty[ Γ ]} → pairing (p {A = A}) q ≡ id
+    pairingPQ =
+      ctxExtη (p∘pairing p q ∙ sym (⋆IdL p))
+              (reindex (cong snd (invChar p q) ∙Tm symP qvId))
+
   open Algebraic.CwF hiding (_[_]Ty ; _[_]Tm)
 
   -- the interesting computational part
@@ -327,3 +362,10 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
   CCwF→ACwF .⟨⟩∘ = ext∘
   CCwF→ACwF .∘⁺ = ∘wk
   CCwF→ACwF .id⁺ = idWk
+
+  CCwF→ACwF .⟪_,_⟫ = pairing
+  CCwF→ACwF .p⟪⟫ = p∘pairing
+  CCwF→ACwF .coerce = Ty-pairing
+  CCwF→ACwF .q⟪⟫ = q[pairing]
+  CCwF→ACwF .⟪⟫∘ = pairing∘
+  CCwF→ACwF .⟪p,q⟫ A = pairingPQ

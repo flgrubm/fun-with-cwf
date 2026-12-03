@@ -19,17 +19,30 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   private level = ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))
 
   record ⊥-Structure : Type level where
+
+    no-eta-equality
+
     field
       ⊥Ty : Ty Γ
-      ⊥TyNat : (σ : Δ ⟶ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
+
+      ⊥[]Ty : (σ : Δ ⟶ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
+
       ⊥-elim : ∀ A → Tm (Γ ▹ ⊥Ty) A
-    _↑ : (σ : Δ ⟶ Γ) → Δ ▹ ⊥Ty ⟶ Γ ▹ ⊥Ty
-    σ ↑ = subst (λ X → _ ▹ X ⟶ _ ▹ ⊥Ty) (⊥TyNat σ) (σ ⁺)
+
+    _↑⊥ : (σ : Δ ⟶ Γ) → Δ ▹ ⊥Ty ⟶ Γ ▹ ⊥Ty
+    σ ↑⊥ = subst (λ X → _ ▹ X ⟶ _ ▹ ⊥Ty) (⊥[]Ty σ) (σ ⁺)
+
     field
-      ⊥-elimNat : ∀ A (σ : Δ ⟶ Γ) → ⊥-elim (A [ σ ↑ ]Ty) ≡ ⊥-elim A [ σ ↑ ]Tm
+      ⊥-elim[] : ∀ A (σ : Δ ⟶ Γ)
+                → ⊥-elim (A [ σ ↑⊥ ]Ty) ≡ ⊥-elim A [ σ ↑⊥ ]Tm
 
   record ⊥-Strong (⊥ : ⊥-Structure) : Type level where
+
+    no-eta-equality
+
     open ⊥-Structure ⊥
+
+
     field
       ⊥-elimη : ∀ A → (x : Tm (Γ ▹ ⊥Ty) A) → x ≡ ⊥-elim A
 

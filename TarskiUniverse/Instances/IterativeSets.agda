@@ -9,6 +9,8 @@ open import Cubical.Data.IterativeSets.Sigma
 open import Cubical.Data.IterativeSets.Pi
 open import Cubical.Data.IterativeSets.Unit
 open import Cubical.Data.IterativeSets.Identity
+open import Cubical.Data.IterativeSets.Empty
+open import Cubical.Data.IterativeSets.Bool
 
 open import TarskiUniverse.Base
 
@@ -38,3 +40,11 @@ module _ (ℓ : Level) where
   hasEqV : hasEq BareTarskiUniverseV
   hasEqV .hasEq.Eq          = Id⁰
   hasEqV .hasEq.EqIso _ _ _ = idIso
+
+  hasEmptyV : hasEmpty BareTarskiUniverseV
+  hasEmptyV .hasEmpty.Empty    = empty⁰
+  hasEmptyV .hasEmpty.EmptyIso = invIso LiftIso
+
+  hasBoolV : hasBool BareTarskiUniverseV
+  hasBoolV .hasBool.Boo    = bool⁰
+  hasBoolV .hasBool.BooIso = invIso LiftIso

@@ -10,6 +10,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty as ⊥ using (⊥)
+open import Cubical.Data.Bool using (Bool; true; false)
 
 open import Cubical.Categories.Category
 
@@ -19,6 +20,7 @@ open import ACwF.Pi
 open import ACwF.Eq
 open import ACwF.Unit
 open import ACwF.Empty
+open import ACwF.Bool
 
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
@@ -27,6 +29,16 @@ open import Agda.Builtin.Unit
 
 open Iso
 open Category
+
+-- a function on `Bool` is its pair of values
+ΠBoolIso : {ℓP : Level} {P : Bool → Type ℓP}
+         → ------------------------------------------
+           Iso ((c : Bool) → P c) (P true × P false)
+ΠBoolIso .fun f             = f true , f false
+ΠBoolIso .inv (t , _) true  = t
+ΠBoolIso .inv (_ , f) false = f
+ΠBoolIso .sec _             = refl
+ΠBoolIso .ret f             = funExt λ { true → refl ; false → refl }
 
 module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
 
@@ -148,3 +160,41 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-⊥-Structure .⊥-Structure.⊥TyNat _      = refl
     U-⊥-Structure .⊥-Structure.⊥-elim _ x    = ⊥.rec (EmptyIso .fun (sndSigma x))
     U-⊥-Structure .⊥-Structure.⊥-elimNat _ _ = funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))
+
+  module U-Bool (hasBoolTU : hasBool TU) where
+    open hasBool hasBoolTU
+    open Algebraic
+    open CwF UCwF
+
+    -- the context extended by a boolean
+    _▹Boo : U → U
+    Γ ▹Boo = Sigma Γ (λ _ → Boo)
+
+    -- a term over `Γ ▹Boo` is its pair of instances at `true` and `false`
+    BooTmIso : {Γ : U} (A : El (Γ ▹Boo) → U)
+             → --------------------------------------------------------------------------
+               Iso ((s : El (Γ ▹Boo)) → El (A s))
+                   ( ((x : El Γ) → El (A (pairSigma x (BooIso .inv true))))
+                   × ((x : El Γ) → El (A (pairSigma x (BooIso .inv false)))))
+    BooTmIso {Γ} A =
+      ((s : El (Γ ▹Boo)) → El (A s))                                             Iso⟨ domIsoDep (invIso (SigmaIso _ _)) ⟩
+      (((x , b) : El Γ × El Boo) → El (A (pairSigma x b)))                       Iso⟨ curryIso ⟩
+      ((x : El Γ) (b : El Boo) → El (A (pairSigma x b)))                         Iso⟨ codomainIsoDep (λ _ → domIsoDep (invIso BooIso)) ⟩
+      ((x : El Γ) (c : Bool) → El (A (pairSigma x (BooIso .inv c))))             Iso⟨ codomainIsoDep (λ _ → ΠBoolIso) ⟩
+      ((x : El Γ) → El (A (pairSigma x (BooIso .inv true)))
+                  × El (A (pairSigma x (BooIso .inv false))))                    Iso⟨ Σ-Π-Iso ⟩
+      ( ((x : El Γ) → El (A (pairSigma x (BooIso .inv true))))
+      × ((x : El Γ) → El (A (pairSigma x (BooIso .inv false)))))                 ∎Iso
+
+    U-Bool-Structure : Bool-Structure UCwF
+    U-Bool-Structure .Bool-Structure.BoolTy _          = Boo
+    U-Bool-Structure .Bool-Structure.BoolTyNat _       = refl
+    U-Bool-Structure .Bool-Structure.Btrue _           = BooIso .inv true
+    U-Bool-Structure .Bool-Structure.Bfalse _          = BooIso .inv false
+    U-Bool-Structure .Bool-Structure.BtrueNat          = refl
+    U-Bool-Structure .Bool-Structure.BfalseNat         = refl
+    U-Bool-Structure .Bool-Structure.Bool-elim A       = BooTmIso A .inv
+    U-Bool-Structure .Bool-Structure.Bool-elimβ A      = BooTmIso A .sec
+    -- naturality is the η-law of `BooTmIso` at the substituted type
+    U-Bool-Structure .Bool-Structure.Bool-elimNat A _ tf =
+      BooTmIso _ .ret (BooTmIso A .inv tf [ _ ]Tm)

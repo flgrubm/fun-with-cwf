@@ -30,23 +30,33 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       ΠTmIso : (A : Ty Γ) (B : Ty (Γ ▹ A))
              → Iso (Tm Γ (ΠTy A B)) (Tm (Γ ▹ A) B)
 
-      -- ΠTmIsoNat : (A : Ty Γ)
-      --             (B : Ty (Γ ⋆ A))
-      --             (F : Tm Γ (ΠTy A B))
-      --             (σ : Δ ⟶ Γ)
-      --           → {!ΠTmIso A B .fun F [ σ ⁺ ]Tm!}
-
-      Π[]TmIsoInv : (A : Ty Γ)
-                    (B : Ty (Γ ▹ A))
-                    (f : Tm (Γ ▹ A) B)
-                    (σ : Δ ⟶ Γ)
-                  → PathP (λ i → Tm Δ (Π[]Ty A B σ i))
-                          (ΠTmIso A B .inv f [ σ ]Tm)
-                          (ΠTmIso (A [ σ ]Ty) (B [ σ ⁺ ]Ty) .inv (f [ σ ⁺ ]Tm))
-
     app : {A : Ty Γ} {B : Ty (Γ ▹ A)} → Tm Γ (ΠTy A B) → Tm (Γ ▹ A) B
     app {A = A} {B} = ΠTmIso A B .fun
 
     lam : {A : Ty Γ} {B : Ty (Γ ▹ A)} → Tm (Γ ▹ A) B → Tm Γ (ΠTy A B)
     lam {A = A} {B} = ΠTmIso A B .inv
 
+    Πβ : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → app (lam f) ≡ f
+    Πβ {A = A} {B} = ΠTmIso A B .sec
+
+    Πη : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → lam (app F) ≡ F
+    Πη {A = A} {B} = ΠTmIso A B .ret
+
+    field
+      lam[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (f : Tm (Γ ▹ A) B) (σ : Δ ⟶ Γ)
+              → PathP (λ i → Tm Δ (Π[]Ty A B σ i))
+                      (lam f [ σ ]Tm)
+                      (lam (f [ σ ⁺ ]Tm))
+
+    -- Naturality of app follows from that of lam
+    app[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (f : Tm Γ (ΠTy A B)) (σ : Δ ⟶ Γ)
+                  {f' : Tm Δ (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
+                → PathP (λ i → Tm Δ (Π[]Ty A B σ i)) (f [ σ ]Tm) f'
+                → -----------------------------------------------
+                  app f [ σ ⁺ ]Tm ≡ app f'
+    app[]Tm A B f σ {f'} pf' =
+        sym (Πβ (app f [ σ ⁺ ]Tm))
+      ∙ cong app (sym (fromPathP r) ∙ fromPathP pf')
+      where
+        r : PathP (λ i → Tm _ (Π[]Ty A B σ i)) (f [ σ ]Tm) (lam (app f [ σ ⁺ ]Tm))
+        r = sym (cong (_[ σ ]Tm) (Πη f)) ◁ lam[]Tm A B (app f) σ

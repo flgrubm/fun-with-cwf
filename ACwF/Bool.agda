@@ -26,16 +26,16 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
     field
       BoolTy : Ty Γ
-      BoolTyNat : (σ : Δ ⟶ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
+      Bool[]Ty : (σ : Δ ⟶ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
       Btrue : {Γ : Ctx} → Tm Γ BoolTy
       Bfalse : {Γ : Ctx} → Tm Γ BoolTy
-      BtrueNat : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (BoolTyNat σ i)) (Btrue [ σ ]Tm) Btrue
-      BfalseNat : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (BoolTyNat σ i)) (Bfalse [ σ ]Tm) Bfalse
+      Btrue[]Tm : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (Bool[]Ty σ i)) (Btrue [ σ ]Tm) Btrue
+      Bfalse[]Tm : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (Bool[]Ty σ i)) (Bfalse [ σ ]Tm) Bfalse
     BoolCases : ∀ A → Tm (Γ ▹ BoolTy) A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
     BoolCases A a = a [ ⟨ Btrue ⟩ ]Tm , a [ ⟨ Bfalse ⟩ ]Tm
 
     _↑Bool : (σ : Δ ⟶ Γ) → Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
-    σ ↑Bool = subst (λ X → _ ▹ X ⟶ _ ▹ BoolTy) (BoolTyNat σ) (σ ⁺)
+    σ ↑Bool = subst (λ X → _ ▹ X ⟶ _ ▹ BoolTy) (Bool[]Ty σ) (σ ⁺)
     field
       Bool-elim : ∀ A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty) → Tm (Γ ▹ BoolTy) A
       Bool-elimβ : ∀ A → section (BoolCases {Γ} A) (Bool-elim A)
@@ -45,7 +45,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       -- version we would have expected, we need a little commutation lemma
       -- `elim (t, f) [σ ↑] ≡ elim (t[σ], f[σ])` (modulo some transports). TODO
       -- actually do this.
-      Bool-elimNat : ∀ A (σ : Δ ⟶ Γ) (tf : _) →
+      Bool-elim[] : ∀ A (σ : Δ ⟶ Γ) (tf : _) →
           Bool-elim (A [ σ ↑Bool ]Ty) (BoolCases (A [ σ ↑Bool ]Ty) (Bool-elim A tf [ σ ↑Bool ]Tm))
         ≡ Bool-elim A tf [ σ ↑Bool ]Tm
 
@@ -72,7 +72,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       -- reason on each case, true or false.
       -- each case is refl.
       case : (b : Tm _ BoolTy) → a' [ ⟨ b ⟩ ]Tm ≡ a [ ⟨ b ⟩ ]Tm → Tm _ (Eq [ ⟨ b ⟩ ]Ty)
-      case b eq = subst⁻ (Tm _) (EqTyNat _ _ _ ⟨ b ⟩) (EqTmIso _ _ _ .Iso.inv eq)
+      case b eq = subst⁻ (Tm _) (Eq[]Ty _ _ _ ⟨ b ⟩) (EqTmIso _ _ _ .Iso.inv eq)
       true-case : Tm _ (EqTy A a' a [ ⟨ Btrue ⟩ ]Ty)
       true-case = case Btrue (cong fst β)
       false-case : Tm _ (EqTy A a' a [ ⟨ Bfalse ⟩ ]Ty)

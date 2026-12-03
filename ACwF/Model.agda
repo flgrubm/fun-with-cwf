@@ -16,11 +16,7 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   open Algebraic C
 
-  -- | A model of type theory with Π, Σ, ⊥, Unit, Bool and intensional
-  -- identity types: a CwF on `C` with each of these type structures.
-  --
-  -- `open Model M` brings the CwF and all type formers into scope; the two
-  -- weakenings named `_↑` are renamed to `_↑⊥` and `_↑Bool`.
+  -- A model of type theory with Π, Σ, ⊥, Unit, Bool and intensional identity types
   record Model (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
     field
       cwf   : CwF ℓTy ℓTm

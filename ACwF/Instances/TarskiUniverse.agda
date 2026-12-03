@@ -133,4 +133,5 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-⊥-Structure .⊥-Structure.⊥Ty _         = Empty
     U-⊥-Structure .⊥-Structure.⊥[]Ty _      = refl
     U-⊥-Structure .⊥-Structure.⊥-elim _ x    = ⊥.rec (EmptyIso .fun (sndSigma x))
-    U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _ _ i x = ⊥.rec (EmptyIso .fun (sndSigma x))
+    U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _ _ = isProp→PathP (λ _ f g →
+      funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))) _ _

@@ -118,7 +118,7 @@ module _ {ℓHom : Level} where
   V-⊥-Structure .⊥-Structure.⊥Ty _         = empty⁰
   V-⊥-Structure .⊥-Structure.⊥[]Ty _      = refl
   V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
-  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA = λ _ → λ { (_ , lift ()) }
+  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA i (_ , lift ())
 
   V-Unit-Structure : Unit-Structure {ℓHom = ℓHom} VCwF
   V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰

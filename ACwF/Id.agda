@@ -1,4 +1,4 @@
-module ACwF.Id where
+module ACwF.NewId where
 
 open import Cubical.Foundations.Prelude
 
@@ -15,7 +15,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   private variable
     Δ Γ : Ctx
 
-  -- | Intensional identity types with based path induction/J
   record Id-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
     no-eta-equality
@@ -30,48 +29,55 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                IdTy A a b [ σ ]Ty ≡ IdTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
 
       reflId : {A : Ty Γ} (a : Tm Γ A)
-             → ------------------------
+             → -----------------------
                Tm Γ (IdTy A a a)
 
       reflId[]Tm : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
-                 → -----------------------------------------------------
-                    PathP (λ i → Tm Δ (Id[]Ty A a a σ i))
-                          (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
+                   (e : IdTy A a a [ σ ]Ty ≡ IdTy (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
+                 → -------------------------------------------------------------
+                   PathP (λ i → Tm Δ (e i)) (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
 
+      -- variant of refl in the form ⟪_,_⟫ needs (Forded)
+      reflId' : {A : Ty Γ} (a : Tm Γ A)
+              → -----------------------
+                Tm Γ (IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
+
+      reflId≡reflId' : {A : Ty Γ} (a : Tm Γ A)
+                       (p : IdTy A a a ≡ IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
+                     → ---------------------------------------------------
+                       PathP (λ i → Tm Γ (p i)) (reflId a) (reflId' a)
+
+    -- the context with a free endpoint and a path to it from a used
+    -- in the type of the motive in elim
     IdCtx : (A : Ty Γ) (a : Tm Γ A) → Ctx
     IdCtx {Γ} A a = Γ ▹ A ▹ IdTy (A [ p ]Ty) (a [ p ]Tm) q
 
-    -- fields for Fording
-    field
-      reflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx A a
-      -- (a,refl a)
-
-      -- TODO: is this really needed?
-      p∘reflSub : {A : Ty Γ} (a : Tm Γ A) → p ∘ reflSub a ≡ ⟨ a ⟩
-
-      IdCtxSub : {A : Ty Δ} (σ : Γ ⟶ Δ) (a : Tm Δ A)
-               → IdCtx (A [ σ ]Ty) (a [ σ ]Tm) ⟶ IdCtx A a
-
-      reflSubPath : {A : Ty Γ} {a : Tm Γ A} (C : Ty (IdCtx A a)) (σ : Δ ⟶ Γ)
-                  → C [ reflSub a ]Ty [ σ ]Ty ≡ C [ IdCtxSub σ a ]Ty [ reflSub (a [ σ ]Tm) ]Ty
-
+    reflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx A a
+    reflSub a = ⟪ ⟨ a ⟩ , reflId' a ⟫
 
     field
-      elimId : {A : Ty Γ} (a : Tm Γ A) (C : Ty (IdCtx A a))
-               (d : Tm Γ (C [ reflSub a ]Ty))
-             → --------------------------------------------
-               Tm (IdCtx A a) C
+      elimId : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+               (d : Tm Γ (P [ reflSub a ]Ty))
+             → ----------------------------------
+               Tm (IdCtx A a) P
 
-      elimIdβ : {A : Ty Γ} (a : Tm Γ A) (C : Ty (IdCtx A a))
-                (d : Tm Γ (C [ reflSub a ]Ty))
-              → --------------------------------------------
-                elimId a C d [ reflSub a ]Tm ≡ d
+      elimIdβ : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+                (d : Tm Γ (P [ reflSub a ]Ty))
+              → ----------------------------------
+                elimId a P d [ reflSub a ]Tm ≡ d
 
-      elimId[]Tm : {A : Ty Δ} (a : Tm Δ A) (C : Ty (IdCtx A a))
-                   (d : Tm Δ (C [ reflSub a ]Ty))
-                   (σ : Γ ⟶ Δ)
-                   {d' : Tm Γ (C [ IdCtxSub σ a ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
-                   (pd : PathP (λ i → Tm Γ (reflSubPath C σ i)) (d [ σ ]Tm) d')
-                 → ------------------------------------------------------------------------------
-                   elimId a C d [ IdCtxSub σ a ]Tm ≡ elimId (a [ σ ]Tm) (C [ IdCtxSub σ a ]Ty) d'
-
+      elimId[]Tm : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+                   (d : Tm Γ (P [ reflSub a ]Ty))
+                   (σ : Δ ⟶ Γ)
+                   -- the motive
+                   (eP :  IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q)
+                   {P' : Ty (IdCtx (A [ σ ]Ty) (a [ σ ]Tm))}
+                   (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ eP i)) (P [ (σ ⁺) ⁺ ]Ty) P')
+                   -- the method
+                   {d' : Tm Δ (P' [ reflSub (a [ σ ]Tm) ]Ty)}
+                   (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P' [ reflSub (a [ σ ]Tm) ]Ty)
+                   (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
+                 → -------------------------------------------------------------------
+                   PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ eP i) (pP i))
+                         (elimId a P d [ (σ ⁺) ⁺ ]Tm)
+                         (elimId (a [ σ ]Tm) P' d')

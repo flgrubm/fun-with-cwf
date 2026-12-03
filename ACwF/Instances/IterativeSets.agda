@@ -66,6 +66,12 @@ module _ {ℓ : Level} where
   VCwF .p∘⟨⟩≡id a         = refl
   VCwF .[p][⟨⟩]Ty B a     = refl
   VCwF .q[⟨⟩]Tm a         = refl
+  VCwF .⟪_,_⟫ σ a x        = σ x , a x
+  VCwF .p⟪⟫ σ a            = refl
+  VCwF .coerce σ a         = refl
+  VCwF .q⟪⟫ σ a            = refl
+  VCwF .⟪⟫∘ σ' σ a pa' i x = σ (σ' x) , pa' (~ i) x
+  VCwF .⟪p,q⟫ A            = refl
 
 module _ {ℓHom : Level} where
 

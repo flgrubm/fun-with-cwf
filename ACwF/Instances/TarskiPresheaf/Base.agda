@@ -175,3 +175,33 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-CwF .CwF.q[⟨⟩]Tm {A = A} M = makeNatTransPathP refl ([p][⟨⟩]Ty A M)
     (λ i x u → (sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (x .snd) (M .N-ob x (isContrElUnit .fst))
                   ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
+
+  -- pairing
+  Psh-CwF .CwF.⟪_,_⟫ σ M .N-ob I x = pairSigma (σ .N-ob I x) (M .N-ob (I , x) (isContrElUnit .fst))
+  Psh-CwF .CwF.⟪_,_⟫ {Γ} {Δ} {A} σ M .N-hom {I} {J} f = funExt λ x → cong₂ pairSigma
+    (fst≡ x ∙ cong (Γ .F-hom f) (sym (fstPairSigma _ _)))
+    (funExt⁻ (M .N-hom (f , refl)) (isContrElUnit .fst)
+     ◁ compPathP' {B = Elᴬ}
+         (snd≡ x)
+         (congP (λ i z → A .F-hom (f , refl) z) (symP (sndPairSigma _ _))))
+    where
+      Elᴬ : El (Γ .F-ob J) → Type ℓEl
+      Elᴬ z = El (A .F-ob (J , z))
+      fst≡ : ∀ x → σ .N-ob J (Δ .F-hom f x) ≡ Γ .F-hom f (σ .N-ob I x)
+      fst≡ x = funExt⁻ (σ .N-hom f) x
+      snd≡ : ∀ x → PathP
+                    (λ i → Elᴬ (fst≡ x i))
+                    (A .F-hom (f , _) (M .N-ob (I , x) (isContrElUnit .fst)))
+                    (A .F-hom (f , refl) (M .N-ob (I , x) (isContrElUnit .fst)))
+      snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
+                       (M .N-ob (I , x) (isContrElUnit .fst))
+  Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath (funExt λ I → funExt λ x → fstPairSigma _ _)
+  Psh-CwF .CwF.coerce {A = A} σ M =
+    Functor≡ (λ c → cong (A .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
+             (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl)
+  Psh-CwF .CwF.q⟪⟫ {A = A} σ M = makeNatTransPathP refl (coerce σ M)
+    (λ i x u → (sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (σ .N-ob (x .fst) (x .snd)) (M .N-ob x (isContrElUnit .fst))
+                  ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
+  Psh-CwF .CwF.⟪⟫∘ σ' σ M pa' = makeNatTransPath (funExt λ I → funExt λ x →
+    cong (pairSigma (σ .N-ob I (σ' .N-ob I x))) (λ i → pa' (~ i) .N-ob (I , x) (isContrElUnit .fst)))
+  Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath (funExt λ I → funExt λ x → ηSigma _)

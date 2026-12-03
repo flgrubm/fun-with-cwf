@@ -192,3 +192,23 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   Psh-CwF .CwF.p∘⟨⟩≡id M = makeNatTransPath refl
   Psh-CwF .CwF.[p][⟨⟩]Ty B a = Functor≡ (λ c → refl) (λ f → F-hom-PathP B _ _ refl refl refl)
   Psh-CwF .CwF.q[⟨⟩]Tm {A = A} M = makeNatTransPathP refl ([p][⟨⟩]Ty A M) (λ i x u → M .N-ob x (unit⁰-opaque-contr u (~ i)))
+
+  -- pairing
+  Psh-CwF .CwF.⟪_,_⟫ σ M .N-ob I x = σ .N-ob I x , M .N-ob (I , x) tt-opaque
+  Psh-CwF .CwF.⟪_,_⟫ {Γ} {Δ} {A} σ M .N-hom {I} {J} f = funExt λ x →
+    ΣPathP (fst≡ x , (funExt⁻ (M .N-hom (f , refl)) tt-opaque ◁ snd≡ x))
+    where
+      fst≡ : ∀ x → N-ob σ J (F-hom Δ f x) ≡ F-hom Γ f (N-ob σ I x)
+      fst≡ x = funExt⁻ (σ .N-hom f) x
+      snd≡ : ∀ x → PathP
+                    (λ i → El (A .F-ob (J , fst≡ x i)))
+                    (F-hom A (f , _) (M .N-ob (I , x) tt-opaque))
+                    (A .F-hom (f , refl) (M .N-ob (I , x) tt-opaque))
+      snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
+                       (M .N-ob (I , x) tt-opaque)
+  Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath refl
+  Psh-CwF .CwF.coerce {A = A} σ M = Functor≡ (λ c → refl) (λ f → F-hom-PathP A _ _ refl refl refl)
+  Psh-CwF .CwF.q⟪⟫ σ M = makeNatTransPathP refl (coerce σ M) (λ i x u → M .N-ob x (unit⁰-opaque-contr u (~ i)))
+  Psh-CwF .CwF.⟪⟫∘ σ' σ M pa' =
+    makeNatTransPath (funExt λ I → funExt λ x → ΣPathP (refl , λ i → pa' (~ i) .N-ob (I , x) tt-opaque))
+  Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath refl

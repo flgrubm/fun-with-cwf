@@ -365,7 +365,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
 
   CCwF→ACwF .⟪_,_⟫ = pairing
   CCwF→ACwF .p⟪⟫ = p∘pairing
-  CCwF→ACwF .coerce = Ty-pairing
+  CCwF→ACwF .[p][⟪⟫]Ty = Ty-pairing
   CCwF→ACwF .q⟪⟫ = q[pairing]
   CCwF→ACwF .⟪⟫∘ = pairing∘
   CCwF→ACwF .⟪p,q⟫ A = pairingPQ

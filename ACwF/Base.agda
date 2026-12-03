@@ -146,14 +146,14 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
             p ∘ ⟪ σ , a ⟫ ≡ σ
 
       -- This is redundant, but makes instantiating easier
-      coerce : {A : Ty Γ} (σ : Δ ⟶ Γ)
-              (a : Tm Δ (A [ σ ]Ty))
-            → A [ p ]Ty [ ⟪ σ , a ⟫ ]Ty ≡ A [ σ ]Ty
+      [p][⟪⟫]Ty : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+                → -----------------------------------------
+                  A [ p ]Ty [ ⟪ σ , a ⟫ ]Ty ≡ A [ σ ]Ty
 
       q⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ)
             (a : Tm Δ (A [ σ ]Ty))
           → -----------------------------------------------
-            PathP (λ i → Tm Δ (coerce σ a i)) ( q [ ⟪ σ , a ⟫ ]Tm) a
+            PathP (λ i → Tm Δ ([p][⟪⟫]Ty σ a i)) ( q [ ⟪ σ , a ⟫ ]Tm) a
 
       ⟪⟫∘ : {A : Ty Γ} (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
             -- Used to present a[σ'] so that we don't need subst/transport
@@ -360,17 +360,17 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
       p⟪⟫≡ = isProp→PathP
         (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isSetHom _ _) _ _
 
-      coerce≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
+      [p][⟪⟫]Ty≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
                              (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
                            → []Ty≡ i ([]Ty≡ i A (p≡ i {A = A})) (⟪⟫≡ i {A = A} σ a)
                              ≡ []Ty≡ i A σ)
-                      (Cw .coerce) (Cw' .coerce)
-      coerce≡ = isProp→PathP
+                      (Cw .[p][⟪⟫]Ty) (Cw' .[p][⟪⟫]Ty)
+      [p][⟪⟫]Ty≡ = isProp→PathP
         (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isSetTy≡ i _ _ _) _ _
 
       q⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
                           (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
-                        → PathP (λ j → Tm≡ i Δ (coerce≡ i σ a j))
+                        → PathP (λ j → Tm≡ i Δ ([p][⟪⟫]Ty≡ i σ a j))
                                 ([]Tm≡ i (q≡ i {A = A}) (⟪⟫≡ i {A = A} σ a)) a)
                    (Cw .q⟪⟫) (Cw' .q⟪⟫)
       q⟪⟫≡ = isProp→PathP
@@ -424,7 +424,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     makeACwFPath i .q[⟨⟩]Tm   = q[⟨⟩]Tm≡ i
     makeACwFPath i .⟪_,_⟫     = ⟪⟫≡ i
     makeACwFPath i .p⟪⟫       = p⟪⟫≡ i
-    makeACwFPath i .coerce    = coerce≡ i
+    makeACwFPath i .[p][⟪⟫]Ty = [p][⟪⟫]Ty≡ i
     makeACwFPath i .q⟪⟫       = q⟪⟫≡ i
     makeACwFPath i .⟪⟫∘       = ⟪⟫∘≡ i
     makeACwFPath i .⟪p,q⟫     = ⟪p,q⟫≡ i

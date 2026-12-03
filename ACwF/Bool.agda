@@ -15,51 +15,64 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   open Algebraic C
   open CwF cwf
 
-  private level = ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))
-
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
-  record Bool-Structure : Type level where
+  record Bool-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
     no-eta-equality
 
     field
       BoolTy : Ty Γ
+
       Bool[]Ty : (σ : Δ ⟶ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
-      Btrue : {Γ : Ctx} → Tm Γ BoolTy
-      Bfalse : {Γ : Ctx} → Tm Γ BoolTy
-      Btrue[]Tm : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (Bool[]Ty σ i)) (Btrue [ σ ]Tm) Btrue
-      Bfalse[]Tm : {σ : Δ ⟶ Γ} → PathP (λ i → Tm _ (Bool[]Ty σ i)) (Bfalse [ σ ]Tm) Bfalse
-    BoolCases : ∀ A → Tm (Γ ▹ BoolTy) A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
+
+      Btrue : Tm Γ BoolTy
+
+      Bfalse : Tm Γ BoolTy
+
+      Btrue[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Bool[]Ty σ i)) (Btrue [ σ ]Tm) Btrue
+
+      Bfalse[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Bool[]Ty σ i)) (Bfalse [ σ ]Tm) Bfalse
+
+    BoolCases : (A : Ty (Γ ▹ BoolTy))
+              → Tm (Γ ▹ BoolTy) A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
     BoolCases A a = a [ ⟨ Btrue ⟩ ]Tm , a [ ⟨ Bfalse ⟩ ]Tm
 
-    _↑Bool : (σ : Δ ⟶ Γ) → Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
-    σ ↑Bool = subst (λ X → _ ▹ X ⟶ _ ▹ BoolTy) (Bool[]Ty σ) (σ ⁺)
     field
-      Bool-elim : ∀ A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty) → Tm (Γ ▹ BoolTy) A
-      Bool-elimβ : ∀ A → section (BoolCases {Γ} A) (Bool-elim A)
-      -- this signature is a bit weird. The inned `BoolCases (Bool-elim tf)` is,
-      -- by β, equal to tf, so this is correct. This version avoids a transport
-      -- and some wrapping/unwrapping. To see that it is equivalent to the
-      -- version we would have expected, we need a little commutation lemma
-      -- `elim (t, f) [σ ↑] ≡ elim (t[σ], f[σ])` (modulo some transports). TODO
-      -- actually do this.
-      Bool-elim[] : ∀ A (σ : Δ ⟶ Γ) (tf : _) →
-          Bool-elim (A [ σ ↑Bool ]Ty) (BoolCases (A [ σ ↑Bool ]Ty) (Bool-elim A tf [ σ ↑Bool ]Tm))
-        ≡ Bool-elim A tf [ σ ↑Bool ]Tm
+      Bool-elim : (A : Ty (Γ ▹ BoolTy))
+                → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty) → Tm (Γ ▹ BoolTy) A
 
-  record BoolStrong (B : Bool-Structure) : Type level where
+      Bool-elimβ : (A : Ty (Γ ▹ BoolTy)) → section (BoolCases A) (Bool-elim A)
+
+      -- stated relationally: `A'` is `A [ σ ⁺ ]Ty` moved along `Bool[]Ty`, and
+      -- `tf'` is `tf` substituted along `σ`, along arbitrary paths of types
+      Bool-elim[]Tm : (A : Ty (Γ ▹ BoolTy))
+                      (tf : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
+                      (σ : Δ ⟶ Γ)
+                      -- the motive
+                      {A' : Ty (Δ ▹ BoolTy)}
+                      (pA : PathP (λ i → Ty (Δ ▹ Bool[]Ty σ i)) (A [ σ ⁺ ]Ty) A')
+                      -- the cases
+                      {tf' : Tm Δ (A' [ ⟨ Btrue ⟩ ]Ty) × Tm Δ (A' [ ⟨ Bfalse ⟩ ]Ty)}
+                      (et : A [ ⟨ Btrue ⟩ ]Ty [ σ ]Ty ≡ A' [ ⟨ Btrue ⟩ ]Ty)
+                      (pt : PathP (λ i → Tm Δ (et i)) (tf .fst [ σ ]Tm) (tf' .fst))
+                      (ef : A [ ⟨ Bfalse ⟩ ]Ty [ σ ]Ty ≡ A' [ ⟨ Bfalse ⟩ ]Ty)
+                      (pf : PathP (λ i → Tm Δ (ef i)) (tf .snd [ σ ]Tm) (tf' .snd))
+                    → PathP (λ i → Tm (Δ ▹ Bool[]Ty σ i) (pA i))
+                            (Bool-elim A tf [ σ ⁺ ]Tm) (Bool-elim A' tf')
+
+  record Bool-Strong (B : Bool-Structure) : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
     no-eta-equality
 
     open Bool-Structure B
 
     field
-      Bool-elimη : ∀ A → retract (BoolCases {Γ} A) (Bool-elim A)
+      Bool-elimη : (A : Ty (Γ ▹ BoolTy)) → retract (BoolCases A) (Bool-elim A)
 
-  Bool-Eq+Weak→Strong : Eq-Structure cwf → (B : Bool-Structure) → BoolStrong B
-  Bool-Eq+Weak→Strong E B .BoolStrong.Bool-elimη A a =
+  Bool-Eq+Weak→Strong : Eq-Structure cwf → (B : Bool-Structure) → Bool-Strong B
+  Bool-Eq+Weak→Strong E B .Bool-Strong.Bool-elimη A a =
     -- funny reasoning in the model
     EqTmIso A a' a .Iso.fun                   -- equality reflection
       (Bool-elim Eq (true-case , false-case)) -- elimination of bool

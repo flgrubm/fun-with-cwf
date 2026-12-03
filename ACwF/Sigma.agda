@@ -52,7 +52,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       [⟨⟩][]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (a : Tm Γ A) (σ : Δ ⟶ Γ)
                → B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty
 
-      -- stated relationally: `b'` is `b [ σ ]Tm` moved along `[⟨⟩][]Ty`
       pair[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty)) (σ : Δ ⟶ Γ)
                  {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
                → PathP (λ i → Tm Δ ([⟨⟩][]Ty A B a σ i)) (b [ σ ]Tm) b'

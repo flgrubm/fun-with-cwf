@@ -45,8 +45,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       Bool-elimβ : (A : Ty (Γ ▹ BoolTy)) → section (BoolCases A) (Bool-elim A)
 
-      -- stated relationally: `A'` is `A [ σ ⁺ ]Ty` moved along `Bool[]Ty`, and
-      -- `tf'` is `tf` substituted along `σ`, along arbitrary paths of types
       Bool-elim[]Tm : (A : Ty (Γ ▹ BoolTy))
                       (tf : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
                       (σ : Δ ⟶ Γ)

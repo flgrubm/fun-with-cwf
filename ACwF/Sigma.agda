@@ -28,15 +28,31 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       ΣTmIso : (A : Ty Γ) (B : Ty (Γ ▹ A))
              → Iso (Tm Γ (ΣTy A B)) (Σ[ a ∈ Tm Γ A ] Tm Γ (B [ ⟨ a ⟩ ]Ty))
 
+    pair : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+         → Tm Γ (ΣTy A B)
+    pair a b = ΣTmIso _ _ .Iso.inv (a , b)
+
+    π₁ : {A : Ty Γ} {B : Ty (Γ ▹ A)} → Tm Γ (ΣTy A B)
+       → Tm Γ A
+    π₁ t = ΣTmIso _ _ .Iso.fun t .fst
+
+    π₂ : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B))
+       → Tm Γ (B [ ⟨ π₁ t ⟩ ]Ty)
+    π₂ t = ΣTmIso _ _ .Iso.fun t .snd
+
+    Σβ : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → (π₁ (pair a b) , π₂ (pair a b)) ≡ (a , b)
+    Σβ a b = ΣTmIso _ _ .Iso.sec (a , b)
+
+    Ση : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B))
+       → pair (π₁ t) (π₂ t) ≡ t
+    Ση = ΣTmIso _ _ .Iso.ret
+
+    field
       coerce : (A : Ty Γ) (B : Ty (Γ ▹ A)) (a : Tm Γ A) (σ : Δ ⟶ Γ)
              → (B [ ⟨ a ⟩ ]Ty) [ σ ]Ty ≡ (B [ σ ⁺ ]Ty) [ ⟨ a [ σ ]Tm ⟩ ]Ty
 
-      Σ[]TmIsoInv : (A : Ty Γ)
-                    (B : Ty (Γ ▹ A))
-                    (a : Tm Γ A)
-                    (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-                    (σ : Δ ⟶ Γ)
-                  → PathP (λ i → Tm Δ (Σ[]Ty A B σ i))
-                          (ΣTmIso A B .Iso.inv (a , b) [ σ ]Tm)
-                          (ΣTmIso (A [ σ ]Ty) (B [ σ ⁺ ]Ty) .Iso.inv
-                                  (a [ σ ]Tm , subst (Tm Δ) (coerce A B a σ) (b [ σ ]Tm)))
+      pair[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty)) (σ : Δ ⟶ Γ)
+               → PathP (λ i → Tm Δ (Σ[]Ty A B σ i))
+                       (pair a b [ σ ]Tm)
+                       (pair (a [ σ ]Tm) (subst (Tm Δ) (coerce A B a σ) (b [ σ ]Tm)))

@@ -28,7 +28,6 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
   private variable
     Θ Δ Γ : Ctx
 
-  -- Unfolded definition of CwF à la Pitts
   record CwF (ℓTy ℓTm : Level) :
              Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy  ℓTm)))) where
     field
@@ -85,6 +84,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     infix  40 _[_]Tm
     infixl 30 _▹_
 
+    -- | Single substitutions calculus
     field
       _⁺ : {A : Ty Γ} (σ : Δ ⟶ Γ)
          → ----------------------
@@ -133,6 +133,39 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
       q[⟨⟩]Tm : {A : Ty Γ} (a : Tm Γ A)
               → ------------------------------------------------------
                 PathP (λ i → Tm Γ ([p][⟨⟩]Ty A a i)) (q [ ⟨ a ⟩ ]Tm) a
+
+
+    -- Pairing; this is redundant data, but included for convenience (e.g. to define Id types)
+    field
+      ⟪_,_⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+            → ---------------------------------------------
+              Δ ⟶ Γ ▹ A
+
+      p⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+          → ---------------------------------------------
+            p ∘ ⟪ σ , a ⟫ ≡ σ
+
+      -- This is redundant, but makes instantiating easier
+      coerce : {A : Ty Γ} (σ : Δ ⟶ Γ)
+              (a : Tm Δ (A [ σ ]Ty))
+            → A [ p ]Ty [ ⟪ σ , a ⟫ ]Ty ≡ A [ σ ]Ty
+
+      q⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ)
+            (a : Tm Δ (A [ σ ]Ty))
+          → -----------------------------------------------
+            PathP (λ i → Tm Δ (coerce σ a i)) ( q [ ⟪ σ , a ⟫ ]Tm) a
+
+      ⟪⟫∘ : {A : Ty Γ} (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+            -- Used to present a[σ'] so that we don't need subst/transport
+            {a' : Tm Θ (A [ σ ∘ σ' ]Ty)}
+            (pa' : PathP (λ i → Tm Θ ([][]Ty A σ' σ i)) a' (a [ σ' ]Tm))
+          → ----------------------------------------------------------------
+            ⟪ σ , a ⟫ ∘ σ' ≡ ⟪ σ ∘ σ' , a' ⟫
+
+      ⟪p,q⟫ : (A : Ty Γ)
+            → ------------------------
+              ⟪ p {A = A} , q ⟫ ≡ id
+
 
     -- | Moving terms along equalities of types.
 

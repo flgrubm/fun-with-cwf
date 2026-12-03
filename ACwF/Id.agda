@@ -26,8 +26,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
              Ty Γ
 
       Id[]Ty : (A : Ty Γ) (a b : Tm Γ A) (σ : Δ ⟶ Γ)
-              → -------------------------------------------------------------
-                IdTy A a b [ σ ]Ty ≡ IdTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
+             → -------------------------------------------------------------
+               IdTy A a b [ σ ]Ty ≡ IdTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
 
       reflId : {A : Ty Γ} (a : Tm Γ A)
              → ------------------------
@@ -44,6 +44,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     -- fields for Fording
     field
       reflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx A a
+      -- (a,refl a)
 
       -- TODO: is this really needed?
       p∘reflSub : {A : Ty Γ} (a : Tm Γ A) → p ∘ reflSub a ≡ ⟨ a ⟩
@@ -58,16 +59,19 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       elimId : {A : Ty Γ} (a : Tm Γ A) (C : Ty (IdCtx A a))
                (d : Tm Γ (C [ reflSub a ]Ty))
-             → Tm (IdCtx A a) C
+             → --------------------------------------------
+               Tm (IdCtx A a) C
 
       elimIdβ : {A : Ty Γ} (a : Tm Γ A) (C : Ty (IdCtx A a))
                 (d : Tm Γ (C [ reflSub a ]Ty))
-              → elimId a C d [ reflSub a ]Tm ≡ d
+              → --------------------------------------------
+                elimId a C d [ reflSub a ]Tm ≡ d
 
       elimId[]Tm : {A : Ty Δ} (a : Tm Δ A) (C : Ty (IdCtx A a))
                    (d : Tm Δ (C [ reflSub a ]Ty))
                    (σ : Γ ⟶ Δ)
                    {d' : Tm Γ (C [ IdCtxSub σ a ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
-                 → PathP (λ i → Tm Γ (reflSubPath C σ i)) (d [ σ ]Tm) d'
-                 → elimId a C d [ IdCtxSub σ a ]Tm ≡ elimId (a [ σ ]Tm) (C [ IdCtxSub σ a ]Ty) d'
+                   (pd : PathP (λ i → Tm Γ (reflSubPath C σ i)) (d [ σ ]Tm) d')
+                 → ------------------------------------------------------------------------------
+                   elimId a C d [ IdCtxSub σ a ]Tm ≡ elimId (a [ σ ]Tm) (C [ IdCtxSub σ a ]Ty) d'
 

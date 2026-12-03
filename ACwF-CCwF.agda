@@ -24,16 +24,18 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
   --   nose* — `CCwF→ACwF` reads `p` and `q` straight off the CCwF record's
   --   fields rather than recovering them from `ctxExtIso .fun id`.
   --
-  --   Only three things move, and only the last two are non-trivial:
+  --   Only four things move, and only the last three are non-trivial:
   --     * term substitution acquires a `transport refl`, from `_[_]Tm` being
   --       `Tm ⟪ σ , refl ⟫` (discharged by `substRefl` at the use site);
   --     * `RT.⟨ a ⟩` is `invEq (⟨p,q⟩equiv A) (id , a [ id ]Tm)`;
-  --     * `RT._⁺ σ` is `invEq (⟨p,q⟩equiv A) (σ ∘ p , coe (q))`.
+  --     * `RT._⁺ σ` is `invEq (⟨p,q⟩equiv A) (σ ∘ p , coe (q))`;
+  --     * `RT.⟪ σ , a ⟫` is `invEq (⟨p,q⟩equiv A) (σ , a)`.
   --
-  --   Both remaining lemmas are therefore the same problem: characterise that
+  --   All three remaining lemmas are therefore the same problem: characterise that
   --   inverse.  `invEq e y ≡ x` follows from `y ≡ equivFun e x` by
   --   `cong (invEq e) ∙ retEq e x`, and `equivFun` is `⟨p,q⟩`, whose two
-  --   components are computed by `p∘⟨⟩≡id`/`q[⟨⟩]Tm` and `p∘⁺`/`q[⁺]Tm`.
+  --   components are computed by `p∘⟨⟩≡id`/`q[⟨⟩]Tm`, `p∘⁺`/`q[⁺]Tm` and
+  --   `p⟪⟫`/`q⟪⟫`.
   private
     module RoundTrip (Cw : Algebraic.CwF Ctx ℓTy ℓTm) where
 
@@ -95,6 +97,21 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
                 ◁ subst-filler (Tm D) (sym ([][]Ty A (σ ⁺) p))
                                (subst (Tm D) refl (q [ σ ⁺ ]Tm))))
 
+      -- | Pairing: `RT.⟪ σ , a ⟫` classifies `(σ , a)`, and so does
+      --   `⟪ σ , a ⟫`, by `p⟪⟫` and `q⟪⟫`.
+      pairPath : {Γ Δ : ob} {A : Ty Γ} (σ : Ctx [ Δ , Γ ]) (a : Tm Δ (A [ σ ]Ty))
+               → RT.⟪_,_⟫ {A = A} σ a ≡ ⟪ σ , a ⟫
+      pairPath {Γ} {Δ} {A} σ a =
+        invChar A (σ , a) ⟪ σ , a ⟫ (ΣPathP (sym (p⟪⟫ σ a) , sndP))
+        where
+          sndP : PathP (λ i → Tm Δ (A [ sym (p⟪⟫ σ a) i ]Ty))
+                       a (X.⟨p,q⟩ A ⟪ σ , a ⟫ .snd)
+          sndP = reindex
+            ( symP (q⟪⟫ σ a)
+            ∙Tm ( sym (substRefl {B = Tm Δ} (q [ ⟪ σ , a ⟫ ]Tm))
+                ◁ subst-filler (Tm Δ) (sym ([][]Ty A ⟪ σ , a ⟫ p))
+                               (subst (Tm Δ) refl (q [ ⟪ σ , a ⟫ ]Tm))))
+
   ACwF-Iso-CCwF : Iso (Algebraic.CwF Ctx ℓTy ℓTm) (Categorical.CwF Ctx ℓTy ℓTm)
   ACwF-Iso-CCwF .Iso.fun = ACwF→CCwF Ctx
   ACwF-Iso-CCwF .Iso.inv = CCwF→ACwF Ctx
@@ -152,6 +169,7 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
     refl  -- q≡
     (λ i {Γ} {Δ} {A} σ → RoundTrip.wkPath Cw {Γ} {Δ} {A} σ i)  -- ⁺≡
     (λ i {Γ} {A} a → RoundTrip.extPath Cw {Γ} {A} a i)         -- ⟨⟩'≡
+    (λ i {Γ} {Δ} {A} σ a → RoundTrip.pairPath Cw {Γ} {Δ} {A} σ a i)  -- ⟪⟫≡
 
   ACwF≃CCwF : Algebraic.CwF Ctx ℓTy ℓTm ≃ Categorical.CwF Ctx ℓTy ℓTm
   ACwF≃CCwF = isoToEquiv ACwF-Iso-CCwF

@@ -1,5 +1,5 @@
 {-# OPTIONS --lossy-unification #-}
-module ACwF-CCwF where
+module CCwF.ACwFEquivCCwF where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -13,9 +13,9 @@ open import Cubical.Categories.Instances.Sets
 open Els.Contravariant
 
 open import ACwF.Base
-open import ACwF.FromCCwF
+open import CCwF.ACwFFromCCwF
 open import CCwF.Base
-open import CCwF.FromACwF
+open import CCwF.CCwFFromACwF
 
 module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓHom} where
 

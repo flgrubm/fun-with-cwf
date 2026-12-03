@@ -1,4 +1,4 @@
-module CCwF.FromACwF where
+module CCwF.CCwFFromACwF where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels

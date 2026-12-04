@@ -8,97 +8,83 @@ open import ACwF.Base
 
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : Algebraic.CwF C ℓTy ℓTm) where
 
-  open Category C hiding (_⋆_)
   open Algebraic C
   open CwF cwf
+  open Category C using (_∘_)
 
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
-  record Nat-Ops : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+  record Nat-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+    no-eta-equality
+
     field
       NatTy : Ty Γ
-      Nzero : Tm Γ NatTy
-      -- an internal definition of suc. morally "suc n" is `NatSuc [ ⟨ n ⟩ ]`.
-      Nsuc : Tm (Γ ▹ NatTy) (NatTy [ p ]Ty)
 
       Nat[]Ty : (σ : Δ ⟶ Γ) → NatTy [ σ ]Ty ≡ NatTy
 
-    _↑ : (σ : Δ ⟶ Γ) → Δ ▹ NatTy ⟶ Γ ▹ NatTy
-    σ ↑ = subst (λ X → _ ▹ X ⟶ _ ▹ NatTy) (Nat[]Ty σ) (σ ⁺)
-    -- the substitution (γ, n) ↦ (γ, suc n)
+      Nzero : Tm Γ NatTy
+
+      Nzero[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Nat[]Ty σ i)) (Nzero [ σ ]Tm) Nzero
+
+    -- The variable, retyped for weakening into Δ ▹ NatTy (Forded)
+    field
+      qNat : (σ : Δ ⟶ Γ) → Tm (Δ ▹ NatTy) (NatTy [ σ ∘ p ]Ty)
+
+      qNat≡q : (σ : Δ ⟶ Γ) (e : NatTy [ σ ∘ p ]Ty ≡ NatTy [ p ]Ty)
+           → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (qNat σ) q
+
+    -- Weakening into Δ ▹ NatTy
+    _⁺Nat : (σ : Δ ⟶ Γ) → Δ ▹ NatTy ⟶ Γ ▹ NatTy
+    σ ⁺Nat = ⟪ σ ∘ p , qNat σ ⟫
+
+    field
+      -- The successor of the last variable
+      Nsuc : Tm (Γ ▹ NatTy) (NatTy [ p ]Ty)
+
+      Nsuc[]Tm : (σ : Δ ⟶ Γ)
+                 (e : NatTy [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy [ p ]Ty)
+               → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (Nsuc [ σ ⁺Nat ]Tm) Nsuc
+
+    -- the substitution (γ , n) ↦ (γ , suc n)
     suc⁺ : Γ ▹ NatTy ⟶ Γ ▹ NatTy
-    suc⁺ =  p ⁺ ∘ ⟨ Nsuc ⟩
+    suc⁺ = ⟪ p , Nsuc ⟫
+
     -- to go from `A n` to `A (suc n)`
-    sucσ : ∀ {A} → Γ ▹ NatTy ▹ A ⟶ Γ ▹ NatTy
+    sucσ : {A : Ty (Γ ▹ NatTy)} → Γ ▹ NatTy ▹ A ⟶ Γ ▹ NatTy
     sucσ = suc⁺ ∘ p
 
-  module _ (Nat-Ops-field : Nat-Ops) where
-    open Nat-Ops Nat-Ops-field
-
-    Nat-ElimTy : Type (ℓ-max ℓOb (ℓ-max ℓTy ℓTm))
-    Nat-ElimTy = ∀ {Γ} A
-      → (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-      → (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-      → Tm (Γ ▹ NatTy) A
-
-    -- naturality of `elim` along `σ ↑`, the reindexed arguments being related
-    -- to the new ones over the type paths `P` and `Q`
-    Nat-ElimNatOver : (elim : Nat-ElimTy) (A : Ty (Γ ▹ NatTy)) (σ : Δ ⟶ Γ)
-      (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty)) (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-      → A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ↑ ]Ty [ ⟨ Nzero ⟩ ]Ty
-      → A [ sucσ {A = A} ]Ty [ σ ↑ ⁺ ]Ty ≡ A [ σ ↑ ]Ty [ sucσ {A = A [ σ ↑ ]Ty} ]Ty
-      → Type ℓTm
-    Nat-ElimNatOver elim A σ Az As P Q = ∀ Az' As'
-      → PathP (λ i → Tm _ (P i)) (Az [ σ ]Tm) Az'
-      → PathP (λ i → Tm _ (Q i)) (As [ σ ↑ ⁺ ]Tm) As'
-      → elim A Az As [ σ ↑ ]Tm ≡ elim (A [ σ ↑ ]Ty) Az' As'
-
-    -- types form a set, so `Nat-ElimNatOver` may be proved over any type paths
-    mkElimNatOver : ∀ {elim : Nat-ElimTy} {A} {σ : Δ ⟶ Γ} {Az As P Q P' Q'}
-      → Nat-ElimNatOver elim A σ Az As P Q → Nat-ElimNatOver elim A σ Az As P' Q'
-    mkElimNatOver h Az' As' pz ps = h Az' As' (reindex pz) (reindex ps)
-
-  record Nat-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
     field
-      Nat-Ops-field : Nat-Ops
-    open Nat-Ops Nat-Ops-field public
-    field
-      -- this is equivalent to `zero [ σ ] ≡ zero` (over naturality of NatTy)
-      Nzero[] : (σ : Δ ⟶ Γ) → ⟨ Nzero ⟩ ∘ σ ≡ σ ↑ ∘ ⟨ Nzero ⟩
-      -- same, but along `σ ↑`
-      Nsuc[]  : (σ : Δ ⟶ Γ) → suc⁺ ∘ σ ↑ ≡ σ ↑ ∘ suc⁺
+      Nat-elim : (A : Ty (Γ ▹ NatTy))
+                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+               → Tm (Γ ▹ NatTy) A
 
-    -- `sucσ ∘ ⟨ a ⟩` forgets `a`, leaving `suc⁺`
-    [sucσ][⟨⟩]Ty : (A : Ty (Γ ▹ NatTy)) (a : Tm (Γ ▹ NatTy) A)
-                 → A [ sucσ ]Ty [ ⟨ a ⟩ ]Ty ≡ A [ suc⁺ ]Ty
-    [sucσ][⟨⟩]Ty A a = sym ([][]Ty A ⟨ a ⟩ sucσ)
-      ∙ cong (A [_]Ty) (sym (⋆Assoc ⟨ a ⟩ p suc⁺) ∙ cong (suc⁺ ∘_) (p∘⟨⟩≡id a) ∙ ⋆IdL suc⁺)
+      Nat-elimβ-z : (A : Ty (Γ ▹ NatTy))
+                    (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                    (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                  → Nat-elim A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
 
-    [⟨zero⟩][]Ty : (A : Ty (Γ ▹ NatTy)) (σ : Δ ⟶ Γ)
-                  → A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ↑ ]Ty [ ⟨ Nzero ⟩ ]Ty
-    [⟨zero⟩][]Ty A σ = sym ([][]Ty A σ ⟨ Nzero ⟩) ∙ cong (A [_]Ty) (Nzero[] σ) ∙ [][]Ty A ⟨ Nzero ⟩ (σ ↑)
+      Nat-elimβ-s : (A : Ty (Γ ▹ NatTy))
+                    (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                    (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                    (n : Tm Γ NatTy)
+                    (e : A [ sucσ ]Ty [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Ty ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty)
+                  → PathP (λ i → Tm Γ (e i))
+                          (As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm)
+                          (Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm)
 
-    -- `sucσ` commutes with lifting `σ`, by `NatSucNat`
-    [sucσ][↑⁺]Ty : (A : Ty (Γ ▹ NatTy)) (σ : Δ ⟶ Γ)
-                 → A [ sucσ {A = A} ]Ty [ σ ↑ ⁺ ]Ty ≡ A [ σ ↑ ]Ty [ sucσ {A = A [ σ ↑ ]Ty} ]Ty
-    [sucσ][↑⁺]Ty A σ = sym ([][]Ty A (σ ↑ ⁺) sucσ)
-      ∙ cong (A [_]Ty) ( sym (⋆Assoc (σ ↑ ⁺) p suc⁺)
-                       ∙ cong (suc⁺ ∘_) (p∘⁺ (σ ↑))
-                       ∙ ⋆Assoc p (σ ↑) suc⁺
-                       ∙ cong (_∘ p {A = A [ σ ↑ ]Ty}) (Nsuc[] σ)
-                       ∙ sym (⋆Assoc p suc⁺ (σ ↑)))
-      ∙ [][]Ty A sucσ (σ ↑)
-
-    field
-      Nat-elim : Nat-ElimTy Nat-Ops-field
-      Nat-elimβ-z : ∀ A Az As →
-        Nat-elim {Γ} A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
-      Nat-elimβ-s : ∀ A Az As →
-        let elim = Nat-elim {Γ} A Az As in
-        PathP (λ i → Tm (Γ ▹ NatTy) ([sucσ][⟨⟩]Ty A elim i))
-          (As [ ⟨ elim ⟩ ]Tm)
-          (elim [ suc⁺ ]Tm)
-      -- `mkElimNatOver` lets this be proved over more convenient type paths
-      Nat-elimNat : ∀ A (σ : Δ ⟶ Γ) Az As →
-        Nat-ElimNatOver Nat-Ops-field Nat-elim A σ Az As ([⟨zero⟩][]Ty A σ) ([sucσ][↑⁺]Ty A σ)
+      Nat-elim[]Tm : (A : Ty (Γ ▹ NatTy))
+                     (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                     (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                     (σ : Δ ⟶ Γ)
+                     -- the zero case
+                     {Az' : Tm Δ (A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)}
+                     (ez : A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)
+                     (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
+                     -- the successor case
+                     {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
+                     (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
+                     (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i)) (As [ (σ ⁺Nat) ⁺ ]Tm) As')
+                   → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'

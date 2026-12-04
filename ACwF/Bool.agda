@@ -4,9 +4,12 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Transport
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
+
 open import Cubical.Categories.Category
+
 open import Cubical.Data.Bool
 open import Cubical.Data.Sigma
+
 open import ACwF.Base
 open import ACwF.Eq
 

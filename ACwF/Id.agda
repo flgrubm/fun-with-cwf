@@ -21,7 +21,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
     field
       IdTy : (A : Ty Γ) (a b : Tm Γ A)
-           → --------------------------
+           → -------------------------
              Ty Γ
 
       Id[]Ty : (A : Ty Γ) (a b : Tm Γ A) (σ : Δ ⟶ Γ)
@@ -53,6 +53,20 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     reflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx A a
     reflSub a = ⟪ ⟨ a ⟩ , reflId' a ⟫
 
+    -- The variable for the path, retyped for weakening into IdCtx (Forded)
+    field
+      qId : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
+          → -------------------------------------------------------------------
+            Tm (IdCtx (A [ σ ]Ty) (a [ σ ]Tm)) (IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ∘ p ]Ty)
+
+      qId≡q : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
+            → ---------------------------------
+              qId a σ ≡Tm q
+
+    -- Weakening into IdCtx
+    _⁺Id : {A : Ty Γ} {a : Tm Γ A} (σ : Δ ⟶ Γ) → IdCtx (A [ σ ]Ty) (a [ σ ]Tm) ⟶ IdCtx A a
+    _⁺Id {a = a} σ = ⟪ σ ⁺ ∘ p , qId a σ ⟫
+
     field
       elimId : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                (d : Tm Γ (P [ reflSub a ]Ty))
@@ -67,14 +81,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       elimId[]Tm : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                    (d : Tm Γ (P [ reflSub a ]Ty))
                    (σ : Δ ⟶ Γ)
-                   -- the motive
-                   (eP : IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q)
-                   {P' : Ty (IdCtx (A [ σ ]Ty) (a [ σ ]Tm))}
-                   (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ eP i)) (P [ (σ ⁺) ⁺ ]Ty) P')
-                   -- the method
-                   {d' : Tm Δ (P' [ reflSub (a [ σ ]Tm) ]Ty)}
-                   (pd : d [ σ ]Tm ≡Tm d')
-                 → ------------------------------------------------------------------------------------------------
-                   PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ eP i) (pP i))
-                         (elimId a P d [ (σ ⁺) ⁺ ]Tm)
-                         (elimId (a [ σ ]Tm) P' d')
+                   {d' : Tm Δ (P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
+                 → d [ σ ]Tm ≡Tm d'
+                 → ----------------------------------------------------------------------
+                   elimId a P d [ σ ⁺Id ]Tm ≡ elimId (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'

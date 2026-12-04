@@ -15,13 +15,18 @@ open import ACwF.Id
 open import ACwF.Eq
 open import ACwF.EqToId
 
+-- The theories that have models below: the core (no equality type), and
+-- intensional and extensional type theory without universes
+data Theory : Type where
+  tt₀ itt₀ ett₀ : Theory
+
 module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   open Algebraic C
 
   -- The core: a model of type theory with Π, Σ, ⊥, Unit, Bool and Nat, but
   -- no equality type and no universes
-  record TT (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
+  record TT₀ (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
 
     no-eta-equality
 
@@ -48,9 +53,9 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     no-eta-equality
 
     field
-      core : TT ℓTy ℓTm
+      core : TT₀ ℓTy ℓTm
 
-    open TT core public
+    open TT₀ core public
 
     field
       Ids : Id-Structure cwf
@@ -64,9 +69,9 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     no-eta-equality
 
     field
-      core : TT ℓTy ℓTm
+      core : TT₀ ℓTy ℓTm
 
-    open TT core public
+    open TT₀ core public
 
     field
       Eqs : Eq-Structure cwf
@@ -82,3 +87,15 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
   ETT₀→ITT₀ : {ℓTy ℓTm : Level} → ETT₀ ℓTy ℓTm → ITT₀ ℓTy ℓTm
   ETT₀→ITT₀ M .ITT₀.core = M .ETT₀.core
   ETT₀→ITT₀ M .ITT₀.Ids  = Eq→Id (M .ETT₀.Eqs)
+
+  -- The models of a theory
+  Model : Theory → (ℓTy ℓTm : Level) → Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))))
+  Model tt₀  = TT₀
+  Model itt₀ = ITT₀
+  Model ett₀ = ETT₀
+
+  -- every model has an underlying model of the core
+  Model→TT₀ : (t : Theory) {ℓTy ℓTm : Level} → Model t ℓTy ℓTm → TT₀ ℓTy ℓTm
+  Model→TT₀ tt₀  M = M
+  Model→TT₀ itt₀ M = M .ITT₀.core
+  Model→TT₀ ett₀ M = M .ETT₀.core

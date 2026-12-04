@@ -2,6 +2,7 @@ module ACwF.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.GroupoidLaws using (rUnit)
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Transport
 open import Cubical.Foundations.Isomorphism
@@ -249,6 +250,62 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
         r : PathP (λ i → Tm Δ (A [ e i ]Ty)) _ _
         r = ≡Tm→PathP (qτ ∙Tm h ∙Tm symTm qτ') _
+
+    -- | Equality of terms over a path of contexts
+
+    -- Contexts need not form a set, so the path between them is given; the
+    -- path between the types is still immaterial
+    _≡Tm[_]_ : {Γ Γ' : Ctx} {A : Ty Γ} {B : Ty Γ'} → Tm Γ A → Γ ≡ Γ' → Tm Γ' B → Type (ℓ-max ℓTy ℓTm)
+    _≡Tm[_]_ {A = A} {B} a e b =
+      Σ[ S ∈ PathP (λ i → Ty (e i)) A B ] PathP (λ i → Tm (e i) (S i)) a b
+
+    -- composition with equalities in a fixed context...
+    _◁Tm_ : {Γ Γ' : Ctx} {A A' : Ty Γ} {B : Ty Γ'} {a : Tm Γ A} {a' : Tm Γ A'} {b : Tm Γ' B}
+            {e : Γ ≡ Γ'}
+          → a ≡Tm a' → a' ≡Tm[ e ] b → a ≡Tm[ e ] b
+    _◁Tm_ {a = a} {a'} {e = e} h =
+      J (λ Γ' e → {B : Ty Γ'} {b : Tm Γ' B} → a' ≡Tm[ e ] b → a ≡Tm[ e ] b)
+        (λ k → h ∙Tm k) e
+
+    _▷Tm_ : {Γ Γ' : Ctx} {A : Ty Γ} {B B' : Ty Γ'} {a : Tm Γ A} {b : Tm Γ' B} {b' : Tm Γ' B'}
+            {e : Γ ≡ Γ'}
+          → a ≡Tm[ e ] b → b ≡Tm b' → a ≡Tm[ e ] b'
+    _▷Tm_ {a = a} {e = e} =
+      J (λ Γ' e → {B B' : Ty Γ'} {b : Tm Γ' B} {b' : Tm Γ' B'}
+                → a ≡Tm[ e ] b → b ≡Tm b' → a ≡Tm[ e ] b')
+        (λ k h → k ∙Tm h) e
+
+    -- ... and with each other
+    _∙Tm[]_ : {Γ Γ' Γ'' : Ctx} {A : Ty Γ} {B : Ty Γ'} {B' : Ty Γ''}
+              {a : Tm Γ A} {b : Tm Γ' B} {c : Tm Γ'' B'} {e : Γ ≡ Γ'} {e' : Γ' ≡ Γ''}
+            → a ≡Tm[ e ] b → b ≡Tm[ e' ] c → a ≡Tm[ e ∙ e' ] c
+    _∙Tm[]_ {a = a} {b} {e = e} {e'} k =
+      J (λ Γ'' e' → {B' : Ty Γ''} {c : Tm Γ'' B'} → b ≡Tm[ e' ] c → a ≡Tm[ e ∙ e' ] c)
+        (λ {_} {c} h → subst (λ r → a ≡Tm[ r ] c) (rUnit e) (k ▷Tm h)) e'
+
+    -- Extensionality for substitutions over paths of contexts: the codomain
+    -- is only equal to an extended context, along a path `e` that carries the
+    -- projection and the variable
+    ⟪⟫-extP : {A : Ty Γ} {Ξ Θ Θ' : Ctx} (d : Θ ≡ Θ') (e : Ξ ≡ Γ ▹ A)
+              {π : Ξ ⟶ Γ} (pπ : PathP (λ i → e i ⟶ Γ) π p)
+              {T : Ty Ξ} {v : Tm Ξ T} (pv : v ≡Tm[ e ] q)
+              {τ : Θ ⟶ Ξ} {τ' : Θ' ⟶ Γ ▹ A}
+            → PathP (λ i → d i ⟶ Γ) (π ∘ τ) (p ∘ τ')
+            → v [ τ ]Tm ≡Tm[ d ] q [ τ' ]Tm
+            → -------------------------------------
+              PathP (λ i → d i ⟶ e i) τ τ'
+    ⟪⟫-extP {Γ = Γ} {A = A} {Θ = Θ} d e {π} pπ {v = v} pv {τ} =
+      J (λ Θ' d → {τ' : Θ' ⟶ Γ ▹ A}
+                → PathP (λ i → d i ⟶ Γ) (π ∘ τ) (p ∘ τ')
+                → v [ τ ]Tm ≡Tm[ d ] q [ τ' ]Tm
+                → PathP (λ i → d i ⟶ e i) τ τ')
+        (λ g1 g2 → f ▷ ⟪⟫-ext (sym (λ i → pπ i ∘ f i) ∙ g1)
+                              (symTm ((λ i → pv .fst i [ f i ]Ty) , (λ i → pv .snd i [ f i ]Tm)) ∙Tm g2))
+        d
+      where
+        -- τ, moved to `Γ ▹ A`
+        f : PathP (λ i → Θ ⟶ e i) τ (subst (Θ ⟶_) e τ)
+        f = subst-filler (Θ ⟶_) e τ
 
     -- substituting into an instantiation
     [⟨⟩][]Ty : {A : Ty Γ} (B : Ty (Γ ▹ A)) (a : Tm Γ A) (σ : Δ ⟶ Γ)

@@ -49,9 +49,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     Ση = ΣTmIso _ _ .Iso.ret
 
     field
-      -- over any path `e`; `[⟨⟩][]Ty B a σ` from `ACwF.Base` is always available
       pair[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty)) (σ : Δ ⟶ Γ)
                  {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
-                 (e : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
-               → PathP (λ i → Tm Δ (e i)) (b [ σ ]Tm) b'
-               → PathP (λ i → Tm Δ (Σ[]Ty A B σ i)) (pair a b [ σ ]Tm) (pair (a [ σ ]Tm) b')
+               → b [ σ ]Tm ≡Tm b'
+               → pair a b [ σ ]Tm ≡Tm pair (a [ σ ]Tm) b'

@@ -32,4 +32,4 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     Unitη t = sym (UnitTmIso .Iso.ret t)
 
     field
-      unit[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Unit[]Ty σ i)) (unit [ σ ]Tm) unit
+      unit[]Tm : (σ : Δ ⟶ Γ) → unit [ σ ]Tm ≡Tm unit

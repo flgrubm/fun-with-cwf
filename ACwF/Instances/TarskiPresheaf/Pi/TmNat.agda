@@ -102,8 +102,12 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         Π[]Tyσ : (ΠTy A B) [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)
         Π[]Tyσ = Functor≡ (Π[]Ty-ob A B σ) (Π[]Ty-hom A B σ)
 
-      lam[]Tm-at :
-        PathP (λ i → Tm Δ (Π[]Tyσ i))
-              (lam A B f [ σ ]Tm) (lam (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm))
-      lam[]Tm-at = makeNatTransPathP refl Π[]Tyσ
-        (λ i x u → invEq (ΠcodePathσ A B σ x i .snd) (lamNatσ x i))
+      private
+        lam[]Tm-path :
+          PathP (λ i → Tm Δ (Π[]Tyσ i))
+                (lam A B f [ σ ]Tm) (lam (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm))
+        lam[]Tm-path = makeNatTransPathP refl Π[]Tyσ
+          (λ i x u → invEq (ΠcodePathσ A B σ x i .snd) (lamNatσ x i))
+
+      lam[]Tm-at : lam A B f [ σ ]Tm ≡Tm lam (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm)
+      lam[]Tm-at = Π[]Tyσ , lam[]Tm-path

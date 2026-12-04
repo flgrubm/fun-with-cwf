@@ -27,6 +27,5 @@ module _ {ℓTy ℓTm ℓOb ℓHom : Level} {C : Category ℓOb ℓHom} (cwf : A
                        (a b : Tm Γ A)
                        (p : a ≡ b)
                        (σ : Δ ⟶ Γ)
-                     → PathP (λ i → Tm Δ (Eq[]Ty A a b σ i))
-                         (EqTmIso A a b .Iso.inv p [ σ ]Tm)
-                         (EqTmIso (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) .Iso.inv (cong (_[ σ ]Tm) p))
+                     → EqTmIso A a b .Iso.inv p [ σ ]Tm
+                       ≡Tm EqTmIso (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) .Iso.inv (cong (_[ σ ]Tm) p)

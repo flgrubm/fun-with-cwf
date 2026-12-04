@@ -34,6 +34,13 @@ open import Cubical.Data.IterativeSets.Bool
 
 open Category hiding (_∘_)
 
+-- codes form a set, so a dependent path in `El` can be moved onto any
+-- other path of codes with the same endpoints
+private
+  reElV : {ℓ : Level} {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
+        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
+  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
+
 module _ {ℓ : Level} where
 
   open Algebraic
@@ -50,8 +57,8 @@ module _ {ℓ : Level} where
   VCwF .Tm Γ A             = (x : El Γ) → El (A x)
   VCwF .isSetTm Γ A        = isSetΠ (λ _ → isSetEl _)
   VCwF ._[_]Tm a σ x       = a (σ x)
-  VCwF .[id]Tm _           = refl
-  VCwF .[][]Tm _ _ _       = refl
+  VCwF .[id]Tm _           = refl , refl
+  VCwF .[][]Tm _ _ _       = refl , refl
   VCwF ._▹_                = Σ⁰
   VCwF .p                  = fst
   VCwF .q                  = snd
@@ -64,16 +71,14 @@ module _ {ℓ : Level} where
   VCwF .∘⁺ σ' σ            = refl
   VCwF .id⁺                = refl
   VCwF .p∘⁺ σ              = refl
-  VCwF .[p][⁺]Ty B σ       = refl
-  VCwF .q[⁺]Tm σ           = refl
+  VCwF .q[⁺]Tm σ           = refl , refl
   VCwF .p∘⟨⟩≡id a          = refl
-  VCwF .[p][⟨⟩]Ty B a      = refl
-  VCwF .q[⟨⟩]Tm a          = refl
+  VCwF .q[⟨⟩]Tm a          = refl , refl
   VCwF .⟪_,_⟫ σ a x        = σ x , a x
   VCwF .p⟪⟫ σ a            = refl
-  VCwF .[p][⟪⟫]Ty σ a      = refl
-  VCwF .q⟪⟫ σ a            = refl
-  VCwF .⟪⟫∘ σ' σ a pa' i x = σ (σ' x) , pa' (~ i) x
+  VCwF .q⟪⟫ σ a            = refl , refl
+  VCwF .⟪⟫∘ σ' σ a (e , pa') i x =
+    σ (σ' x) , reElV {p = λ j → e j x} {q = refl} (λ j → pa' j x) (~ i)
   VCwF .⟪p,q⟫ A            = refl
 
 module _ {ℓHom : Level} where
@@ -87,8 +92,8 @@ module _ {ℓHom : Level} where
   V-Σ-Structure .ΣTy A B x              = Σ⁰ (A x) (λ y → B (x , y))
   V-Σ-Structure .Σ[]Ty A B σ            = refl
   V-Σ-Structure .ΣTmIso A B             = Σ-Π-Iso
-  V-Σ-Structure .pair[]Tm _ _ _ _ σ _ pb' =
-    funExt λ x → ΣPathP (refl , funExt⁻ (reindex {e' = refl} pb') x)
+  V-Σ-Structure .pair[]Tm _ _ a _ σ pb' =
+    refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
 
 module _ {ℓHom : Level} where
 
@@ -101,7 +106,7 @@ module _ {ℓHom : Level} where
   V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
   V-Π-Structure .Π[]Ty _ _ _       = refl
   V-Π-Structure .ΠTmIso _ _        = invIso curryIso
-  V-Π-Structure .lam[]Tm _ _ _ _   = refl
+  V-Π-Structure .lam[]Tm _ _ _ _   = refl , refl
 
 module _ {ℓHom : Level} where
 
@@ -114,7 +119,7 @@ module _ {ℓHom : Level} where
   V-Eq-Structure .EqTy A a b x           = Id⁰ (A x) (a x) (b x)
   V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
   V-Eq-Structure .EqTmIso _ _ _          = funExtIso
-  V-Eq-Structure .Eq[]TmIsoInv _ _ _ _ _ = refl
+  V-Eq-Structure .EqTmIsoInv[]Tm _ _ _ _ _ = refl , refl
 
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
@@ -129,7 +134,7 @@ module _ {ℓHom : Level} where
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.inv _ _ = tt*
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.sec tt  = refl
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
-  V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl
+  V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl , refl
 
   private
     V-Bool-elim : ∀ {Γ} A
@@ -147,14 +152,14 @@ module _ {ℓHom : Level} where
   V-Bool-Structure .Bool-Structure.Bool[]Ty _    = refl
   V-Bool-Structure .Bool-Structure.Btrue _       = true*
   V-Bool-Structure .Bool-Structure.Bfalse _      = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm _   = refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _  = refl
+  V-Bool-Structure .Bool-Structure.Btrue[]Tm _   = refl , refl
+  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _  = refl , refl
   V-Bool-Structure .Bool-Structure.Bool-elim     = V-Bool-elim
   V-Bool-Structure .Bool-Structure.Bool-elimβ    = V-Bool-elimβ
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ pt _ _  i (x , lift true)  =
-    reindex {e' = λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty} pt i x
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ _  _ pf i (x , lift false) =
-    reindex {e' = λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty} pf i x
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA pt _ i (x , lift true)  =
+    ≡Tm→PathP pt (λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty) i x
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ pf i (x , lift false) =
+    ≡Tm→PathP pf (λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty) i x
 
   -- ℕ⁰ behind an opaque wrapper, used only through an iso with ℕ, so that
   -- its implementation never unfolds during type checking.
@@ -170,12 +175,6 @@ module _ {ℓHom : Level} where
   private
     NV : ∀ {Γ} → Ty Γ
     NV _ = ℕV
-
-    -- codes form a set, so a dependent path in `El` can be moved onto any
-    -- other path of codes with the same endpoints
-    reElV : {X Y : V {ℓHom}} {p q : X ≡ Y} {x : El X} {y : El Y}
-          → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
-    reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
 
     infixr 30 _∙ElV_
     _∙ElV_ : {X Y Z : V {ℓHom}} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
@@ -212,13 +211,11 @@ module _ {ℓHom : Level} where
                                        (isSetEl _ _ _ (cong (ℕVIso .Iso.inv) (ℕVIso .Iso.sec k)) (ℕVIso .Iso.ret (ℕVIso .Iso.inv k)))
                                        h))
 
-      -- β for the successor, over any path of codes
+      -- β for the successor
       Velimβ-s : (n : (γ : El Γ) → El ℕV) (γ : El Γ)
-                 (E : A (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))
-                    ≡ A (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ)))))
-               → PathP (λ i → El (E i)) (As ((γ , n γ) , Velim (γ , n γ)))
-                                        (Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ)))))
-      Velimβ-s n γ E = reElV (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
+               → As ((γ , n γ) , Velim (γ , n γ))
+               ≡ Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))
+      Velimβ-s n γ = reElV {q = refl} (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
         where
           k : ℕ
           k = ℕVIso .Iso.fun (n γ)
@@ -259,16 +256,16 @@ module _ {ℓHom : Level} where
   V-Nat-Structure .Nat-Structure.NatTy        = NV
   V-Nat-Structure .Nat-Structure.Nat[]Ty _    = refl
   V-Nat-Structure .Nat-Structure.Nzero _      = ℕVIso .Iso.inv zero
-  V-Nat-Structure .Nat-Structure.Nzero[]Tm _  = refl
+  V-Nat-Structure .Nat-Structure.Nzero[]Tm _  = refl , refl
   V-Nat-Structure .Nat-Structure.qNat _       = q
-  V-Nat-Structure .Nat-Structure.qNat≡q _ _   = reindex {e = refl} refl
+  V-Nat-Structure .Nat-Structure.qNat≡q _     = refl , refl
   V-Nat-Structure .Nat-Structure.Nsuc s       = ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (s .snd)))
-  V-Nat-Structure .Nat-Structure.Nsuc[]Tm _ _ = reindex {e = refl} refl
+  V-Nat-Structure .Nat-Structure.Nsuc[]Tm _   = refl , refl
   V-Nat-Structure .Nat-Structure.Nat-elim     = Velim
   V-Nat-Structure .Nat-Structure.Nat-elimβ-z A Az As =
     funExt λ γ → sym (Velim-c A Az As γ zero refl)
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-s A Az As n e =
-    funExt λ γ → Velimβ-s A Az As n γ (λ i → e i γ)
-  -- the types of the cases agree strictly, so `pz` and `ps` reindex to plain paths
-  V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ _ pz _ ps =
-    funExt (Velim[] A Az As σ) ∙ cong₂ (Velim (A' A Az As σ)) (reindex pz) (reindex ps)
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-s A Az As n =
+    refl , funExt (Velimβ-s A Az As n)
+  -- the types of the cases agree strictly, so `pz` and `ps` are plain paths
+  V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
+    funExt (Velim[] A Az As σ) ∙ cong₂ (Velim (A' A Az As σ)) (≡Tm→≡ pz) (≡Tm→≡ ps)

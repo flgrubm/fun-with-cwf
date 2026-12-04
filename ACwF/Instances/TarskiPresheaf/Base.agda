@@ -72,8 +72,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-CwF .CwF.Tm Γ A = Psh-Tm Γ A
   Psh-CwF .CwF.isSetTm = Psh-Tm-isSet
   Psh-CwF .CwF._[_]Tm M σ = []Tm _ _ _ σ M
-  Psh-CwF .CwF.[id]Tm M = makeNatTransPathP refl ([id]Ty _) refl
-  Psh-CwF .CwF.[][]Tm M σ' σ = makeNatTransPathP refl ([][]Ty _ _ _) refl
+  Psh-CwF .CwF.[id]Tm M = [id]Ty _ , makeNatTransPathP refl ([id]Ty _) refl
+  Psh-CwF .CwF.[][]Tm M σ' σ = [][]Ty _ σ' σ , makeNatTransPathP refl ([][]Ty _ σ' σ) refl
 
   Psh-CwF .CwF._▹_ Γ A .F-ob I = Sigma (Γ .F-ob I) (λ x → A .F-ob (I , x))
   Psh-CwF .CwF._▹_ Γ A .F-hom {I} {J} f x = pairSigma (Γ .F-hom f (fstSigma x)) (A .F-hom (f , refl) (sndSigma x))
@@ -163,16 +163,16 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-CwF .CwF.id⁺ {Γ} {A} =
     makeNatTransPathP (cong (Γ ▹_) ([id]Ty A)) refl (funExt λ I → funExt λ w → ηSigma _)
   Psh-CwF .CwF.p∘⁺ σ = makeNatTransPath (funExt λ I → funExt λ w → fstPairSigma _ _)
-  Psh-CwF .CwF.[p][⁺]Ty {Γ} {Δ} B σ =
-    Functor≡ (λ c → cong (B .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
-             (λ f → F-hom-PathP B _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl)
-  Psh-CwF .CwF.q[⁺]Tm {A = A} σ = makeNatTransPathP refl ([p][⁺]Ty _ σ)
+  Psh-CwF .CwF.q[⁺]Tm {A = A} σ =
+    Functor≡ (λ c → cong (A .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
+             (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl) ,
+    makeNatTransPathP refl _
     (λ i x u → sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (σ .N-ob (x .fst) (fstSigma (x .snd))) (sndSigma (x .snd)) i)
   Psh-CwF .CwF.p∘⟨⟩≡id M = makeNatTransPath (funExt λ I → funExt λ z → fstPairSigma _ _)
-  Psh-CwF .CwF.[p][⟨⟩]Ty B a =
-    Functor≡ (λ c → cong (B .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
-             (λ f → F-hom-PathP B _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl)
-  Psh-CwF .CwF.q[⟨⟩]Tm {A = A} M = makeNatTransPathP refl ([p][⟨⟩]Ty A M)
+  Psh-CwF .CwF.q[⟨⟩]Tm {A = A} M =
+    Functor≡ (λ c → cong (A .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
+             (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl) ,
+    makeNatTransPathP refl _
     (λ i x u → (sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (x .snd) (M .N-ob x (isContrElUnit .fst))
                   ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
 
@@ -196,12 +196,14 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
                        (M .N-ob (I , x) (isContrElUnit .fst))
   Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath (funExt λ I → funExt λ x → fstPairSigma _ _)
-  Psh-CwF .CwF.[p][⟪⟫]Ty {A = A} σ M =
+  Psh-CwF .CwF.q⟪⟫ {A = A} σ M =
     Functor≡ (λ c → cong (A .F-ob) (ΣPathP (refl , fstPairSigma _ _)))
-             (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl)
-  Psh-CwF .CwF.q⟪⟫ {A = A} σ M = makeNatTransPathP refl ([p][⟪⟫]Ty σ M)
+             (λ f → F-hom-PathP A _ _ (ΣPathP (refl , fstPairSigma _ _)) (ΣPathP (refl , fstPairSigma _ _)) refl) ,
+    makeNatTransPathP refl _
     (λ i x u → (sndPairSigma {B = λ v → A .F-ob (x .fst , v)} (σ .N-ob (x .fst) (x .snd)) (M .N-ob x (isContrElUnit .fst))
                   ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
-  Psh-CwF .CwF.⟪⟫∘ σ' σ M pa' = makeNatTransPath (funExt λ I → funExt λ x →
-    cong (pairSigma (σ .N-ob I (σ' .N-ob I x))) (λ i → pa' (~ i) .N-ob (I , x) (isContrElUnit .fst)))
+  Psh-CwF .CwF.⟪⟫∘ σ' σ M (e , pa') = makeNatTransPath (funExt λ I → funExt λ x →
+    cong (pairSigma (σ .N-ob I (σ' .N-ob I x)))
+         (ElPathP TU {e = λ i → e (~ i) .F-ob (I , x)} {e' = refl}
+                  (λ i → pa' (~ i) .N-ob (I , x) (isContrElUnit .fst))))
   Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath (funExt λ I → funExt λ x → ηSigma _)

@@ -26,14 +26,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       Nzero : Tm Γ NatTy
 
-      Nzero[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Nat[]Ty σ i)) (Nzero [ σ ]Tm) Nzero
+      Nzero[]Tm : (σ : Δ ⟶ Γ) → Nzero [ σ ]Tm ≡Tm Nzero
 
     -- The variable, retyped for weakening into Δ ▹ NatTy (Forded)
     field
       qNat : (σ : Δ ⟶ Γ) → Tm (Δ ▹ NatTy) (NatTy [ σ ∘ p ]Ty)
 
-      qNat≡q : (σ : Δ ⟶ Γ) (e : NatTy [ σ ∘ p ]Ty ≡ NatTy [ p ]Ty)
-           → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (qNat σ) q
+      qNat≡q : (σ : Δ ⟶ Γ) → qNat σ ≡Tm q
 
     -- Weakening into Δ ▹ NatTy
     _⁺Nat : (σ : Δ ⟶ Γ) → Δ ▹ NatTy ⟶ Γ ▹ NatTy
@@ -43,9 +42,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       -- The successor of the last variable
       Nsuc : Tm (Γ ▹ NatTy) (NatTy [ p ]Ty)
 
-      Nsuc[]Tm : (σ : Δ ⟶ Γ)
-                 (e : NatTy [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy [ p ]Ty)
-               → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (Nsuc [ σ ⁺Nat ]Tm) Nsuc
+      Nsuc[]Tm : (σ : Δ ⟶ Γ) → Nsuc [ σ ⁺Nat ]Tm ≡Tm Nsuc
 
     -- the substitution (γ , n) ↦ (γ , suc n)
     suc⁺ : Γ ▹ NatTy ⟶ Γ ▹ NatTy
@@ -70,10 +67,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                     (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                     (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                     (n : Tm Γ NatTy)
-                    (e : A [ sucσ ]Ty [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Ty ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty)
-                  → PathP (λ i → Tm Γ (e i))
-                          (As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm)
-                          (Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm)
+                  → As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm
+                    ≡Tm Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm
 
       Nat-elim[]Tm : (A : Ty (Γ ▹ NatTy))
                      (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
@@ -81,11 +76,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                      (σ : Δ ⟶ Γ)
                      -- the zero case
                      {Az' : Tm Δ (A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)}
-                     (ez : A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)
-                     (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
+                     (pz : Az [ σ ]Tm ≡Tm Az')
                      -- the successor case
                      {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
-                     (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
-                     (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
-                                 (As [ (σ ⁺Nat) ⁺ ]Tm) As')
+                     (ps : As [ (σ ⁺Nat) ⁺ ]Tm ≡Tm As')
                    → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'

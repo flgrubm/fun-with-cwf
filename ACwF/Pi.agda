@@ -44,19 +44,17 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
     field
       lam[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (f : Tm (Γ ▹ A) B) (σ : Δ ⟶ Γ)
-              → PathP (λ i → Tm Δ (Π[]Ty A B σ i))
-                      (lam f [ σ ]Tm)
-                      (lam (f [ σ ⁺ ]Tm))
+              → lam f [ σ ]Tm ≡Tm lam (f [ σ ⁺ ]Tm)
 
     -- Naturality of app follows from that of lam
     app[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (f : Tm Γ (ΠTy A B)) (σ : Δ ⟶ Γ)
               {f' : Tm Δ (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
-            → PathP (λ i → Tm Δ (Π[]Ty A B σ i)) (f [ σ ]Tm) f'
-            → -----------------------------------------------
+            → f [ σ ]Tm ≡Tm f'
+            → ------------------------
               app f [ σ ⁺ ]Tm ≡ app f'
-    app[]Tm A B f σ {f'} pf' =
+    app[]Tm A B f σ pf' =
         sym (Πβ (app f [ σ ⁺ ]Tm))
-      ∙ cong app (sym (fromPathP r) ∙ fromPathP pf')
+      ∙ cong app (≡Tm→≡ (symTm r ∙Tm pf'))
       where
-        r : PathP (λ i → Tm _ (Π[]Ty A B σ i)) (f [ σ ]Tm) (lam (app f [ σ ⁺ ]Tm))
-        r = sym (cong (_[ σ ]Tm) (Πη f)) ◁ lam[]Tm A B (app f) σ
+        r : f [ σ ]Tm ≡Tm lam (app f [ σ ⁺ ]Tm)
+        r = cong[]Tm (≡→≡Tm (sym (Πη f))) refl ∙Tm lam[]Tm A B (app f) σ

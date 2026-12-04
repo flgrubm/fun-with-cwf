@@ -26,7 +26,7 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
   --
   --   Only four things move, and only the last three are non-trivial:
   --     * term substitution acquires a `transport refl`, from `_[_]Tm` being
-  --       `Tm ⟪ σ , refl ⟫` (discharged by `substRefl` at the use site);
+  --       `Tm ⟪ σ , refl ⟫` (discharged by `subst≡Tm` at the use site);
   --     * `RT.⟨ a ⟩` is `invEq (⟨p,q⟩equiv A) (id , a [ id ]Tm)`;
   --     * `RT._⁺ σ` is `invEq (⟨p,q⟩equiv A) (σ ∘ p , coe (q))`;
   --     * `RT.⟪ σ , a ⟫` is `invEq (⟨p,q⟩equiv A) (σ , a)`.
@@ -57,6 +57,14 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
               → y ≡ X.⟨p,q⟩ A τ → invEq (Xeq A) y ≡ τ
       invChar A y τ h = cong (invEq (Xeq A)) h ∙ retEq (Xeq A) τ
 
+      -- the term component of `X.⟨p,q⟩ A τ` is `q [ τ ]Tm`, up to the two
+      -- transports `X.⟨p,q⟩` applies
+      pq-snd : {Γ Δ : ob} (A : Ty Γ) (τ : Ctx [ Δ , Γ ▹ A ])
+             → X.⟨p,q⟩ A τ .snd ≡Tm q [ τ ]Tm
+      pq-snd {Δ = Δ} A τ =
+        subst≡Tm (sym ([][]Ty A τ p)) (subst (Tm Δ) refl (q [ τ ]Tm))
+        ∙Tm subst≡Tm refl (q [ τ ]Tm)
+
       -- | `RT.⟨ a ⟩` classifies `(id , a [ id ]Tm)`, and `⟨ a ⟩` classifies the
       --   same pair: `p ∘ ⟨ a ⟩ ≡ id` and `q [ ⟨ a ⟩ ]Tm ≡ a`.  The term half
       --   travels `a [ id ]Tm → a → q [ ⟨ a ⟩ ]Tm → …` and then back through
@@ -67,13 +75,11 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
         where
           sndP : PathP (λ i → Tm Γ (A [ sym (p∘⟨⟩≡id a) i ]Ty))
                        (X._[_]Tm a id) (X.⟨p,q⟩ A ⟨ a ⟩ .snd)
-          sndP = reindex
-            ( substRefl {B = Tm Γ} (a [ id ]Tm)
-            ◁ ( [id]Tm a
-            ∙Tm symP (q[⟨⟩]Tm a)
-            ∙Tm ( sym (substRefl {B = Tm Γ} (q [ ⟨ a ⟩ ]Tm))
-                ◁ subst-filler (Tm Γ) (sym ([][]Ty A ⟨ a ⟩ p))
-                               (subst (Tm Γ) refl (q [ ⟨ a ⟩ ]Tm)))))
+          sndP = ≡Tm→PathP
+            ( subst≡Tm refl (a [ id ]Tm)
+            ∙Tm [id]Tm a
+            ∙Tm symTm (q[⟨⟩]Tm a)
+            ∙Tm symTm (pq-snd A ⟨ a ⟩)) _
 
       -- | Same shape one level up: `σ ⁺` classifies `(σ ∘ p , q)` too, by
       --   `p∘⁺` and `q[⁺]Tm`.
@@ -90,12 +96,10 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
 
           sndP : PathP (λ i → Tm D (A [ sym (p∘⁺ σ) i ]Ty))
                        t (X.⟨p,q⟩ A (σ ⁺) .snd)
-          sndP = reindex
-            ( symP (subst-filler (Tm D) (sym ([][]Ty A p σ)) q)
-            ∙Tm symP (q[⁺]Tm σ)
-            ∙Tm ( sym (substRefl {B = Tm D} (q [ σ ⁺ ]Tm))
-                ◁ subst-filler (Tm D) (sym ([][]Ty A (σ ⁺) p))
-                               (subst (Tm D) refl (q [ σ ⁺ ]Tm))))
+          sndP = ≡Tm→PathP
+            ( subst≡Tm (sym ([][]Ty A p σ)) q
+            ∙Tm symTm (q[⁺]Tm σ)
+            ∙Tm symTm (pq-snd A (σ ⁺))) _
 
       -- | Pairing: `RT.⟪ σ , a ⟫` classifies `(σ , a)`, and so does
       --   `⟪ σ , a ⟫`, by `p⟪⟫` and `q⟪⟫`.
@@ -106,11 +110,7 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
         where
           sndP : PathP (λ i → Tm Δ (A [ sym (p⟪⟫ σ a) i ]Ty))
                        a (X.⟨p,q⟩ A ⟪ σ , a ⟫ .snd)
-          sndP = reindex
-            ( symP (q⟪⟫ σ a)
-            ∙Tm ( sym (substRefl {B = Tm Δ} (q [ ⟪ σ , a ⟫ ]Tm))
-                ◁ subst-filler (Tm Δ) (sym ([][]Ty A ⟪ σ , a ⟫ p))
-                               (subst (Tm Δ) refl (q [ ⟪ σ , a ⟫ ]Tm))))
+          sndP = ≡Tm→PathP (symTm (q⟪⟫ σ a) ∙Tm symTm (pq-snd A (⟪_,_⟫ σ a))) _
 
   ACwF-Iso-CCwF : Iso (Algebraic.CwF Ctx ℓTy ℓTm) (Categorical.CwF Ctx ℓTy ℓTm)
   ACwF-Iso-CCwF .Iso.fun = ACwF→CCwF Ctx

@@ -42,7 +42,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
     Psh-Eq-structure : Eq-Structure (Psh-CwF C Univ)
     Psh-Eq-structure .Eq-Structure.EqTy                               = Psh-EqTy
-    Psh-Eq-structure .Eq-Structure.Eq[]Ty _ _ _ _                    = Functor≡ (λ _ → refl) (λ _ → refl)
+    Psh-Eq-structure .Eq-Structure.Eq[]Ty _ _ _ _                     = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.fun M           = makeNatTransPath (funExt λ ρ → funExt λ u →
       cong (a .N-ob ρ) (sym (isContrElUnit .snd u))
       ∙∙ eqElim (M .N-ob ρ ttU)
@@ -52,5 +52,5 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.sec _           = isSetNatTrans _ _ _ _
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.ret _           =
       makeNatTransPath (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)
-    Psh-Eq-structure .Eq-Structure.Eq[]TmIsoInv _ _ _ _ _            =
+    Psh-Eq-structure .Eq-Structure.EqTmIsoInv[]Tm _ _ _ _ _           =
       makeNatTransPathP refl _ (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)

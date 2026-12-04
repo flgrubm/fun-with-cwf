@@ -11,7 +11,7 @@ module _ {ℓTy ℓTm ℓOb ℓHom : Level} {C : Category ℓOb ℓHom} (cwf : A
   open CwF cwf
 
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
   record Eq-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
@@ -23,10 +23,10 @@ module _ {ℓTy ℓTm ℓOb ℓHom : Level} {C : Category ℓOb ℓHom} (cwf : A
              → (EqTy A a b) [ σ ]Ty ≡ EqTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
       EqTmIso : (A : Ty Γ) (a b : Tm Γ A)
               → Iso (Tm Γ (EqTy A a b)) (a ≡ b)
-      Eq[]TmIsoInv : (A : Ty Γ)
-                     (a b : Tm Γ A)
-                     (p : a ≡ b)
-                     (σ : Δ ⟶ Γ)
-                   → PathP (λ i → Tm Δ (Eq[]Ty A a b σ i))
-                       (EqTmIso A a b .Iso.inv p [ σ ]Tm)
-                       (EqTmIso (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) .Iso.inv (cong (_[ σ ]Tm) p))
+      EqTmIsoInv[]Tm : (A : Ty Γ)
+                       (a b : Tm Γ A)
+                       (p : a ≡ b)
+                       (σ : Δ ⟶ Γ)
+                     → PathP (λ i → Tm Δ (Eq[]Ty A a b σ i))
+                         (EqTmIso A a b .Iso.inv p [ σ ]Tm)
+                         (EqTmIso (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) .Iso.inv (cong (_[ σ ]Tm) p))

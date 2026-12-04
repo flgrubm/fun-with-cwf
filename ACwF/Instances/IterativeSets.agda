@@ -82,7 +82,7 @@ module _ {ℓHom : Level} where
 
   V-Σ-Structure : Σ-Structure {ℓHom = ℓHom} VCwF
   V-Σ-Structure .ΣTy A B x              = Σ⁰ (A x) (λ y → B (x , y))
-  V-Σ-Structure .Σ[]Ty A B σ           = refl
+  V-Σ-Structure .Σ[]Ty A B σ            = refl
   V-Σ-Structure .ΣTmIso A B             = Σ-Π-Iso
   V-Σ-Structure .[⟨⟩][]Ty A B a σ       = refl
   V-Σ-Structure .pair[]Tm _ _ _ _ σ pb' = funExt λ x → ΣPathP (refl , funExt⁻ pb' x)
@@ -97,9 +97,9 @@ module _ {ℓHom : Level} where
   V-Π-Structure : Π-Structure {ℓHom = ℓHom} VCwF
   V-Π-Structure .ΠTy {Γ = Γ} A B x    = Π⁰ (A x) λ y → B (x , y)
 
-  V-Π-Structure .Π[]Ty _ _ _         = refl
+  V-Π-Structure .Π[]Ty _ _ _          = refl
   V-Π-Structure .ΠTmIso _ _           = invIso curryIso
-  V-Π-Structure .lam[]Tm _ _ _ _ = refl
+  V-Π-Structure .lam[]Tm _ _ _ _      = refl
 
 module _ {ℓHom : Level} where
 
@@ -109,25 +109,25 @@ module _ {ℓHom : Level} where
   open Eq-Structure
 
   V-Eq-Structure : Eq-Structure {ℓHom = ℓHom} VCwF
-  V-Eq-Structure .EqTy A a b x            = Id⁰ (A x) (a x) (b x)
-  V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
-  V-Eq-Structure .EqTmIso _ _ _           = funExtIso
-  V-Eq-Structure .Eq[]TmIsoInv _ _ _ _ _ = refl
+  V-Eq-Structure .EqTy A a b x             = Id⁰ (A x) (a x) (b x)
+  V-Eq-Structure .Eq[]Ty _ _ _ _           = refl
+  V-Eq-Structure .EqTmIso _ _ _            = funExtIso
+  V-Eq-Structure .EqTmIsoInv[]Tm _ _ _ _ _ = refl
 
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _         = empty⁰
-  V-⊥-Structure .⊥-Structure.⊥[]Ty _      = refl
+  V-⊥-Structure .⊥-Structure.⊥[]Ty _       = refl
   V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
   V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA i (_ , lift ())
 
   V-Unit-Structure : Unit-Structure {ℓHom = ℓHom} VCwF
   V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰
-  V-Unit-Structure .Unit-Structure.Unit[]Ty _            = refl
+  V-Unit-Structure .Unit-Structure.Unit[]Ty _             = refl
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.fun _   = tt
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.inv _ _ = tt*
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.sec tt  = refl
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
-  V-Unit-Structure .Unit-Structure.unit[]Tm σ            = refl
+  V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl
 
   private
     V-Bool-elim : ∀ {Γ} A
@@ -142,11 +142,11 @@ module _ {ℓHom : Level} where
 
   V-Bool-Structure : Bool-Structure {ℓHom = ℓHom} VCwF
   V-Bool-Structure .Bool-Structure.BoolTy _       = bool⁰
-  V-Bool-Structure .Bool-Structure.Bool[]Ty _    = refl
+  V-Bool-Structure .Bool-Structure.Bool[]Ty _     = refl
   V-Bool-Structure .Bool-Structure.Btrue _        = true*
   V-Bool-Structure .Bool-Structure.Bfalse _       = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm _     = refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _    = refl
+  V-Bool-Structure .Bool-Structure.Btrue[]Tm _    = refl
+  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _   = refl
   V-Bool-Structure .Bool-Structure.Bool-elim      = V-Bool-elim
   V-Bool-Structure .Bool-Structure.Bool-elimβ     = V-Bool-elimβ
   -- each case is the given path, moved onto the path of motives (Ty is a set)

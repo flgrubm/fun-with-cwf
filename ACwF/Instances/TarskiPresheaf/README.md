@@ -34,7 +34,7 @@ We could try to make this generic in the ∫Γ witness, defining Π A B as so:
 ```
 
 This makes showing functoriality very easy. Unfortunately, this definition is
-incorrect. Making Γ appear in the definition causes naturality (ΠTyNat) to fail.
+incorrect. Making Γ appear in the definition causes naturality (Π[]Ty) to fail.
 
 ## Using slices of the index category
 

@@ -15,7 +15,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   open CwF cwf
 
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
   record Π-Structure : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy  ℓTm)))) where
 
@@ -50,10 +50,10 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
     -- Naturality of app follows from that of lam
     app[]Tm : (A : Ty Γ) (B : Ty (Γ ▹ A)) (f : Tm Γ (ΠTy A B)) (σ : Δ ⟶ Γ)
-                  {f' : Tm Δ (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
-                → PathP (λ i → Tm Δ (Π[]Ty A B σ i)) (f [ σ ]Tm) f'
-                → -----------------------------------------------
-                  app f [ σ ⁺ ]Tm ≡ app f'
+              {f' : Tm Δ (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
+            → PathP (λ i → Tm Δ (Π[]Ty A B σ i)) (f [ σ ]Tm) f'
+            → -----------------------------------------------
+              app f [ σ ⁺ ]Tm ≡ app f'
     app[]Tm A B f σ {f'} pf' =
         sym (Πβ (app f [ σ ⁺ ]Tm))
       ∙ cong app (sym (fromPathP r) ∙ fromPathP pf')

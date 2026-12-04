@@ -27,7 +27,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
   Psh-Unit-structure : Unit-Structure (Psh-CwF C Univ)
   Psh-Unit-structure .Unit-Structure.UnitTy                         = Psh-UnitType C Univ
-  Psh-Unit-structure .Unit-Structure.Unit[]Ty _                    = Functor≡ (λ _ → refl) (λ _ → refl)
+  Psh-Unit-structure .Unit-Structure.Unit[]Ty _                     = Functor≡ (λ _ → refl) (λ _ → refl)
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.fun _           = tt
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-ob _ _ = isContrElUnit .fst
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-hom _  = refl

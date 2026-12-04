@@ -13,7 +13,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   open CwF cwf
 
   private variable
-    Θ Δ Γ : Ctx
+    Δ Γ : Ctx
 
   record Σ-Structure : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy  ℓTm)))) where
 

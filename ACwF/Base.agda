@@ -208,6 +208,82 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     [p][⁺]Tm b σ =
       reindex (symP ([][]Tm b (σ ⁺) p) ∙Tm (λ i → b [ p∘⁺ σ i ]Tm) ∙Tm [][]Tm b p σ)
 
+    -- any two terms are related along a path of types that ends in a type with
+    -- propositional terms
+    isPropTm→PathP : {A B : Ty Γ} (T : A ≡ B)
+                   → isProp (Tm Γ B)
+                   → (x : Tm Γ A) (y : Tm Γ B)
+                   → ----------------------------
+                     PathP (λ i → Tm Γ (T i)) x y
+    isPropTm→PathP {Γ = Γ} T isPropB =
+      isProp→PathP (λ i → subst⁻ (λ X → isProp (Tm Γ X)) (λ j → T (i ∨ j)) isPropB)
+
+    -- | Composition, in the `∘` notation
+
+    ∘Assoc : {Ξ : Ctx} (h : Θ ⟶ Ξ) (g : Δ ⟶ Θ) (f : Γ ⟶ Δ)
+           → ---------------------------------
+             (h ∘ g) ∘ f ≡ h ∘ (g ∘ f)
+    ∘Assoc h g f = sym (⋆Assoc f g h)
+
+    ∘idL : (f : Δ ⟶ Γ)
+         → --------------
+           id ∘ f ≡ f
+    ∘idL = ⋆IdR
+
+    ∘idR : (f : Δ ⟶ Γ)
+         → --------------
+           f ∘ id ≡ f
+    ∘idR = ⋆IdL
+
+    -- | Substitutions into a context extension
+
+    -- the last component of a substitution into `Γ ▹ A`
+    lastTm : {A : Ty Γ} (τ : Δ ⟶ Γ ▹ A)
+           → --------------------------
+             Tm Δ (A [ p ∘ τ ]Ty)
+    lastTm {Δ = Δ} {A = A} τ = subst⁻ (Tm Δ) ([][]Ty A τ p) (q [ τ ]Tm)
+
+    -- a substitution into `Γ ▹ A` is the pair of its components
+    ⟪⟫η : {A : Ty Γ} (τ : Δ ⟶ Γ ▹ A)
+        → ---------------------------
+          τ ≡ ⟪ p ∘ τ , lastTm τ ⟫
+    ⟪⟫η {A = A} τ =
+        sym (∘idL τ)
+      ∙ cong (_∘ τ) (sym (⟪p,q⟫ A))
+      ∙ ⟪⟫∘ τ p q (coeP ([][]Ty A τ p) (q [ τ ]Tm))
+
+    -- substitutions into `Γ ▹ A` with equal components are equal
+    ▹-ext : {A : Ty Γ} {τ τ' : Δ ⟶ Γ ▹ A} {T : A [ p ]Ty [ τ ]Ty ≡ A [ p ]Ty [ τ' ]Ty}
+          → p ∘ τ ≡ p ∘ τ'
+          → PathP (λ i → Tm Δ (T i)) (q [ τ ]Tm) (q [ τ' ]Tm)
+          → -------------------------------------------------
+            τ ≡ τ'
+    ▹-ext {Δ = Δ} {A = A} {τ = τ} {τ' = τ'} e h =
+        ⟪⟫η τ
+      ∙ (λ i → ⟪ e i , lastTm≡ i ⟫)
+      ∙ sym (⟪⟫η τ')
+      where
+        lastTm≡ : PathP (λ i → Tm Δ (A [ e i ]Ty)) (lastTm τ) (lastTm τ')
+        lastTm≡ = reindex ( coeP ([][]Ty A τ p) (q [ τ ]Tm)
+                          ∙Tm h
+                          ∙Tm symP (coeP ([][]Ty A τ' p) (q [ τ' ]Tm)))
+
+    -- substitutions into `Γ ▹ A` with propositional last components are equal
+    -- when their first components are
+    ▹-extProp : {A : Ty Γ} {τ τ' : Δ ⟶ Γ ▹ A}
+              → isProp (Tm Δ (A [ p ∘ τ' ]Ty))
+              → p ∘ τ ≡ p ∘ τ'
+              → ------------------------------
+                τ ≡ τ'
+    ▹-extProp {Δ = Δ} {A = A} {τ = τ} {τ' = τ'} isPropA e =
+      ▹-ext e (isPropTm→PathP T isPropA' _ _)
+      where
+        T : A [ p ]Ty [ τ ]Ty ≡ A [ p ]Ty [ τ' ]Ty
+        T = sym ([][]Ty A τ p) ∙ cong (A [_]Ty) e ∙ [][]Ty A τ' p
+
+        isPropA' : isProp (Tm Δ (A [ p ]Ty [ τ' ]Ty))
+        isPropA' = subst (λ X → isProp (Tm Δ X)) ([][]Ty A τ' p) isPropA
+
 
   open CwF
 

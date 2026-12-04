@@ -88,3 +88,56 @@ module _
   _hasCodeForEl : {a : U} → TU hasCodeFor (El a)
   _hasCodeForEl {a} .fst = a
   _hasCodeForEl {a} .snd = idEquiv _
+
+-- | Dependent functions out of `Sigma`: it suffices to give them on pairs.
+module _ {ℓU ℓEl : Level} {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U} (SigmaTU : hasSigma TU) where
+
+  open BareTarskiUniverse TU
+  open hasSigma SigmaTU
+
+  module _ {Γ : U} {B : El Γ → U} (P : El (Sigma Γ B) → U)
+           (f : (γ : El Γ) (b : El (B γ)) → El (P (pairSigma γ b))) where
+
+    -- extend `f` along `ηSigma`
+    extΣ : (s : El (Sigma Γ B)) → El (P s)
+    extΣ s = subst (λ x → El (P x)) (ηSigma s) (f (fstSigma s) (sndSigma s))
+
+    -- at any pair, the extension is `f`
+    extΣ-pair : (γ : El Γ) (b : El (B γ)) {s : El (Sigma Γ B)} (π : pairSigma γ b ≡ s)
+              → PathP (λ i → El (P (π i))) (f γ b) (extΣ s)
+    extΣ-pair γ b = J (λ s π → PathP (λ i → El (P (π i))) (f γ b) (extΣ s)) base
+      where
+        comps : pairSigma (fstSigma (pairSigma {B = B} γ b)) (sndSigma (pairSigma {B = B} γ b))
+              ≡ pairSigma γ b
+        comps i = pairSigma (fstPairSigma {B = B} γ b i) (sndPairSigma {B = B} γ b i)
+
+        base : f γ b ≡ extΣ (pairSigma {B = B} γ b)
+        base = sym (fromPathP (subst (λ r → PathP (λ i → El (P (r i)))
+                                                  (f (fstSigma (pairSigma {B = B} γ b)) (sndSigma (pairSigma {B = B} γ b)))
+                                                  (f γ b))
+                                     (isSetEl _ _ _ comps (ηSigma (pairSigma {B = B} γ b)))
+                                     (λ i → f (fstPairSigma {B = B} γ b i) (sndPairSigma {B = B} γ b i))))
+
+    -- | For a code `X` with `El X ≅ T`: functions out of `Γ ▹ X` may be given on
+    -- `(γ , t)` with `t : T`.
+  module _ {ℓT : Level} {T : Type ℓT} {Γ X : U} (isoX : Iso (El X) T) (P : El (Sigma Γ (λ _ → X)) → U)
+           (f : (γ : El Γ) (t : T) → El (P (pairSigma γ (Iso.inv isoX t)))) where
+
+    private
+      onIso : (γ : El Γ) (x : El X) → El (P (pairSigma γ x))
+      onIso γ x = subst (λ m → El (P (pairSigma γ m))) (Iso.ret isoX x) (f γ (Iso.fun isoX x))
+
+      onIso-c : (γ : El Γ) (t : T) → f γ t ≡ onIso γ (Iso.inv isoX t)
+      onIso-c γ t =
+        sym (fromPathP (subst (λ r → PathP (λ i → El (P (pairSigma γ (r i))))
+                                           (f γ (Iso.fun isoX (Iso.inv isoX t))) (f γ t))
+                              (isSetEl _ _ _ (cong (Iso.inv isoX) (Iso.sec isoX t)) (Iso.ret isoX (Iso.inv isoX t)))
+                              (λ i → f γ (Iso.sec isoX t i))))
+
+    extIso : (s : El (Sigma Γ (λ _ → X))) → El (P s)
+    extIso = extΣ P onIso
+
+    -- at any `(γ , inv t)`, the extension is `f γ t`
+    extIso-c : (γ : El Γ) (t : T) {s : El (Sigma Γ (λ _ → X))} (π : pairSigma γ (Iso.inv isoX t) ≡ s)
+             → PathP (λ i → El (P (π i))) (f γ t) (extIso s)
+    extIso-c γ t π = onIso-c γ t ◁ extΣ-pair P onIso γ (Iso.inv isoX t) π

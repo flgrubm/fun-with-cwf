@@ -11,6 +11,7 @@ open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty as ⊥ using (⊥)
 open import Cubical.Data.Nat using (ℕ ; zero ; suc)
+open import Cubical.Data.Bool using (Bool ; true ; false)
 
 open import Cubical.Categories.Category
 
@@ -21,6 +22,7 @@ open import ACwF.Eq
 open import ACwF.Unit
 open import ACwF.Empty
 open import ACwF.Nat
+open import ACwF.Bool
 
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
@@ -167,12 +169,6 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       sucS : {Γ : U} → El (Sigma Γ NTy) → El (Sigma Γ NTy)
       sucS s = c (fstSigma s) (suc (NatIso .fun (sndSigma s)))
 
-      -- codes form a set, so a dependent path in `El` can be moved onto any
-      -- other path of codes with the same endpoints
-      reEl : {X Y : U} {p q : X ≡ Y} {x : El X} {y : El Y}
-           → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
-      reEl {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetU _ _ p q)
-
       infixr 30 _∙El_
       _∙El_ : {X Y Z : U} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
             → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
@@ -189,25 +185,15 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       c-snd : {Γ : U} (γ : El Γ) (k : ℕ) → NatIso .fun (sndSigma (c γ k)) ≡ k
       c-snd γ k = cong (NatIso .fun) (sndPairSigma {B = NTy} γ (NatIso .inv k)) ∙ NatIso .sec k
 
-      -- extending a function defined on pairs to all of `Γ ▹ Nat`
+      -- extending a function defined at `c γ k` to all of `Γ ▹ Nat`
       module _ {Γ : U} (P : El (Sigma Γ NTy) → U) (f : (γ : El Γ) (k : ℕ) → El (P (c γ k))) where
 
         extNat : (s : El (Sigma Γ NTy)) → El (P s)
-        extNat s = subst (λ x → El (P x)) (c-surj s) (f (fstSigma s) (NatIso .fun (sndSigma s)))
+        extNat = extIso hasSigmaTU NatIso P f
 
         extNat-c : (γ : El Γ) (k : ℕ) {s : El (Sigma Γ NTy)} (π : c γ k ≡ s)
-               → PathP (λ i → El (P (π i))) (f γ k) (extNat s)
-        extNat-c γ k = J (λ s π → PathP (λ i → El (P (π i))) (f γ k) (extNat s)) base
-          where
-            h : PathP (λ i → El (P (c (c-fst γ k i) (c-snd γ k i)))) (f _ _) (f γ k)
-            h i = f (c-fst γ k i) (c-snd γ k i)
-
-            base : f γ k ≡ extNat (c γ k)
-            base = sym (fromPathP (subst (λ r → PathP (λ i → El (P (r i)))
-                                                      (f (fstSigma (c γ k)) (NatIso .fun (sndSigma (c γ k))))
-                                                      (f γ k))
-                                         (isSetEl _ _ _ (λ i → c (c-fst γ k i) (c-snd γ k i)) (c-surj (c γ k)))
-                                         h))
+                 → PathP (λ i → El (P (π i))) (f γ k) (extNat s)
+        extNat-c = extIso-c hasSigmaTU NatIso P f
 
       -- the eliminator, by recursion on ℕ at pairs
       module _ {Γ : U} (A : El (Sigma Γ NTy) → U)
@@ -233,7 +219,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                 → PathP (λ i → El (E i))
                         (As (pairSigma (pairSigma γ (n γ)) (elim (pairSigma γ (n γ)))))
                         (elim (sucS (pairSigma γ (n γ))))
-        elimβ-s n γ E = reEl (symP P2 ∙El P3 ∙El P4)
+        elimβ-s n γ E = ElPathP TU (symP P2 ∙El P3 ∙El P4)
           where
             k : ℕ
             k = NatIso .fun (n γ)
@@ -284,7 +270,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                  (s : El (Sigma Δ NTy))
                → elim A Az As (σ⁺ s) ≡ elim A' Az' As' s
         elim[] Az' As' Z hz S hs s =
-          reEl (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
+          ElPathP TU (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
           where
             ρ : (δ : El Δ) (k : ℕ) → c (σ δ) k ≡ σ⁺ (c δ k)
             ρ δ k = cong₂ (pairSigma {B = NTy}) (cong σ (sym (c-fst δ k)))
@@ -292,8 +278,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
 
             R : (δ : El Δ) (k : ℕ)
               → PathP (λ i → El (A (ρ δ k i))) (rec A Az As (σ δ) k) (rec A' Az' As' δ k)
-            R δ zero    = reEl (hz δ)
-            R δ (suc k) = reEl (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
+            R δ zero    = ElPathP TU (hz δ)
+            R δ (suc k) = ElPathP TU (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
               where
                 w' : El (Sigma (Sigma Δ NTy) A')
                 w' = pairSigma (c δ k) (rec A' Az' As' δ k)
@@ -342,3 +328,93 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       funExt λ γ → elimβ-s A Az As n γ (λ i → e i γ)
     U-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ {Az'} ez pz {As'} es ps =
       funExt (elim[] A Az As σ Az' As' (λ δ i → ez i δ) (λ δ i → pz i δ) (λ w i → es i w) (λ w i → ps i w))
+
+  module U-Bool (TU-Bool : hasBool TU) where
+    open hasBool TU-Bool
+    open Algebraic
+    open CwF UCwF
+
+    private
+      BTy : {Γ : U} → El Γ → U
+      BTy _ = Boo
+
+      -- the code of the pair (γ , b)
+      cB : {Γ : U} → El Γ → Bool → El (Sigma Γ BTy)
+      cB γ b = pairSigma γ (BooIso .inv b)
+
+      infixr 30 _∙El_
+      _∙El_ : {X Y Z : U} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
+            → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
+            → PathP (λ i → El ((p ∙ q) i)) x z
+      _∙El_ = compPathP' {B = El}
+
+      -- the eliminator: by cases at `cB γ b`, extended along `BooIso` and `ηSigma`
+      module _ {Γ : U} (A : El (Sigma Γ BTy) → U)
+               (t : (γ : El Γ) → El (A (cB γ true)))
+               (f : (γ : El Γ) → El (A (cB γ false))) where
+
+        cases : (γ : El Γ) (b : Bool) → El (A (cB γ b))
+        cases γ true  = t γ
+        cases γ false = f γ
+
+        elimB : (s : El (Sigma Γ BTy)) → El (A s)
+        elimB = extIso hasSigmaTU BooIso A cases
+
+        elimB-c : (γ : El Γ) (b : Bool) {s : El (Sigma Γ BTy)} (π : cB γ b ≡ s)
+                → PathP (λ i → El (A (π i))) (cases γ b) (elimB s)
+        elimB-c = extIso-c hasSigmaTU BooIso A cases
+
+      -- stability of the eliminator, given the substituted motive and cases
+      -- related to the original ones over any paths of codes
+      module _ {Γ Δ : U} (A : El (Sigma Γ BTy) → U)
+               (t : (γ : El Γ) → El (A (cB γ true)))
+               (f : (γ : El Γ) → El (A (cB γ false)))
+               (σ : El Δ → El Γ)
+               (A' : El (Sigma Δ BTy) → U)
+               (pA : (λ s → A (pairSigma (σ (fstSigma s)) (sndSigma s))) ≡ A')
+               (t' : (δ : El Δ) → El (A' (cB δ true)))
+               (f' : (δ : El Δ) → El (A' (cB δ false)))
+               (et : (δ : El Δ) → A (cB (σ δ) true) ≡ A' (cB δ true))
+               (pt : (δ : El Δ) → PathP (λ i → El (et δ i)) (t (σ δ)) (t' δ))
+               (ef : (δ : El Δ) → A (cB (σ δ) false) ≡ A' (cB δ false))
+               (pf : (δ : El Δ) → PathP (λ i → El (ef δ i)) (f (σ δ)) (f' δ)) where
+
+        elimB[] : (s : El (Sigma Δ BTy))
+                → PathP (λ i → El (pA i s))
+                        (elimB A t f (pairSigma (σ (fstSigma s)) (sndSigma s))) (elimB A' t' f' s)
+        elimB[] s = ElPathP TU (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
+          where
+            δ : El Δ
+            δ = fstSigma s
+
+            b : Bool
+            b = BooIso .fun (sndSigma s)
+
+            ρ : cB (σ δ) b ≡ pairSigma (σ δ) (sndSigma s)
+            ρ = cong (pairSigma (σ δ)) (BooIso .ret (sndSigma s))
+
+            π : cB δ b ≡ s
+            π = cong (pairSigma δ) (BooIso .ret (sndSigma s)) ∙ ηSigma s
+
+            E : (b : Bool) → A (cB (σ δ) b) ≡ A' (cB δ b)
+            E true  = et δ
+            E false = ef δ
+
+            cs : (b : Bool) → PathP (λ i → El (E b i)) (cases A t f (σ δ) b) (cases A' t' f' δ b)
+            cs true  = pt δ
+            cs false = pf δ
+
+    U-Bool-Structure : Bool-Structure UCwF
+    U-Bool-Structure .Bool-Structure.BoolTy _       = Boo
+    U-Bool-Structure .Bool-Structure.Bool[]Ty _     = refl
+    U-Bool-Structure .Bool-Structure.Btrue _        = BooIso .inv true
+    U-Bool-Structure .Bool-Structure.Bfalse _       = BooIso .inv false
+    U-Bool-Structure .Bool-Structure.Btrue[]Tm _    = refl
+    U-Bool-Structure .Bool-Structure.Bfalse[]Tm _   = refl
+    U-Bool-Structure .Bool-Structure.Bool-elim A tf = elimB A (tf .fst) (tf .snd)
+    U-Bool-Structure .Bool-Structure.Bool-elimβ A tf =
+      ΣPathP ( funExt (λ γ → sym (elimB-c A (tf .fst) (tf .snd) γ true refl))
+             , funExt (λ γ → sym (elimB-c A (tf .fst) (tf .snd) γ false refl)))
+    U-Bool-Structure .Bool-Structure.Bool-elim[]Tm A tf σ {A'} pA {tf'} et pt ef pf =
+      funExt (elimB[] A (tf .fst) (tf .snd) σ A' pA (tf' .fst) (tf' .snd)
+                      (λ δ i → et i δ) (λ δ i → pt i δ) (λ δ i → ef i δ) (λ δ i → pf i δ))

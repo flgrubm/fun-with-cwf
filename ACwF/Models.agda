@@ -13,6 +13,7 @@ open import ACwF.Bool
 open import ACwF.Nat
 open import ACwF.Id
 open import ACwF.Eq
+open import ACwF.EqToId
 
 module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
@@ -76,3 +77,8 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 -- TODO: define ITT₁ and ETT₁ with one universe closed under the type formers
 
 -- TODO (maybe): define ITT and ETT with a hierarchy of universes closed under type formers
+
+  -- Every model of extensional type theory is a model of intensional type theory
+  ETT₀→ITT₀ : {ℓTy ℓTm : Level} → ETT₀ ℓTy ℓTm → ITT₀ ℓTy ℓTm
+  ETT₀→ITT₀ M .ITT₀.core = M .ETT₀.core
+  ETT₀→ITT₀ M .ITT₀.Ids  = Eq→Id (M .ETT₀.Eqs)

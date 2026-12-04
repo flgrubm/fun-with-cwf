@@ -222,6 +222,34 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     [p][⁺]Tm b σ =
       symTm ([][]Tm b (σ ⁺) p) ∙Tm cong[]Tm reflTm (p∘⁺ σ) ∙Tm [][]Tm b p σ
 
+    -- | Extensionality for substitutions into `Γ ▹ A`
+
+    -- every substitution into `Γ ▹ A` is a pairing
+    ⟪⟫η : {A : Ty Γ} (τ : Δ ⟶ Γ ▹ A) {a : Tm Δ (A [ p ∘ τ ]Ty)}
+        → q [ τ ]Tm ≡Tm a
+        → -------------------
+          ⟪ p ∘ τ , a ⟫ ≡ τ
+    ⟪⟫η {A = A} τ h = sym (⟪⟫∘ τ p q (symTm h)) ∙ cong (_∘ τ) (⟪p,q⟫ A) ∙ ⋆IdR τ
+
+    -- two substitutions into `Γ ▹ A` are equal if their components are
+    ⟪⟫-ext : {A : Ty Γ} {τ τ' : Δ ⟶ Γ ▹ A}
+           → p ∘ τ ≡ p ∘ τ'
+           → q [ τ ]Tm ≡Tm q [ τ' ]Tm
+           → -------------------------
+             τ ≡ τ'
+    ⟪⟫-ext {Δ = Δ} {A = A} {τ} {τ'} e h =
+      sym (⟪⟫η τ (symTm qτ)) ∙ (λ i → ⟪ e i , r i ⟫) ∙ ⟪⟫η τ' (symTm qτ')
+      where
+        -- `q [ τ ]Tm` and `q [ τ' ]Tm`, retyped
+        qτ : subst (Tm Δ) (sym ([][]Ty A τ p)) (q [ τ ]Tm) ≡Tm q [ τ ]Tm
+        qτ = subst≡Tm _ _
+
+        qτ' : subst (Tm Δ) (sym ([][]Ty A τ' p)) (q [ τ' ]Tm) ≡Tm q [ τ' ]Tm
+        qτ' = subst≡Tm _ _
+
+        r : PathP (λ i → Tm Δ (A [ e i ]Ty)) _ _
+        r = ≡Tm→PathP (qτ ∙Tm h ∙Tm symTm qτ') _
+
     -- substituting into an instantiation
     [⟨⟩][]Ty : {A : Ty Γ} (B : Ty (Γ ▹ A)) (a : Tm Γ A) (σ : Δ ⟶ Γ)
              → ------------------------------------------------------

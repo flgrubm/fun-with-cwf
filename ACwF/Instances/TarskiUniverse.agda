@@ -150,9 +150,11 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-⊥-Structure : ⊥-Structure UCwF
     U-⊥-Structure .⊥-Structure.⊥Ty _            = Empty
     U-⊥-Structure .⊥-Structure.⊥[]Ty _          = refl
+    U-⊥-Structure .⊥-Structure.q⊥ _             = sndSigma
+    U-⊥-Structure .⊥-Structure.q⊥≡q _           = refl , refl
     U-⊥-Structure .⊥-Structure.⊥-elim _ x       = ⊥.rec (EmptyIso .fun (sndSigma x))
-    U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _ _ = isProp→PathP (λ _ f g →
-      funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))) _ _
+    U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _   =
+      funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))
 
   module U-Unit where
     U-Unit-Structure : Unit-Structure UCwF
@@ -379,25 +381,29 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                 → PathP (λ i → El (A (π i))) (cases γ b) (elimB s)
         elimB-c = extIso-c hasSigmaTU BooIso A cases
 
-      -- stability of the eliminator, given the substituted motive and cases
-      -- related to the original ones over any paths of codes
+      -- the motive substituted along `σ ⁺Bool`
+      subB : {Γ Δ : U} (A : El (Sigma Γ BTy) → U) (σ : El Δ → El Γ) → El (Sigma Δ BTy) → U
+      subB A σ s = A (pairSigma (σ (fstSigma s)) (sndSigma s))
+
+      -- stability of the eliminator under `σ ⁺Bool`, given the substituted
+      -- cases related to the original ones over any paths of codes
       module _ {Γ Δ : U} (A : El (Sigma Γ BTy) → U)
                (t : (γ : El Γ) → El (A (cB γ true)))
                (f : (γ : El Γ) → El (A (cB γ false)))
                (σ : El Δ → El Γ)
-               (A' : El (Sigma Δ BTy) → U)
-               (pA : (λ s → A (pairSigma (σ (fstSigma s)) (sndSigma s))) ≡ A')
-               (t' : (δ : El Δ) → El (A' (cB δ true)))
-               (f' : (δ : El Δ) → El (A' (cB δ false)))
-               (et : (δ : El Δ) → A (cB (σ δ) true) ≡ A' (cB δ true))
+               (t' : (δ : El Δ) → El (subB A σ (cB δ true)))
+               (f' : (δ : El Δ) → El (subB A σ (cB δ false)))
+               (et : (δ : El Δ) → A (cB (σ δ) true) ≡ subB A σ (cB δ true))
                (pt : (δ : El Δ) → PathP (λ i → El (et δ i)) (t (σ δ)) (t' δ))
-               (ef : (δ : El Δ) → A (cB (σ δ) false) ≡ A' (cB δ false))
+               (ef : (δ : El Δ) → A (cB (σ δ) false) ≡ subB A σ (cB δ false))
                (pf : (δ : El Δ) → PathP (λ i → El (ef δ i)) (f (σ δ)) (f' δ)) where
 
+        private
+          A' = subB A σ
+
         elimB[] : (s : El (Sigma Δ BTy))
-                → PathP (λ i → El (pA i s))
-                        (elimB A t f (pairSigma (σ (fstSigma s)) (sndSigma s))) (elimB A' t' f' s)
-        elimB[] s = ElPathP TU (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
+                → elimB A t f (pairSigma (σ (fstSigma s)) (sndSigma s)) ≡ elimB A' t' f' s
+        elimB[] s = ElPathP TU {e' = refl} (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
           where
             δ : El Δ
             δ = fstSigma s
@@ -426,10 +432,12 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Bool-Structure .Bool-Structure.Bfalse _       = BooIso .inv false
     U-Bool-Structure .Bool-Structure.Btrue[]Tm _    = refl , refl
     U-Bool-Structure .Bool-Structure.Bfalse[]Tm _   = refl , refl
+    U-Bool-Structure .Bool-Structure.qBool _        = sndSigma
+    U-Bool-Structure .Bool-Structure.qBool≡q _      = refl , refl
     U-Bool-Structure .Bool-Structure.Bool-elim A tf = elimB A (tf .fst) (tf .snd)
     U-Bool-Structure .Bool-Structure.Bool-elimβ A tf =
       ΣPathP ( funExt (λ γ → sym (elimB-c A (tf .fst) (tf .snd) γ true refl))
              , funExt (λ γ → sym (elimB-c A (tf .fst) (tf .snd) γ false refl)))
-    U-Bool-Structure .Bool-Structure.Bool-elim[]Tm A tf σ {A'} pA {tf'} (et , pt) (ef , pf) =
-      funExt (elimB[] A (tf .fst) (tf .snd) σ A' pA (tf' .fst) (tf' .snd)
+    U-Bool-Structure .Bool-Structure.Bool-elim[]Tm A tf σ {tf'} (et , pt) (ef , pf) =
+      funExt (elimB[] A (tf .fst) (tf .snd) σ (tf' .fst) (tf' .snd)
                       (λ δ i → et i δ) (λ δ i → pt i δ) (λ δ i → ef i δ) (λ δ i → pf i δ))

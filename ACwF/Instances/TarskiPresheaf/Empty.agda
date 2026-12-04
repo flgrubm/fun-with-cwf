@@ -29,11 +29,24 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   module _ (hasEmptyTU : hasEmpty TU) where
     open hasEmpty hasEmptyTU
 
+    private
+      ⊥T : {Γ : Ctx} → Ty Γ
+      ⊥T = Constant _ _ Empty
+
+      -- terms over a context extended by ⊥: there is one of every type...
+      absurdTm : {Γ : Ctx} (A : Ty (Γ ▹ ⊥T)) → Tm (Γ ▹ ⊥T) A
+      absurdTm _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
+      absurdTm _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
+
+      -- ... and any two are equal
+      absurdTm≡ : {Γ : Ctx} {A : Ty (Γ ▹ ⊥T)} (M N : Tm (Γ ▹ ⊥T) A) → M ≡ N
+      absurdTm≡ M N = makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))
+
     Psh-⊥-structure : ⊥-Structure (Psh-CwF C Univ)
-    Psh-⊥-structure .⊥-Structure.⊥Ty                       = Constant _ _ Empty
-    Psh-⊥-structure .⊥-Structure.⊥[]Ty σ                   = Functor≡ (λ _ → refl) (λ _ → refl)
-    Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
-    Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
-    -- terms over a context extended by ⊥ form a proposition
-    Psh-⊥-structure .⊥-Structure.⊥-elim[]Tm _ _ _           = isProp→PathP (λ _ M N →
-      makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))) _ _
+    Psh-⊥-structure .⊥-Structure.⊥Ty            = ⊥T
+    Psh-⊥-structure .⊥-Structure.⊥[]Ty σ        = Functor≡ (λ _ → refl) (λ _ → refl)
+    Psh-⊥-structure .⊥-Structure.q⊥ _           = absurdTm _
+    Psh-⊥-structure .⊥-Structure.q⊥≡q _         =
+      Functor≡ (λ _ → refl) (λ _ → refl) , isProp→PathP (λ _ → absurdTm≡) _ _
+    Psh-⊥-structure .⊥-Structure.⊥-elim         = absurdTm
+    Psh-⊥-structure .⊥-Structure.⊥-elim[]Tm _ _ = absurdTm≡ _ _

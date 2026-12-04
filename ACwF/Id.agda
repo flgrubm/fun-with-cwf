@@ -55,6 +55,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     reflSub a = ⟪ ⟨ a ⟩ , reflId' a ⟫
 
     field
+      -- the last type of IdCtx under σ ⁺ (Fording)
+      IdCtx[⁺]Ty : (A : Ty Γ) (a : Tm Γ A) (σ : Δ ⟶ Γ)
+                 → ----------------------------------------------------------------------------------
+                   IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q
+
       elimId : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                (d : Tm Γ (P [ reflSub a ]Ty))
              → --------------------------------------------
@@ -69,14 +74,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                    (d : Tm Γ (P [ reflSub a ]Ty))
                    (σ : Δ ⟶ Γ)
                    -- the motive
-                   (eP : IdTy (A [ p ]Ty) (a [ p ]Tm) q [ σ ⁺ ]Ty ≡ IdTy (A [ σ ]Ty [ p ]Ty) (a [ σ ]Tm [ p ]Tm) q)
                    {P' : Ty (IdCtx (A [ σ ]Ty) (a [ σ ]Tm))}
-                   (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ eP i)) (P [ (σ ⁺) ⁺ ]Ty) P')
+                   (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ IdCtx[⁺]Ty A a σ i)) (P [ (σ ⁺) ⁺ ]Ty) P')
                    -- the method
                    {d' : Tm Δ (P' [ reflSub (a [ σ ]Tm) ]Ty)}
                    (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P' [ reflSub (a [ σ ]Tm) ]Ty)
                    (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
                  → ------------------------------------------------------------------------------------------------
-                   PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ eP i) (pP i))
+                   PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ IdCtx[⁺]Ty A a σ i) (pP i))
                          (elimId a P d [ (σ ⁺) ⁺ ]Tm)
                          (elimId (a [ σ ]Tm) P' d')

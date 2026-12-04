@@ -158,70 +158,70 @@ module _ {ℓHom : Level} where
     reindex {e' = λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty} pf i x
 
   private
-    V-ℕTy : ∀ {Γ} → Ty Γ
-    V-ℕTy _ = ℕ⁰
-    V-ℕTyNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → V-ℕTy [ σ ]Ty ≡ V-ℕTy
-    V-ℕTyNat _ = refl
-    V-ℕ-Ops : ℕ-Ops VCwF
-    V-ℕ-Ops .ℕ-Ops.ℕTy = V-ℕTy
-    V-ℕ-Ops .ℕ-Ops.ℕzero _ = lift zero
-    V-ℕ-Ops .ℕ-Ops.ℕsuc (_ , lift n) = lift (suc n)
-    V-ℕ-Ops .ℕ-Ops.ℕTyNat = V-ℕTyNat
+    V-NatTy : ∀ {Γ} → Ty Γ
+    V-NatTy _ = ℕ⁰
+    V-NatTyNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → V-NatTy [ σ ]Ty ≡ V-NatTy
+    V-NatTyNat _ = refl
+    V-Nat-Ops : Nat-Ops VCwF
+    V-Nat-Ops .Nat-Ops.NatTy = V-NatTy
+    V-Nat-Ops .Nat-Ops.Nzero _ = lift zero
+    V-Nat-Ops .Nat-Ops.Nsuc (_ , lift n) = lift (suc n)
+    V-Nat-Ops .Nat-Ops.Nat[]Ty = V-NatTyNat
 
-    open ℕ-Ops V-ℕ-Ops
+    open Nat-Ops V-Nat-Ops
     open Category (VCat ℓHom) using (_∘_)
 
     σ↑≡σ⁺ : ∀ {Δ Γ} (σ : El Δ → El Γ) → σ ↑ ≡ σ ⁺
-    σ↑≡σ⁺ {Δ} {Γ} σ = substRefl {B = λ X → El (Σ⁰ Δ X) → El (Σ⁰ Γ ℕTy)} (σ ⁺)
+    σ↑≡σ⁺ {Δ} {Γ} σ = substRefl {B = λ X → El (Σ⁰ Δ X) → El (Σ⁰ Γ NatTy)} (σ ⁺)
 
-    V-ℕzeroNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → ⟨ ℕzero ⟩ ∘ σ ≡ σ ↑ ∘ ⟨ ℕzero ⟩
-    V-ℕzeroNat σ = cong (_∘ ⟨ ℕzero ⟩) (sym (σ↑≡σ⁺ σ))
+    V-NatzeroNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → ⟨ Nzero ⟩ ∘ σ ≡ σ ↑ ∘ ⟨ Nzero ⟩
+    V-NatzeroNat σ = cong (_∘ ⟨ Nzero ⟩) (sym (σ↑≡σ⁺ σ))
 
-    V-ℕsucNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → suc⁺ ∘ σ ↑ ≡ σ ↑ ∘ suc⁺
-    V-ℕsucNat σ = cong (suc⁺ ∘_) (σ↑≡σ⁺ σ) ∙ cong (_∘ suc⁺) (sym (σ↑≡σ⁺ σ))
+    V-NatsucNat : ∀ {Δ Γ} (σ : El Δ → El Γ) → suc⁺ ∘ σ ↑ ≡ σ ↑ ∘ suc⁺
+    V-NatsucNat σ = cong (suc⁺ ∘_) (σ↑≡σ⁺ σ) ∙ cong (_∘ suc⁺) (sym (σ↑≡σ⁺ σ))
 
-    V-ℕ-elim : ∀ {Γ} A
-      → Tm Γ (A [ ⟨ ℕzero ⟩ ]Ty)
-      → Tm (Γ ▹ ℕTy ▹ A) (A [ sucσ ]Ty)
-      → Tm (Γ ▹ ℕTy) A
-    V-ℕ-elim A Az As (γ , lift zero)    = Az γ
-    V-ℕ-elim A Az As (γ , lift (suc n)) = As ((γ , lift n) , V-ℕ-elim A Az As (γ , lift n))
+    V-Nat-elim : ∀ {Γ} A
+      → Tm Γ (A [ ⟨ Nzero ⟩ ]Ty)
+      → Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty)
+      → Tm (Γ ▹ NatTy) A
+    V-Nat-elim A Az As (γ , lift zero)    = Az γ
+    V-Nat-elim A Az As (γ , lift (suc n)) = As ((γ , lift n) , V-Nat-elim A Az As (γ , lift n))
 
-    V-ℕ-elimβ-z : ∀ {Γ} A Az As → V-ℕ-elim {Γ} A Az As [ ⟨ ℕzero ⟩ ]Tm ≡ Az
-    V-ℕ-elimβ-z _ _ _ = refl
+    V-Nat-elimβ-z : ∀ {Γ} A Az As → V-Nat-elim {Γ} A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
+    V-Nat-elimβ-z _ _ _ = refl
 
-    V-ℕ-elimβ-s : ∀ {Γ} A Az As → let elim = V-ℕ-elim {Γ} A Az As in
+    V-Nat-elimβ-s : ∀ {Γ} A Az As → let elim = V-Nat-elim {Γ} A Az As in
       As [ ⟨ elim ⟩ ]Tm ≡ elim [ suc⁺ ]Tm
-    V-ℕ-elimβ-s _ _ _ = refl
+    V-Nat-elimβ-s _ _ _ = refl
 
-    V-ℕ-elim⁺ : ∀ {Δ Γ} A (σ : El Δ → El Γ) Az As (x : El (Σ⁰ Δ ℕTy))
-      → (V-ℕ-elim A Az As [ σ ⁺ ]Tm) x ≡ V-ℕ-elim (A [ σ ⁺ ]Ty) (Az [ σ ]Tm) (As [ σ ⁺ ⁺ ]Tm) x
-    V-ℕ-elim⁺ A σ Az As (δ , lift zero)    = refl
-    V-ℕ-elim⁺ A σ Az As (δ , lift (suc n)) = cong (λ t → As ((σ δ , lift n) , t)) (V-ℕ-elim⁺ A σ Az As (δ , lift n))
+    V-Nat-elim⁺ : ∀ {Δ Γ} A (σ : El Δ → El Γ) Az As (x : El (Σ⁰ Δ NatTy))
+      → (V-Nat-elim A Az As [ σ ⁺ ]Tm) x ≡ V-Nat-elim (A [ σ ⁺ ]Ty) (Az [ σ ]Tm) (As [ σ ⁺ ⁺ ]Tm) x
+    V-Nat-elim⁺ A σ Az As (δ , lift zero)    = refl
+    V-Nat-elim⁺ A σ Az As (δ , lift (suc n)) = cong (λ t → As ((σ δ , lift n) , t)) (V-Nat-elim⁺ A σ Az As (δ , lift n))
 
-    -- `ℕ-elimNat` along any `τ` equal to `σ ⁺` (`P`, `Q` must be general since they depend on `τ`)
-    ElimNatAt : ∀ {Δ Γ} (A : Ty (Γ ▹ ℕTy)) (σ : El Δ → El Γ) (τ : El (Σ⁰ Δ ℕTy) → El (Σ⁰ Γ ℕTy))
+    -- `Nat-elimNat` along any `τ` equal to `σ ⁺` (`P`, `Q` must be general since they depend on `τ`)
+    ElimNatAt : ∀ {Δ Γ} (A : Ty (Γ ▹ NatTy)) (σ : El Δ → El Γ) (τ : El (Σ⁰ Δ NatTy) → El (Σ⁰ Γ NatTy))
       → Type (ℓ-suc ℓHom)
     ElimNatAt {Δ} {Γ} A σ τ =
-      (Az : Tm Γ (A [ ⟨ ℕzero {Γ = Γ} ⟩ ]Ty)) (As : Tm (Γ ▹ ℕTy ▹ A) (A [ sucσ {Γ = Γ} {A = A} ]Ty))
-      (P : A [ ⟨ ℕzero {Γ = Γ} ⟩ ]Ty [ σ ]Ty ≡ A [ τ ]Ty [ ⟨ ℕzero {Γ = Δ} ⟩ ]Ty)
+      (Az : Tm Γ (A [ ⟨ Nzero {Γ = Γ} ⟩ ]Ty)) (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ {Γ = Γ} {A = A} ]Ty))
+      (P : A [ ⟨ Nzero {Γ = Γ} ⟩ ]Ty [ σ ]Ty ≡ A [ τ ]Ty [ ⟨ Nzero {Γ = Δ} ⟩ ]Ty)
       (Q : A [ sucσ {Γ = Γ} {A = A} ]Ty [ τ ⁺ ]Ty ≡ A [ τ ]Ty [ sucσ {Γ = Δ} {A = A [ τ ]Ty} ]Ty)
-      (Az' : Tm Δ (A [ τ ]Ty [ ⟨ ℕzero {Γ = Δ} ⟩ ]Ty))
-      (As' : Tm (Δ ▹ ℕTy ▹ A [ τ ]Ty) (A [ τ ]Ty [ sucσ {Γ = Δ} {A = A [ τ ]Ty} ]Ty))
+      (Az' : Tm Δ (A [ τ ]Ty [ ⟨ Nzero {Γ = Δ} ⟩ ]Ty))
+      (As' : Tm (Δ ▹ NatTy ▹ A [ τ ]Ty) (A [ τ ]Ty [ sucσ {Γ = Δ} {A = A [ τ ]Ty} ]Ty))
       → PathP (λ i → Tm Δ (P i)) (Az [ σ ]Tm) Az'
-      → PathP (λ i → Tm (Δ ▹ ℕTy ▹ A [ τ ]Ty) (Q i)) (As [ τ ⁺ ]Tm) As'
-      → V-ℕ-elim A Az As [ τ ]Tm ≡ V-ℕ-elim (A [ τ ]Ty) Az' As'
+      → PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ τ ]Ty) (Q i)) (As [ τ ⁺ ]Tm) As'
+      → V-Nat-elim A Az As [ τ ]Tm ≡ V-Nat-elim (A [ τ ]Ty) Az' As'
 
     -- at `τ = σ ⁺`, `P` and `Q` are loops, so reindexing turns them into plain paths
-    V-ℕ-elimNat : ∀ {Δ Γ} A (σ : El Δ → El Γ) τ → _⁺ {A = ℕTy} σ ≡ τ → ElimNatAt {Δ} {Γ} A σ τ
-    V-ℕ-elimNat A σ τ e = J (λ τ _ → ElimNatAt A σ τ) (λ Az As P Q Az' As' pz ps →
-        funExt (V-ℕ-elim⁺ A σ Az As) ∙ cong₂ (V-ℕ-elim (A [ σ ⁺ ]Ty)) (reindex pz) (reindex ps)) e
+    V-Nat-elimNat : ∀ {Δ Γ} A (σ : El Δ → El Γ) τ → _⁺ {A = NatTy} σ ≡ τ → ElimNatAt {Δ} {Γ} A σ τ
+    V-Nat-elimNat A σ τ e = J (λ τ _ → ElimNatAt A σ τ) (λ Az As P Q Az' As' pz ps →
+        funExt (V-Nat-elim⁺ A σ Az As) ∙ cong₂ (V-Nat-elim (A [ σ ⁺ ]Ty)) (reindex pz) (reindex ps)) e
 
-  V-ℕ-Structure : ℕ-Structure {ℓHom = ℓHom} VCwF
-  V-ℕ-Structure .ℕ-Structure.ℕ-Ops-field = V-ℕ-Ops
-  V-ℕ-Structure .ℕ-Structure.ℕzeroNat = V-ℕzeroNat
-  V-ℕ-Structure .ℕ-Structure.ℕsucNat = V-ℕsucNat
-  V-ℕ-Structure .ℕ-Structure.ℕ-elim = V-ℕ-elim
-  V-ℕ-Structure .ℕ-Structure.ℕ-elimβ-z = V-ℕ-elimβ-z
-  V-ℕ-Structure .ℕ-Structure.ℕ-elimβ-s A Az As = reindex (V-ℕ-elimβ-s A Az As)
-  V-ℕ-Structure .ℕ-Structure.ℕ-elimNat A σ Az As = V-ℕ-elimNat A σ (σ ↑) (sym (σ↑≡σ⁺ σ)) Az As _ _
+  V-Nat-Structure : Nat-Structure {ℓHom = ℓHom} VCwF
+  V-Nat-Structure .Nat-Structure.Nat-Ops-field = V-Nat-Ops
+  V-Nat-Structure .Nat-Structure.Nzero[] = V-NatzeroNat
+  V-Nat-Structure .Nat-Structure.Nsuc[] = V-NatsucNat
+  V-Nat-Structure .Nat-Structure.Nat-elim = V-Nat-elim
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-z = V-Nat-elimβ-z
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-s A Az As = reindex (V-Nat-elimβ-s A Az As)
+  V-Nat-Structure .Nat-Structure.Nat-elimNat A σ Az As = V-Nat-elimNat A σ (σ ↑) (sym (σ↑≡σ⁺ σ)) Az As _ _

@@ -10,6 +10,7 @@ open import ACwF.Sigma
 open import ACwF.Empty
 open import ACwF.Unit
 open import ACwF.Bool
+open import ACwF.Nat
 open import ACwF.Id
 
 module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
@@ -28,6 +29,7 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
       ⊥s    : ⊥-Structure cwf
       Units : Unit-Structure cwf
       Bools : Bool-Structure cwf
+      Nats  : Nat-Structure cwf
       Ids   : Id-Structure cwf
 
     open CwF cwf public

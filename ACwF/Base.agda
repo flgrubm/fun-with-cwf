@@ -208,6 +208,13 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     [p][⁺]Tm b σ =
       reindex (symP ([][]Tm b (σ ⁺) p) ∙Tm (λ i → b [ p∘⁺ σ i ]Tm) ∙Tm [][]Tm b p σ)
 
+    -- substituting into an instantiation
+    [⟨⟩][]Ty : {A : Ty Γ} (B : Ty (Γ ▹ A)) (a : Tm Γ A) (σ : Δ ⟶ Γ)
+             → ------------------------------------------------------
+               B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty
+    [⟨⟩][]Ty B a σ =
+      sym ([][]Ty B σ ⟨ a ⟩) ∙ cong (B [_]Ty) (⟨⟩∘ a σ) ∙ [][]Ty B ⟨ a [ σ ]Tm ⟩ (σ ⁺)
+
     -- | Extensionality for substitutions into `Γ ▹ A`
 
     -- every substitution into `Γ ▹ A` is a pairing

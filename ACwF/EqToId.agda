@@ -173,14 +173,14 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {cwf : A
   open Id-Structure
 
   Eq→Id : Id-Structure cwf
-  Eq→Id .IdTy               = EqTy
-  Eq→Id .Id[]Ty             = Eq[]Ty
-  Eq→Id .reflId             = rfl
-  Eq→Id .reflId[]Tm a σ     = eqIntro[]Tm refl σ
-  Eq→Id .reflId'            = rfl'
-  Eq→Id .reflId≡reflId'     = rfl≡rfl'
-  Eq→Id .qId                = qId'
-  Eq→Id .qId≡q              = qId'≡q
-  Eq→Id .Id-elim            = elim
-  Eq→Id .Id-elimβ           = elimβ
-  Eq→Id .Id-elim[]Tm        = elim[]
+  Eq→Id .IdTy           = EqTy
+  Eq→Id .Id[]Ty         = Eq[]Ty
+  Eq→Id .reflId         = rfl
+  Eq→Id .reflId[]Tm a σ = eqIntro[]Tm refl σ
+  Eq→Id .reflId'        = rfl'
+  Eq→Id .reflId≡reflId' = rfl≡rfl'
+  Eq→Id .qId            = qId'
+  Eq→Id .qId≡q          = qId'≡q
+  Eq→Id .Id-elim        = elim
+  Eq→Id .Id-elimβ       = elimβ
+  Eq→Id .Id-elim[]Tm    = elim[]

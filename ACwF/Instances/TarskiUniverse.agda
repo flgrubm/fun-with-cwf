@@ -10,6 +10,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty as ⊥ using (⊥)
+open import Cubical.Data.Nat using (ℕ ; zero ; suc)
 
 open import Cubical.Categories.Category
 
@@ -19,6 +20,7 @@ open import ACwF.Pi
 open import ACwF.Eq
 open import ACwF.Unit
 open import ACwF.Empty
+open import ACwF.Nat
 
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
@@ -135,3 +137,196 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-⊥-Structure .⊥-Structure.⊥-elim _ x       = ⊥.rec (EmptyIso .fun (sndSigma x))
     U-⊥-Structure .⊥-Structure.⊥-elim[]Tm _ _ _ = isProp→PathP (λ _ f g →
       funExt λ x → ⊥.rec (EmptyIso .fun (sndSigma x))) _ _
+
+  module U-Nat (TU-Nat : hasNat TU) where
+    open hasNat TU-Nat
+    open Algebraic
+    open CwF UCwF
+
+    private
+      NTy : {Γ : U} → El Γ → U
+      NTy _ = Nat
+
+      -- the code of the pair (γ , k)
+      c : {Γ : U} → El Γ → ℕ → El (Sigma Γ NTy)
+      c γ k = pairSigma γ (NatIso .inv k)
+
+      -- (γ , n) ↦ (γ , suc n)
+      sucS : {Γ : U} → El (Sigma Γ NTy) → El (Sigma Γ NTy)
+      sucS s = c (fstSigma s) (suc (NatIso .fun (sndSigma s)))
+
+      -- codes form a set, so a dependent path in `El` can be moved onto any
+      -- other path of codes with the same endpoints
+      reEl : {X Y : U} {p q : X ≡ Y} {x : El X} {y : El Y}
+           → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
+      reEl {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetU _ _ p q)
+
+      infixr 30 _∙El_
+      _∙El_ : {X Y Z : U} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
+            → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
+            → PathP (λ i → El ((p ∙ q) i)) x z
+      _∙El_ = compPathP' {B = El}
+
+      -- every element of `Γ ▹ Nat` is a pair, determined by its components
+      c-surj : {Γ : U} (s : El (Sigma Γ NTy)) → c (fstSigma s) (NatIso .fun (sndSigma s)) ≡ s
+      c-surj s = cong (pairSigma (fstSigma s)) (NatIso .ret (sndSigma s)) ∙ ηSigma s
+
+      c-fst : {Γ : U} (γ : El Γ) (k : ℕ) → fstSigma (c γ k) ≡ γ
+      c-fst γ k = fstPairSigma γ _
+
+      c-snd : {Γ : U} (γ : El Γ) (k : ℕ) → NatIso .fun (sndSigma (c γ k)) ≡ k
+      c-snd γ k = cong (NatIso .fun) (sndPairSigma {B = NTy} γ (NatIso .inv k)) ∙ NatIso .sec k
+
+      -- extending a function defined on pairs to all of `Γ ▹ Nat`
+      module _ {Γ : U} (P : El (Sigma Γ NTy) → U) (f : (γ : El Γ) (k : ℕ) → El (P (c γ k))) where
+
+        extNat : (s : El (Sigma Γ NTy)) → El (P s)
+        extNat s = subst (λ x → El (P x)) (c-surj s) (f (fstSigma s) (NatIso .fun (sndSigma s)))
+
+        extNat-c : (γ : El Γ) (k : ℕ) {s : El (Sigma Γ NTy)} (π : c γ k ≡ s)
+               → PathP (λ i → El (P (π i))) (f γ k) (extNat s)
+        extNat-c γ k = J (λ s π → PathP (λ i → El (P (π i))) (f γ k) (extNat s)) base
+          where
+            h : PathP (λ i → El (P (c (c-fst γ k i) (c-snd γ k i)))) (f _ _) (f γ k)
+            h i = f (c-fst γ k i) (c-snd γ k i)
+
+            base : f γ k ≡ extNat (c γ k)
+            base = sym (fromPathP (subst (λ r → PathP (λ i → El (P (r i)))
+                                                      (f (fstSigma (c γ k)) (NatIso .fun (sndSigma (c γ k))))
+                                                      (f γ k))
+                                         (isSetEl _ _ _ (λ i → c (c-fst γ k i) (c-snd γ k i)) (c-surj (c γ k)))
+                                         h))
+
+      -- the eliminator, by recursion on ℕ at pairs
+      module _ {Γ : U} (A : El (Sigma Γ NTy) → U)
+               (Az : (γ : El Γ) → El (A (c γ zero)))
+               (As : (w : El (Sigma (Sigma Γ NTy) A)) → El (A (sucS (fstSigma w)))) where
+
+        πs : (γ : El Γ) (k : ℕ) (a : El (A (c γ k)))
+           → sucS (fstSigma (pairSigma {B = A} (c γ k) a)) ≡ c γ (suc k)
+        πs γ k a = cong sucS (fstPairSigma (c γ k) a)
+                 ∙ cong₂ (λ γ' k' → c γ' (suc k')) (c-fst γ k) (c-snd γ k)
+
+        rec : (γ : El Γ) (k : ℕ) → El (A (c γ k))
+        rec γ zero    = Az γ
+        rec γ (suc k) = subst (λ x → El (A x)) (πs γ k (rec γ k)) (As (pairSigma (c γ k) (rec γ k)))
+
+        elim : (s : El (Sigma Γ NTy)) → El (A s)
+        elim = extNat A rec
+
+        -- β for the successor, over any path of codes
+        elimβ-s : (n : (γ : El Γ) → El Nat) (γ : El Γ)
+                  (E : A (sucS (fstSigma (pairSigma {B = A} (pairSigma γ (n γ)) (elim (pairSigma γ (n γ))))))
+                     ≡ A (sucS (pairSigma γ (n γ))))
+                → PathP (λ i → El (E i))
+                        (As (pairSigma (pairSigma γ (n γ)) (elim (pairSigma γ (n γ)))))
+                        (elim (sucS (pairSigma γ (n γ))))
+        elimβ-s n γ E = reEl (symP P2 ∙El P3 ∙El P4)
+          where
+            k : ℕ
+            k = NatIso .fun (n γ)
+
+            π0 : c γ k ≡ pairSigma γ (n γ)
+            π0 = cong (pairSigma γ) (NatIso .ret (n γ))
+
+            P1 : PathP (λ i → El (A (π0 i))) (rec γ k) (elim (pairSigma γ (n γ)))
+            P1 = extNat-c A rec γ k π0
+
+            P2 : PathP (λ i → El (A (sucS (fstSigma (pairSigma {B = A} (π0 i) (P1 i))))))
+                       (As (pairSigma (c γ k) (rec γ k)))
+                       (As (pairSigma (pairSigma γ (n γ)) (elim (pairSigma γ (n γ)))))
+            P2 i = As (pairSigma (π0 i) (P1 i))
+
+            P3 : PathP (λ i → El (A (πs γ k (rec γ k) i))) (As (pairSigma (c γ k) (rec γ k))) (rec γ (suc k))
+            P3 = subst-filler (λ x → El (A x)) (πs γ k (rec γ k)) _
+
+            π1 : c γ (suc k) ≡ sucS (pairSigma γ (n γ))
+            π1 = cong₂ (λ γ' k' → c γ' (suc k')) (sym (fstPairSigma γ (n γ)))
+                       (cong (NatIso .fun) (sym (sndPairSigma {B = NTy} γ (n γ))))
+
+            P4 : PathP (λ i → El (A (π1 i))) (rec γ (suc k)) (elim (sucS (pairSigma γ (n γ))))
+            P4 = extNat-c A rec γ (suc k) π1
+
+      -- stability of the eliminator under `σ ⁺Nat`, given the substituted cases
+      -- related to the original ones over any paths of codes
+      module _ {Γ Δ : U} (A : El (Sigma Γ NTy) → U)
+               (Az : (γ : El Γ) → El (A (c γ zero)))
+               (As : (w : El (Sigma (Sigma Γ NTy) A)) → El (A (sucS (fstSigma w))))
+               (σ : El Δ → El Γ) where
+
+        σ⁺ : El (Sigma Δ NTy) → El (Sigma Γ NTy)
+        σ⁺ x = pairSigma (σ (fstSigma x)) (sndSigma x)
+
+        A' : El (Sigma Δ NTy) → U
+        A' x = A (σ⁺ x)
+
+        elim[] : (Az' : (δ : El Δ) → El (A' (c δ zero)))
+                 (As' : (w : El (Sigma (Sigma Δ NTy) A')) → El (A' (sucS (fstSigma w))))
+                 (Z : (δ : El Δ) → A (c (σ δ) zero) ≡ A' (c δ zero))
+                 (hz : (δ : El Δ) → PathP (λ i → El (Z δ i)) (Az (σ δ)) (Az' δ))
+                 (S : (w : El (Sigma (Sigma Δ NTy) A'))
+                    → A (sucS (fstSigma (pairSigma {B = A} (σ⁺ (fstSigma w)) (sndSigma w))))
+                    ≡ A' (sucS (fstSigma w)))
+                 (hs : (w : El (Sigma (Sigma Δ NTy) A'))
+                     → PathP (λ i → El (S w i)) (As (pairSigma (σ⁺ (fstSigma w)) (sndSigma w))) (As' w))
+                 (s : El (Sigma Δ NTy))
+               → elim A Az As (σ⁺ s) ≡ elim A' Az' As' s
+        elim[] Az' As' Z hz S hs s =
+          reEl (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
+          where
+            ρ : (δ : El Δ) (k : ℕ) → c (σ δ) k ≡ σ⁺ (c δ k)
+            ρ δ k = cong₂ (pairSigma {B = NTy}) (cong σ (sym (c-fst δ k)))
+                          (sym (sndPairSigma {B = NTy} δ (NatIso .inv k)))
+
+            R : (δ : El Δ) (k : ℕ)
+              → PathP (λ i → El (A (ρ δ k i))) (rec A Az As (σ δ) k) (rec A' Az' As' δ k)
+            R δ zero    = reEl (hz δ)
+            R δ (suc k) = reEl (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
+              where
+                w' : El (Sigma (Sigma Δ NTy) A')
+                w' = pairSigma (c δ k) (rec A' Az' As' δ k)
+
+                F1 = subst-filler (λ x → El (A x)) (πs A Az As (σ δ) k (rec A Az As (σ δ) k))
+                                  (As (pairSigma (c (σ δ) k) (rec A Az As (σ δ) k)))
+
+                Q1 : PathP (λ i → El (A (sucS (fstSigma (pairSigma {B = A} (ρ δ k i) (R δ k i))))))
+                           (As (pairSigma (c (σ δ) k) (rec A Az As (σ δ) k)))
+                           (As (pairSigma (σ⁺ (c δ k)) (rec A' Az' As' δ k)))
+                Q1 i = As (pairSigma (ρ δ k i) (R δ k i))
+
+                Q2 : PathP (λ i → El (A (sucS (fstSigma (pairSigma {B = A}
+                                        (σ⁺ (fstPairSigma {B = A'} (c δ k) (rec A' Az' As' δ k) (~ i)))
+                                        (sndPairSigma {B = A'} (c δ k) (rec A' Az' As' δ k) (~ i)))))))
+                           (As (pairSigma (σ⁺ (c δ k)) (rec A' Az' As' δ k)))
+                           (As (pairSigma (σ⁺ (fstSigma w')) (sndSigma w')))
+                Q2 i = As (pairSigma (σ⁺ (fstPairSigma {B = A'} (c δ k) (rec A' Az' As' δ k) (~ i)))
+                                     (sndPairSigma {B = A'} (c δ k) (rec A' Az' As' δ k) (~ i)))
+
+                F2 = subst-filler (λ x → El (A' x)) (πs A' Az' As' δ k (rec A' Az' As' δ k)) (As' w')
+
+            P5 : PathP (λ i → El (A ((ρ (fstSigma s) (NatIso .fun (sndSigma s)) ∙ cong σ⁺ (c-surj s)) i)))
+                       (rec A Az As (σ (fstSigma s)) (NatIso .fun (sndSigma s))) (elim A Az As (σ⁺ s))
+            P5 = extNat-c A (rec A Az As) (σ (fstSigma s)) (NatIso .fun (sndSigma s))
+                          (ρ (fstSigma s) (NatIso .fun (sndSigma s)) ∙ cong σ⁺ (c-surj s))
+
+            P6 : PathP (λ i → El (A' (c-surj s i)))
+                       (rec A' Az' As' (fstSigma s) (NatIso .fun (sndSigma s))) (elim A' Az' As' s)
+            P6 = extNat-c A' (rec A' Az' As') (fstSigma s) (NatIso .fun (sndSigma s)) (c-surj s)
+
+    U-Nat-Structure : Nat-Structure UCwF
+    U-Nat-Structure .Nat-Structure.NatTy _      = Nat
+    U-Nat-Structure .Nat-Structure.Nat[]Ty _    = refl
+    U-Nat-Structure .Nat-Structure.Nzero _      = NatIso .inv zero
+    U-Nat-Structure .Nat-Structure.Nzero[]Tm _  = refl
+    U-Nat-Structure .Nat-Structure.qNat _       = q
+    U-Nat-Structure .Nat-Structure.qNat≡q _ _   = reindex {e = refl} refl
+    U-Nat-Structure .Nat-Structure.Nsuc s       = NatIso .inv (suc (NatIso .fun (sndSigma s)))
+    U-Nat-Structure .Nat-Structure.Nsuc[]Tm _ _ =
+      reindex {e = refl} (funExt λ s → cong (λ n → NatIso .inv (suc (NatIso .fun n))) (sndPairSigma {B = NTy} _ _))
+    U-Nat-Structure .Nat-Structure.Nat-elim     = elim
+    U-Nat-Structure .Nat-Structure.Nat-elimβ-z A Az As =
+      funExt λ γ → sym (extNat-c A (rec A Az As) γ zero refl)
+    U-Nat-Structure .Nat-Structure.Nat-elimβ-s A Az As n e =
+      funExt λ γ → elimβ-s A Az As n γ (λ i → e i γ)
+    U-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ {Az'} ez pz {As'} es ps =
+      funExt (elim[] A Az As σ Az' As' (λ δ i → ez i δ) (λ δ i → pz i δ) (λ w i → es i w) (λ w i → ps i w))

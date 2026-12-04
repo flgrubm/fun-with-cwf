@@ -188,13 +188,12 @@ module _ {ℓHom : Level} where
   V-Nat-Structure .Nat-Structure.Nat[]Ty _            = refl
   V-Nat-Structure .Nat-Structure.Nzero _              = lift zero
   V-Nat-Structure .Nat-Structure.Nsuc (_ , lift n)    = lift (suc n)
-  V-Nat-Structure .Nat-Structure._⁺ℕ                  = _⁺V
-  V-Nat-Structure .Nat-Structure.p∘⁺ℕ _               = refl
-  V-Nat-Structure .Nat-Structure.q[⁺ℕ]Tm _ _          = reindex refl
   V-Nat-Structure .Nat-Structure.Nzero[]Tm _          = refl
+  V-Nat-Structure .Nat-Structure.qNat _               = q
+  V-Nat-Structure .Nat-Structure.qNat≡q _ _           = reindex refl
   V-Nat-Structure .Nat-Structure.Nsuc[]Tm _ _         = reindex refl
   V-Nat-Structure .Nat-Structure.Nat-elim             = V-Nat-elim
   V-Nat-Structure .Nat-Structure.Nat-elimβ-z _ _ _    = refl
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _  = reindex refl
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ _ = reindex refl
   V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ _ pz _ ps =
     funExt (V-Nat-elim⁺ A σ Az As) ∙ cong₂ (V-Nat-elim (A [ σ ⁺V ]Ty)) (reindex pz) (reindex ps)

@@ -91,11 +91,11 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                                                               (symP (sndPairSigma _ _))))
     U-Σ-Structure .Σ-Structure.ΣTmIso A B =
       compIso (codomainIsoDep (λ _ → SigmaIso _ _)) Σ-Π-Iso
-    U-Σ-Structure .Σ-Structure.[⟨⟩][]Ty A B a σ =
-      funExt λ x → cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma _ _)))
-                                           (symP (sndPairSigma _ _)))
-    U-Σ-Structure .Σ-Structure.pair[]Tm A B a b σ pb' =
-      funExt λ x → congP (λ _ z → uncurry pairSigma (a (σ x) , z)) (funExt⁻ pb' x)
+    U-Σ-Structure .Σ-Structure.pair[]Tm A B a b σ _ pb' =
+      funExt λ x → congP (λ _ z → uncurry pairSigma (a (σ x) , z))
+                         (ElPathP TU {e' = cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma x (a (σ x)))))
+                                                                   (symP (sndPairSigma x (a (σ x)))))}
+                                     (funExt⁻ pb' x))
 
   module U-Π (TU-Pi : hasPi TU) where
     open hasPi TU-Pi

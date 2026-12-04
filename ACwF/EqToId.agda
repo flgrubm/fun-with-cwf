@@ -56,14 +56,19 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {cwf : A
     rfl a = eqIntro refl
 
     -- There is no strict choice for the Forded fields in an arbitrary CwF, so
-    -- they are transported
+    -- they are transported.  The transports are opaque, and only used through
+    -- their equations: unfolding them makes type checking very slow.
 
     rfl'Ty : {A : Ty Γ} (a : Tm Γ A)
            → EqFrom a [ ⟨ a ⟩ ]Ty ≡ EqTy A a a
     rfl'Ty a = Eq[]Ty _ _ _ ⟨ a ⟩ ∙ EqTy-cong ([p][⟨⟩]Tm a a) (q[⟨⟩]Tm a)
 
-    rfl' : {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqFrom a [ ⟨ a ⟩ ]Ty)
-    rfl' {Γ = Γ} a = subst (Tm Γ) (sym (rfl'Ty a)) (rfl a)
+    opaque
+      rfl' : {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqFrom a [ ⟨ a ⟩ ]Ty)
+      rfl' {Γ = Γ} a = subst (Tm Γ) (sym (rfl'Ty a)) (rfl a)
+
+      rfl≡rfl' : {A : Ty Γ} (a : Tm Γ A) → rfl a ≡Tm rfl' a
+      rfl≡rfl' a = symTm (subst≡Tm (sym (rfl'Ty a)) (rfl a))
 
     rflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx' A a
     rflSub a = ⟪ ⟨ a ⟩ , rfl' a ⟫
@@ -75,9 +80,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {cwf : A
            (sym (Eq[]Ty _ _ _ (σ ⁺) ∙ EqTy-cong ([p][⁺]Tm a σ) (q[⁺]Tm σ)))
       ∙ sym ([][]Ty (EqFrom a) p (σ ⁺))
 
-    qId' : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
-         → Tm (IdCtx' (A [ σ ]Ty) (a [ σ ]Tm)) (EqFrom a [ σ ⁺ ∘ p ]Ty)
-    qId' a σ = subst (Tm _) (qIdTy a σ) q
+    opaque
+      qId' : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
+           → Tm (IdCtx' (A [ σ ]Ty) (a [ σ ]Tm)) (EqFrom a [ σ ⁺ ∘ p ]Ty)
+      qId' a σ = subst (Tm _) (qIdTy a σ) q
+
+      qId'≡q : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ) → qId' a σ ≡Tm q
+      qId'≡q a σ = subst≡Tm (qIdTy a σ) q
 
     wkId : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ) → IdCtx' (A [ σ ]Ty) (a [ σ ]Tm) ⟶ IdCtx' A a
     wkId a σ = ⟪ σ ⁺ ∘ p , qId' a σ ⟫
@@ -125,12 +134,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {cwf : A
         elimTy : P [ rflSub a ]Ty [ p ∘ p ]Ty ≡ P
         elimTy = sym ([][]Ty P (p ∘ p) (rflSub a)) ∙ cong (P [_]Ty) rflSub∘pp ∙ [id]Ty P
 
-        -- the method, weakened and retyped
-        elim : Tm (IdCtx' A a) P
-        elim = subst (Tm _) elimTy (d [ p ∘ p ]Tm)
+        opaque
+          -- the method, weakened and retyped
+          elim : Tm (IdCtx' A a) P
+          elim = subst (Tm _) elimTy (d [ p ∘ p ]Tm)
 
-        elim≡ : elim ≡Tm d [ p ∘ p ]Tm
-        elim≡ = subst≡Tm elimTy (d [ p ∘ p ]Tm)
+          elim≡ : elim ≡Tm d [ p ∘ p ]Tm
+          elim≡ = subst≡Tm elimTy (d [ p ∘ p ]Tm)
 
         elimβ : elim [ rflSub a ]Tm ≡ d
         elimβ = ≡Tm→≡ ( cong[]Tm elim≡ refl
@@ -168,9 +178,9 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {cwf : A
   Eq→Id .reflId             = rfl
   Eq→Id .reflId[]Tm a σ     = eqIntro[]Tm refl σ
   Eq→Id .reflId'            = rfl'
-  Eq→Id .reflId≡reflId' a   = symTm (subst≡Tm (sym (rfl'Ty a)) (rfl a))
+  Eq→Id .reflId≡reflId'     = rfl≡rfl'
   Eq→Id .qId                = qId'
-  Eq→Id .qId≡q a σ          = subst≡Tm (qIdTy a σ) q
+  Eq→Id .qId≡q              = qId'≡q
   Eq→Id .Id-elim            = elim
   Eq→Id .Id-elimβ           = elimβ
   Eq→Id .Id-elim[]Tm        = elim[]

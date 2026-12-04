@@ -20,6 +20,7 @@ open import ACwF.Id
 open import ACwF.Empty
 open import ACwF.Unit
 open import ACwF.Bool
+open import ACwF.Model
 
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El ; isSetEl⁰ to isSetEl)
 open import Utils.VCat
@@ -180,3 +181,16 @@ module _ {ℓHom : Level} where
   V-Id-Structure .elimId[]Tm a P d σ pP _ pd i ((x , y) , e) =
     J (λ y e → El (pP i ((x , y) , e)))
       (reindex {e' = λ j x → pP j ((x , a (σ x)) , refl)} pd i x) e
+
+module _ {ℓ : Level} where
+
+  open Model
+
+  V-Model : Model (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-Model .cwf   = VCwF
+  V-Model .Πs    = V-Π-Structure
+  V-Model .Σs    = V-Σ-Structure
+  V-Model .⊥s    = V-⊥-Structure
+  V-Model .Units = V-Unit-Structure
+  V-Model .Bools = V-Bool-Structure
+  V-Model .Ids   = V-Id-Structure

@@ -16,6 +16,7 @@ open import ACwF.Base
 open import ACwF.Sigma
 open import ACwF.Pi
 open import ACwF.Eq
+open import ACwF.Id
 open import ACwF.Empty
 open import ACwF.Unit
 open import ACwF.Bool
@@ -154,3 +155,28 @@ module _ {ℓHom : Level} where
     reindex {e' = λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty} pt i x
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ _  _ pf i (x , lift false) =
     reindex {e' = λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty} pf i x
+
+-- | Identity types are paths: `El (Id⁰ A a b)` is `a ≡ b`, so `reflId` and
+-- `reflId'` are `refl` and the eliminator is `J`.
+module _ {ℓHom : Level} where
+
+  open Algebraic
+  open CwF {ℓHom = ℓHom} VCwF
+
+  open Id-Structure
+
+  V-Id-Structure : Id-Structure {ℓHom = ℓHom} VCwF
+  V-Id-Structure .IdTy A a b x                     = Id⁰ (A x) (a x) (b x)
+  V-Id-Structure .Id[]Ty _ _ _ _                   = refl
+  V-Id-Structure .reflId a x                       = refl
+  V-Id-Structure .reflId[]Tm _ _                   = refl
+  V-Id-Structure .reflId' a x                      = refl
+  V-Id-Structure .reflId≡reflId' _ _               = reindex {e = refl} refl
+  V-Id-Structure .IdCtx[⁺]Ty _ _ _                 = refl
+  V-Id-Structure .elimId a P d ((x , y) , e)       = J (λ y e → El (P ((x , y) , e))) (d x) e
+  V-Id-Structure .elimIdβ a P d                    =
+    funExt λ x → JRefl (λ y e → El (P ((x , y) , e))) (d x)
+  -- the case is the given one, moved onto the path of motives (Ty is a set)
+  V-Id-Structure .elimId[]Tm a P d σ pP _ pd i ((x , y) , e) =
+    J (λ y e → El (pP i ((x , y) , e)))
+      (reindex {e' = λ j x → pP j ((x , a (σ x)) , refl)} pd i x) e

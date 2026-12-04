@@ -31,7 +31,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
     Psh-⊥-structure : ⊥-Structure (Psh-CwF C Univ)
     Psh-⊥-structure .⊥-Structure.⊥Ty                       = Constant _ _ Empty
-    Psh-⊥-structure .⊥-Structure.⊥[]Ty σ                  = Functor≡ (λ _ → refl) (λ _ → refl)
+    Psh-⊥-structure .⊥-Structure.⊥[]Ty σ                   = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
     Psh-⊥-structure .⊥-Structure.⊥-elim _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
     -- terms over a context extended by ⊥ form a proposition

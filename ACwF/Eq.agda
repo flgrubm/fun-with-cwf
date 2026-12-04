@@ -18,14 +18,40 @@ module _ {ℓTy ℓTm ℓOb ℓHom : Level} {C : Category ℓOb ℓHom} (cwf : A
     no-eta-equality
 
     field
-      EqTy : (A : Ty Γ) → (a b : Tm Γ A) → Ty Γ
+      EqTy : (A : Ty Γ) (a b : Tm Γ A)
+           → -------------------------
+             Ty Γ
+
       Eq[]Ty : (A : Ty Γ) (a b : Tm Γ A) (σ : Δ ⟶ Γ)
-             → (EqTy A a b) [ σ ]Ty ≡ EqTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
+             → -------------------------------------------------------------
+               EqTy A a b [ σ ]Ty ≡ EqTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
+
       EqTmIso : (A : Ty Γ) (a b : Tm Γ A)
-              → Iso (Tm Γ (EqTy A a b)) (a ≡ b)
-      EqTmIsoInv[]Tm : (A : Ty Γ)
-                       (a b : Tm Γ A)
-                       (p : a ≡ b)
-                       (σ : Δ ⟶ Γ)
-                     → EqTmIso A a b .Iso.inv p [ σ ]Tm
-                       ≡Tm EqTmIso (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) .Iso.inv (cong (_[ σ ]Tm) p)
+              → ----------------------------------
+                Iso (Tm Γ (EqTy A a b)) (a ≡ b)
+
+    -- equality reflection
+    eqElim : {A : Ty Γ} {a b : Tm Γ A} (t : Tm Γ (EqTy A a b))
+           → ---------------------------------------------------
+             a ≡ b
+    eqElim = EqTmIso _ _ _ .Iso.fun
+
+    eqIntro : {A : Ty Γ} {a b : Tm Γ A} (e : a ≡ b)
+            → ---------------------------------------
+              Tm Γ (EqTy A a b)
+    eqIntro = EqTmIso _ _ _ .Iso.inv
+
+    Eqβ : {A : Ty Γ} {a b : Tm Γ A} (e : a ≡ b)
+        → ---------------------------------------
+          eqElim (eqIntro e) ≡ e
+    Eqβ = EqTmIso _ _ _ .Iso.sec
+
+    Eqη : {A : Ty Γ} {a b : Tm Γ A} (t : Tm Γ (EqTy A a b))
+        → ---------------------------------------------------
+          eqIntro (eqElim t) ≡ t
+    Eqη = EqTmIso _ _ _ .Iso.ret
+
+    field
+      eqIntro[]Tm : {A : Ty Γ} {a b : Tm Γ A} (e : a ≡ b) (σ : Δ ⟶ Γ)
+                  → -----------------------------------------------------
+                    eqIntro e [ σ ]Tm ≡Tm eqIntro (cong (_[ σ ]Tm) e)

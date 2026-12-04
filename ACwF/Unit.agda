@@ -21,15 +21,21 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       UnitTy : Ty Γ
 
-      Unit[]Ty : (σ : Δ ⟶ Γ) → UnitTy [ σ ]Ty ≡ UnitTy
+      Unit[]Ty : (σ : Δ ⟶ Γ)
+               → ---------------------
+                 UnitTy [ σ ]Ty ≡ UnitTy
 
       UnitTmIso : Iso (Tm Γ UnitTy) Unit
 
     unit : Tm Γ UnitTy
     unit = UnitTmIso .Iso.inv tt
 
-    Unitη : (t : Tm Γ UnitTy) → t ≡ unit
+    Unitη : (t : Tm Γ UnitTy)
+          → -----------------
+            t ≡ unit
     Unitη t = sym (UnitTmIso .Iso.ret t)
 
     field
-      unit[]Tm : (σ : Δ ⟶ Γ) → unit [ σ ]Tm ≡Tm unit
+      unit[]Tm : (σ : Δ ⟶ Γ)
+               → -------------------
+                 unit [ σ ]Tm ≡Tm unit

@@ -148,7 +148,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-Σ-structure .Σ-Structure.ΣTmIso {Γ = Γ} A B .Iso.ret M =
     makeNatTransPath (funExt λ o → funExt λ u → ηSigma _ ∙ cong (M .N-ob o) (isContrElUnit .snd u))
 
-  Psh-Σ-structure .Σ-Structure.pair[]Tm {Γ} {Δ} A B a b σ {b'} (e , pb') =
+  Psh-Σ-structure .Σ-Structure.pair[]Tm {Γ = Γ} {Δ = Δ} {A = A} {B = B} a b σ {b'} (e , pb') =
     Psh-Σ-structure .Σ-Structure.Σ[]Ty A B σ ,
     makeNatTransPathP refl _ (λ i o u →
       let

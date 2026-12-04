@@ -22,27 +22,39 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       NatTy : Ty Γ
 
-      Nat[]Ty : (σ : Δ ⟶ Γ) → NatTy [ σ ]Ty ≡ NatTy
+      Nat[]Ty : (σ : Δ ⟶ Γ)
+              → ---------------------
+                NatTy [ σ ]Ty ≡ NatTy
 
       Nzero : Tm Γ NatTy
 
-      Nzero[]Tm : (σ : Δ ⟶ Γ) → Nzero [ σ ]Tm ≡Tm Nzero
+      Nzero[]Tm : (σ : Δ ⟶ Γ)
+                → ---------------------
+                  Nzero [ σ ]Tm ≡Tm Nzero
 
     -- The variable, retyped for weakening into Δ ▹ NatTy (Forded)
     field
-      qNat : (σ : Δ ⟶ Γ) → Tm (Δ ▹ NatTy) (NatTy [ σ ∘ p ]Ty)
+      qNat : (σ : Δ ⟶ Γ)
+           → --------------------------------------
+             Tm (Δ ▹ NatTy) (NatTy [ σ ∘ p ]Ty)
 
-      qNat≡q : (σ : Δ ⟶ Γ) → qNat σ ≡Tm q
+      qNat≡q : (σ : Δ ⟶ Γ)
+             → ---------------
+               qNat σ ≡Tm q
 
     -- Weakening into Δ ▹ NatTy
-    _⁺Nat : (σ : Δ ⟶ Γ) → Δ ▹ NatTy ⟶ Γ ▹ NatTy
+    _⁺Nat : (σ : Δ ⟶ Γ)
+          → -------------------------
+            Δ ▹ NatTy ⟶ Γ ▹ NatTy
     σ ⁺Nat = ⟪ σ ∘ p , qNat σ ⟫
 
     field
       -- The successor of the last variable
       Nsuc : Tm (Γ ▹ NatTy) (NatTy [ p ]Ty)
 
-      Nsuc[]Tm : (σ : Δ ⟶ Γ) → Nsuc [ σ ⁺Nat ]Tm ≡Tm Nsuc
+      Nsuc[]Tm : (σ : Δ ⟶ Γ)
+               → -------------------------
+                 Nsuc [ σ ⁺Nat ]Tm ≡Tm Nsuc
 
     -- the substitution (γ , n) ↦ (γ , suc n)
     suc⁺ : Γ ▹ NatTy ⟶ Γ ▹ NatTy
@@ -56,18 +68,21 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       Nat-elim : (A : Ty (Γ ▹ NatTy))
                  (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                  (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-               → Tm (Γ ▹ NatTy) A
+               → ---------------------------------------
+                 Tm (Γ ▹ NatTy) A
 
       Nat-elimβ-z : (A : Ty (Γ ▹ NatTy))
                     (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                     (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-                  → Nat-elim A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
+                  → ---------------------------------------
+                    Nat-elim A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
 
       Nat-elimβ-s : (A : Ty (Γ ▹ NatTy))
                     (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                     (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                     (n : Tm Γ NatTy)
-                  → As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm
+                  → --------------------------------------------------------
+                    As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm
                     ≡Tm Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm
 
       Nat-elim[]Tm : (A : Ty (Γ ▹ NatTy))
@@ -80,4 +95,5 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                      -- the successor case
                      {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
                      (ps : As [ (σ ⁺Nat) ⁺ ]Tm ≡Tm As')
-                   → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'
+                   → -----------------------------------------------------------------------
+                     Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'

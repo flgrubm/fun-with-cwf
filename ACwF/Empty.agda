@@ -10,6 +10,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
   open Algebraic C
   open CwF cwf
+  open Category C using (_∘_)
 
   private variable
     Δ Γ : Ctx
@@ -23,12 +24,21 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       ⊥[]Ty : (σ : Δ ⟶ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
 
+    -- The variable, retyped for weakening into Δ ▹ ⊥Ty (Forded)
+    field
+      q⊥ : (σ : Δ ⟶ Γ) → Tm (Δ ▹ ⊥Ty) (⊥Ty [ σ ∘ p ]Ty)
+
+      q⊥≡q : (σ : Δ ⟶ Γ) → q⊥ σ ≡Tm q
+
+    -- Weakening into Δ ▹ ⊥Ty
+    _⁺⊥ : (σ : Δ ⟶ Γ) → Δ ▹ ⊥Ty ⟶ Γ ▹ ⊥Ty
+    σ ⁺⊥ = ⟪ σ ∘ p , q⊥ σ ⟫
+
+    field
       ⊥-elim : (A : Ty (Γ ▹ ⊥Ty)) → Tm (Γ ▹ ⊥Ty) A
 
       ⊥-elim[]Tm : (A : Ty (Γ ▹ ⊥Ty)) (σ : Δ ⟶ Γ)
-                   {A' : Ty (Δ ▹ ⊥Ty)}
-                   (pA : PathP (λ i → Ty (Δ ▹ ⊥[]Ty σ i)) (A [ σ ⁺ ]Ty) A')
-                 → PathP (λ i → Tm (Δ ▹ ⊥[]Ty σ i) (pA i)) (⊥-elim A [ σ ⁺ ]Tm) (⊥-elim A')
+                 → ⊥-elim A [ σ ⁺⊥ ]Tm ≡ ⊥-elim (A [ σ ⁺⊥ ]Ty)
 
   record ⊥-Strong (⊥ : ⊥-Structure) : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 

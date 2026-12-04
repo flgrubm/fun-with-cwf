@@ -124,8 +124,10 @@ module _ {ℓHom : Level} where
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
   V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
+  V-⊥-Structure .⊥-Structure.q⊥ _      = q
+  V-⊥-Structure .⊥-Structure.q⊥≡q _    = refl , refl
   V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
-  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA i (_ , lift ())
+  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ i (_ , lift ())
 
   V-Unit-Structure : Unit-Structure {ℓHom = ℓHom} VCwF
   V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰
@@ -154,12 +156,12 @@ module _ {ℓHom : Level} where
   V-Bool-Structure .Bool-Structure.Bfalse _      = false*
   V-Bool-Structure .Bool-Structure.Btrue[]Tm _   = refl , refl
   V-Bool-Structure .Bool-Structure.Bfalse[]Tm _  = refl , refl
+  V-Bool-Structure .Bool-Structure.qBool _       = q
+  V-Bool-Structure .Bool-Structure.qBool≡q _     = refl , refl
   V-Bool-Structure .Bool-Structure.Bool-elim     = V-Bool-elim
   V-Bool-Structure .Bool-Structure.Bool-elimβ    = V-Bool-elimβ
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA pt _ i (x , lift true)  =
-    ≡Tm→PathP pt (λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty) i x
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ pf i (x , lift false) =
-    ≡Tm→PathP pf (λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty) i x
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pt _ i (x , lift true)  = ≡Tm→≡ pt i x
+  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = ≡Tm→≡ pf i x
 
   -- ℕ⁰ behind an opaque wrapper, used only through an iso with ℕ, so that
   -- its implementation never unfolds during type checking.

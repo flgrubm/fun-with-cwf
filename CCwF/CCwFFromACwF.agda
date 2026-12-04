@@ -55,35 +55,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Alg
                σ ∘ id              ≡⟨ ⋆IdL σ ⟩
                σ ∎
 
-      S1 : A [ p ]Ty [ τ ]Ty ≡ A [ p ]Ty [ σ ⁺ ]Ty [ ⟨ t ⟩ ]Ty
-      S1 = [][]Ty (A [ p ]Ty) ⟨ t ⟩ (σ ⁺)
-
-      R : A [ p ]Ty [ τ ]Ty ≡ A [ σ ]Ty
-      R = S1 ∙ (cong (_[ ⟨ t ⟩ ]Ty) ([p][⁺]Ty A σ) ∙ [p][⟨⟩]Ty (A [ σ ]Ty) t)
-
-      Q1 : PathP (λ i → Tm Δ (S1 i)) (q [ τ ]Tm) (q [ σ ⁺ ]Tm [ ⟨ t ⟩ ]Tm)
-      Q1 = [][]Tm q ⟨ t ⟩ (σ ⁺)
-
-      Q2 : PathP (λ i → Tm Δ ([p][⁺]Ty A σ i [ ⟨ t ⟩ ]Ty))
-                 (q [ σ ⁺ ]Tm [ ⟨ t ⟩ ]Tm) (q [ ⟨ t ⟩ ]Tm)
-      Q2 = congP (λ i z → z [ ⟨ t ⟩ ]Tm) (q[⁺]Tm σ)
-
-      Q3 : PathP (λ i → Tm Δ ([p][⟨⟩]Ty (A [ σ ]Ty) t i)) (q [ ⟨ t ⟩ ]Tm) t
-      Q3 = q[⟨⟩]Tm t
-
-      Q : PathP (λ i → Tm Δ (R i)) (q [ τ ]Tm) t
-      Q = Q1 ∙Tm Q2 ∙Tm Q3
+      Q : q [ τ ]Tm ≡Tm t
+      Q = [][]Tm q ⟨ t ⟩ (σ ⁺) ∙Tm cong[]Tm (q[⁺]Tm σ) refl ∙Tm q[⟨⟩]Tm t
 
       secSnd : PathP (λ i → Tm Δ (A [ secFst i ]Ty)) u t
-      secSnd = toPathP (
-        subst (Tm Δ) (cong (A [_]Ty) secFst) u
-          ≡⟨ sym (substComposite (Tm Δ) (sym ([][]Ty A τ p)) (cong (A [_]Ty) secFst) (q [ τ ]Tm)) ⟩
-        subst (Tm Δ) (sym ([][]Ty A τ p) ∙ cong (A [_]Ty) secFst) (q [ τ ]Tm)
-          ≡⟨ cong (λ z → subst (Tm Δ) z (q [ τ ]Tm))
-                  (isSetTy Δ _ _ (sym ([][]Ty A τ p) ∙ cong (A [_]Ty) secFst) R) ⟩
-        subst (Tm Δ) R (q [ τ ]Tm)
-          ≡⟨ fromPathP Q ⟩
-        t ∎)
+      secSnd = ≡Tm→PathP (subst≡Tm (sym ([][]Ty A τ p)) (q [ τ ]Tm) ∙Tm Q) _
     ctxExtIsoA {Γ} {Δ} A .ret τ =
       ((p ∘ τ) ⁺) ∘ ⟨ w ⟩
         ≡⟨ firstStep ⟩
@@ -131,23 +107,12 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Alg
   ACwF→CCwF .Tm .F-ob (Γ , A) .fst = X .Tm Γ A
   ACwF→CCwF .Tm .F-ob (Γ , A) .snd = isSetTm Γ A
   ACwF→CCwF .Tm .F-hom {Γ , A} {Δ , B} (σ , prf) t = subst (X .Tm Δ) prf (t [ σ ]Tm)
-  ACwF→CCwF .Tm .F-id = funExt (λ t → fromPathP ([id]Tm t))
+  ACwF→CCwF .Tm .F-id = funExt (λ t → ≡Tm→≡ (subst≡Tm _ (t [ id ]Tm) ∙Tm [id]Tm t))
   ACwF→CCwF .Tm .F-seq {Γ , A} {Δ , B} {Θ , E} (f , pf) (g , pg) = funExt λ t →
-    let ph' : A [ f ∘ g ]Ty ≡ E
-        ph' = [][]Ty A g f ∙ (cong (_[ g ]Ty) pf ∙ pg)
-    in
-    subst (X .Tm Θ) _ (t [ f ∘ g ]Tm)
-      ≡⟨ cong (λ z → subst (X .Tm Θ) z (t [ f ∘ g ]Tm)) (isSetTy Θ _ _ _ ph') ⟩
-    subst (X .Tm Θ) ph' (t [ f ∘ g ]Tm)
-      ≡⟨ substComposite (X .Tm Θ) ([][]Ty A g f) (cong (_[ g ]Ty) pf ∙ pg) (t [ f ∘ g ]Tm) ⟩
-    subst (X .Tm Θ) (cong (_[ g ]Ty) pf ∙ pg) (subst (X .Tm Θ) ([][]Ty A g f) (t [ f ∘ g ]Tm))
-      ≡⟨ cong (subst (X .Tm Θ) (cong (_[ g ]Ty) pf ∙ pg)) (fromPathP ([][]Tm t g f)) ⟩
-    subst (X .Tm Θ) (cong (_[ g ]Ty) pf ∙ pg) (t [ f ]Tm [ g ]Tm)
-      ≡⟨ substComposite (X .Tm Θ) (cong (_[ g ]Ty) pf) pg (t [ f ]Tm [ g ]Tm) ⟩
-    subst (X .Tm Θ) pg (subst (X .Tm Θ) (cong (_[ g ]Ty) pf) (t [ f ]Tm [ g ]Tm))
-      ≡⟨ cong (subst (X .Tm Θ) pg)
-              (substCommSlice (X .Tm Δ) (λ a → X .Tm Θ (a [ g ]Ty)) (λ a s → s [ g ]Tm) pf (t [ f ]Tm)) ⟩
-    subst (X .Tm Θ) pg (subst (X .Tm Δ) pf (t [ f ]Tm) [ g ]Tm) ∎
+    -- both sides are `t [ f ]Tm [ g ]Tm`, up to transports
+    ≡Tm→≡ ( subst≡Tm _ (t [ f ∘ g ]Tm)
+          ∙Tm [][]Tm t g f
+          ∙Tm symTm (subst≡Tm pg _ ∙Tm cong[]Tm (subst≡Tm pf (t [ f ]Tm)) refl))
   ACwF→CCwF ._▹_ = X ._▹_
   ACwF→CCwF .p = X .p
   ACwF→CCwF .q = X .q

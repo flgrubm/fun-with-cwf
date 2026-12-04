@@ -33,8 +33,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                Tm Γ (IdTy A a a)
 
       reflId[]Tm : {A : Ty Γ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
-                 → -----------------------------------------------------------------------------
-                   PathP (λ i → Tm Δ (Id[]Ty A a a σ i)) (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
+                 → -----------------------------------------
+                   reflId a [ σ ]Tm ≡Tm reflId (a [ σ ]Tm)
 
       -- variant of refl in the form ⟪_,_⟫ needs (Fording)
       reflId' : {A : Ty Γ} (a : Tm Γ A)
@@ -42,9 +42,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                 Tm Γ (IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
 
       reflId≡reflId' : {A : Ty Γ} (a : Tm Γ A)
-                       (p : IdTy A a a ≡ IdTy (A [ p ]Ty) (a [ p ]Tm) q [ ⟨ a ⟩ ]Ty)
-                     → -------------------------------------------------------------
-                       PathP (λ i → Tm Γ (p i)) (reflId a) (reflId' a)
+                     → -----------------------
+                       reflId a ≡Tm reflId' a
 
     -- The context with a free endpoint and a path to it from a used
     -- in the type of the motive in elim
@@ -74,8 +73,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                    (pP : PathP (λ i → Ty (Δ ▹ A [ σ ]Ty ▹ eP i)) (P [ (σ ⁺) ⁺ ]Ty) P')
                    -- the method
                    {d' : Tm Δ (P' [ reflSub (a [ σ ]Tm) ]Ty)}
-                   (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P' [ reflSub (a [ σ ]Tm) ]Ty)
-                   (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
+                   (pd : d [ σ ]Tm ≡Tm d')
                  → ------------------------------------------------------------------------------------------------
                    PathP (λ i → Tm (Δ ▹ A [ σ ]Ty ▹ eP i) (pP i))
                          (elimId a P d [ (σ ⁺) ⁺ ]Tm)

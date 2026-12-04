@@ -34,9 +34,9 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
       Bfalse : Tm Γ BoolTy
 
-      Btrue[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Bool[]Ty σ i)) (Btrue [ σ ]Tm) Btrue
+      Btrue[]Tm : (σ : Δ ⟶ Γ) → Btrue [ σ ]Tm ≡Tm Btrue
 
-      Bfalse[]Tm : (σ : Δ ⟶ Γ) → PathP (λ i → Tm Δ (Bool[]Ty σ i)) (Bfalse [ σ ]Tm) Bfalse
+      Bfalse[]Tm : (σ : Δ ⟶ Γ) → Bfalse [ σ ]Tm ≡Tm Bfalse
 
     BoolCases : (A : Ty (Γ ▹ BoolTy))
               → Tm (Γ ▹ BoolTy) A → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
@@ -56,10 +56,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                       (pA : PathP (λ i → Ty (Δ ▹ Bool[]Ty σ i)) (A [ σ ⁺ ]Ty) A')
                       -- the cases
                       {tf' : Tm Δ (A' [ ⟨ Btrue ⟩ ]Ty) × Tm Δ (A' [ ⟨ Bfalse ⟩ ]Ty)}
-                      (et : A [ ⟨ Btrue ⟩ ]Ty [ σ ]Ty ≡ A' [ ⟨ Btrue ⟩ ]Ty)
-                      (pt : PathP (λ i → Tm Δ (et i)) (tf .fst [ σ ]Tm) (tf' .fst))
-                      (ef : A [ ⟨ Bfalse ⟩ ]Ty [ σ ]Ty ≡ A' [ ⟨ Bfalse ⟩ ]Ty)
-                      (pf : PathP (λ i → Tm Δ (ef i)) (tf .snd [ σ ]Tm) (tf' .snd))
+                      (pt : tf .fst [ σ ]Tm ≡Tm tf' .fst)
+                      (pf : tf .snd [ σ ]Tm ≡Tm tf' .snd)
                     → PathP (λ i → Tm (Δ ▹ Bool[]Ty σ i) (pA i))
                             (Bool-elim A tf [ σ ⁺ ]Tm) (Bool-elim A' tf')
 

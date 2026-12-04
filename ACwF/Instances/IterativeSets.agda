@@ -41,34 +41,34 @@ module _ {ℓ : Level} where
   open Iso
 
   VCwF : CwF (VCat _) (ℓ-suc ℓ) ℓ
-  VCwF .⟨⟩                = unit⁰ , λ _ → (λ _ → lift tt) , λ _ _ _ → lift tt
-  VCwF .Ty Γ              = El Γ → V {ℓ}
-  VCwF .isSetTy Γ         = isSet→ isSetV⁰
-  VCwF ._[_]Ty A σ x      = A (σ x)
-  VCwF .[id]Ty _          = refl
-  VCwF .[][]Ty _ _ _      = refl
-  VCwF .Tm Γ A            = (x : El Γ) → El (A x)
-  VCwF .isSetTm Γ A       = isSetΠ (λ _ → isSetEl _)
-  VCwF ._[_]Tm a σ x      = a (σ x)
-  VCwF .[id]Tm _          = refl
-  VCwF .[][]Tm _ _ _      = refl
-  VCwF ._▹_               = Σ⁰
-  VCwF .p                 = fst
-  VCwF .q                 = snd
-  VCwF ._⁺ σ (x , _) .fst = σ x
-  VCwF ._⁺ _ (_ , y) .snd = y
-  VCwF .⟨_⟩ _ x .fst      = x
-  VCwF .⟨_⟩ a x .snd      = a x
-  VCwF .⟨⟩∘ a σ           = refl
-  VCwF .p⁺∘⟨q⟩≡id         = refl
-  VCwF .∘⁺ σ' σ           = refl
-  VCwF .id⁺               = refl
-  VCwF .p∘⁺ σ             = refl
-  VCwF .[p][⁺]Ty B σ      = refl
-  VCwF .q[⁺]Tm σ          = refl
-  VCwF .p∘⟨⟩≡id a         = refl
-  VCwF .[p][⟨⟩]Ty B a     = refl
-  VCwF .q[⟨⟩]Tm a         = refl
+  VCwF .⟨⟩                 = unit⁰ , λ _ → (λ _ → lift tt) , λ _ _ _ → lift tt
+  VCwF .Ty Γ               = El Γ → V {ℓ}
+  VCwF .isSetTy Γ          = isSet→ isSetV⁰
+  VCwF ._[_]Ty A σ x       = A (σ x)
+  VCwF .[id]Ty _           = refl
+  VCwF .[][]Ty _ _ _       = refl
+  VCwF .Tm Γ A             = (x : El Γ) → El (A x)
+  VCwF .isSetTm Γ A        = isSetΠ (λ _ → isSetEl _)
+  VCwF ._[_]Tm a σ x       = a (σ x)
+  VCwF .[id]Tm _           = refl
+  VCwF .[][]Tm _ _ _       = refl
+  VCwF ._▹_                = Σ⁰
+  VCwF .p                  = fst
+  VCwF .q                  = snd
+  VCwF ._⁺ σ (x , _) .fst  = σ x
+  VCwF ._⁺ _ (_ , y) .snd  = y
+  VCwF .⟨_⟩ _ x .fst       = x
+  VCwF .⟨_⟩ a x .snd       = a x
+  VCwF .⟨⟩∘ a σ            = refl
+  VCwF .p⁺∘⟨q⟩≡id          = refl
+  VCwF .∘⁺ σ' σ            = refl
+  VCwF .id⁺                = refl
+  VCwF .p∘⁺ σ              = refl
+  VCwF .[p][⁺]Ty B σ       = refl
+  VCwF .q[⁺]Tm σ           = refl
+  VCwF .p∘⟨⟩≡id a          = refl
+  VCwF .[p][⟨⟩]Ty B a      = refl
+  VCwF .q[⟨⟩]Tm a          = refl
   VCwF .⟪_,_⟫ σ a x        = σ x , a x
   VCwF .p⟪⟫ σ a            = refl
   VCwF .[p][⟪⟫]Ty σ a      = refl
@@ -98,11 +98,10 @@ module _ {ℓHom : Level} where
   open Π-Structure
 
   V-Π-Structure : Π-Structure {ℓHom = ℓHom} VCwF
-  V-Π-Structure .ΠTy {Γ = Γ} A B x    = Π⁰ (A x) λ y → B (x , y)
-
-  V-Π-Structure .Π[]Ty _ _ _          = refl
-  V-Π-Structure .ΠTmIso _ _           = invIso curryIso
-  V-Π-Structure .lam[]Tm _ _ _ _      = refl
+  V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
+  V-Π-Structure .Π[]Ty _ _ _       = refl
+  V-Π-Structure .ΠTmIso _ _        = invIso curryIso
+  V-Π-Structure .lam[]Tm _ _ _ _   = refl
 
 module _ {ℓHom : Level} where
 
@@ -112,14 +111,14 @@ module _ {ℓHom : Level} where
   open Eq-Structure
 
   V-Eq-Structure : Eq-Structure {ℓHom = ℓHom} VCwF
-  V-Eq-Structure .EqTy A a b x             = Id⁰ (A x) (a x) (b x)
-  V-Eq-Structure .Eq[]Ty _ _ _ _           = refl
-  V-Eq-Structure .EqTmIso _ _ _            = funExtIso
-  V-Eq-Structure .EqTmIsoInv[]Tm _ _ _ _ _ = refl
+  V-Eq-Structure .EqTy A a b x           = Id⁰ (A x) (a x) (b x)
+  V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
+  V-Eq-Structure .EqTmIso _ _ _          = funExtIso
+  V-Eq-Structure .Eq[]TmIsoInv _ _ _ _ _ = refl
 
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
-  V-⊥-Structure .⊥-Structure.⊥Ty _         = empty⁰
-  V-⊥-Structure .⊥-Structure.⊥[]Ty _       = refl
+  V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
+  V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
   V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
   V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ pA i (_ , lift ())
 
@@ -144,20 +143,20 @@ module _ {ℓHom : Level} where
     V-Bool-elimβ _ _ = refl
 
   V-Bool-Structure : Bool-Structure {ℓHom = ℓHom} VCwF
-  V-Bool-Structure .Bool-Structure.BoolTy _       = bool⁰
-  V-Bool-Structure .Bool-Structure.Bool[]Ty _     = refl
-  V-Bool-Structure .Bool-Structure.Btrue _        = true*
-  V-Bool-Structure .Bool-Structure.Bfalse _       = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm _    = refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _   = refl
-  V-Bool-Structure .Bool-Structure.Bool-elim      = V-Bool-elim
-  V-Bool-Structure .Bool-Structure.Bool-elimβ     = V-Bool-elimβ
+  V-Bool-Structure .Bool-Structure.BoolTy _      = bool⁰
+  V-Bool-Structure .Bool-Structure.Bool[]Ty _    = refl
+  V-Bool-Structure .Bool-Structure.Btrue _       = true*
+  V-Bool-Structure .Bool-Structure.Bfalse _      = false*
+  V-Bool-Structure .Bool-Structure.Btrue[]Tm _   = refl
+  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _  = refl
+  V-Bool-Structure .Bool-Structure.Bool-elim     = V-Bool-elim
+  V-Bool-Structure .Bool-Structure.Bool-elimβ    = V-Bool-elimβ
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ pt _ _  i (x , lift true)  =
     reindex {e' = λ j → pA j [ ⟨ (λ _ → true*) ⟩ ]Ty} pt i x
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pA _ _  _ pf i (x , lift false) =
     reindex {e' = λ j → pA j [ ⟨ (λ _ → false*) ⟩ ]Ty} pf i x
 
-  -- `ℕ⁰` behind an opaque wrapper, used only through an iso with ℕ, so that
+  -- ℕ⁰ behind an opaque wrapper, used only through an iso with ℕ, so that
   -- its implementation never unfolds during type checking.
   -- TODO: investigate why implementation of ℕ⁰ is slow
   opaque
@@ -167,6 +166,7 @@ module _ {ℓHom : Level} where
     ℕVIso : Iso (El ℕV) ℕ
     ℕVIso = iso lower lift (λ _ → refl) (λ _ → refl)
 
+  -- This code can be substantially simplified if we didn't have NV. Unfortunately the short version is too slow
   private
     NV : ∀ {Γ} → Ty Γ
     NV _ = ℕV

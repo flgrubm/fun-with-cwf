@@ -215,32 +215,6 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     [⟨⟩][]Ty B a σ =
       sym ([][]Ty B σ ⟨ a ⟩) ∙ cong (B [_]Ty) (⟨⟩∘ a σ) ∙ [][]Ty B ⟨ a [ σ ]Tm ⟩ (σ ⁺)
 
-    -- | Extensionality for substitutions into `Γ ▹ A`
-
-    -- every substitution into `Γ ▹ A` is a pairing
-    ⟪⟫η : {A : Ty Γ} (τ : Δ ⟶ Γ ▹ A) {a : Tm Δ (A [ p ∘ τ ]Ty)}
-        → PathP (λ i → Tm Δ ([][]Ty A τ p (~ i))) (q [ τ ]Tm) a
-        → -----------------------------------------------------
-          ⟪ p ∘ τ , a ⟫ ≡ τ
-    ⟪⟫η {A = A} τ h = sym (⟪⟫∘ τ p q (symP h)) ∙ cong (_∘ τ) (⟪p,q⟫ A) ∙ ⋆IdR τ
-
-    -- two substitutions into `Γ ▹ A` are equal if their components are,
-    -- the second one over any path of types
-    ⟪⟫-ext : {A : Ty Γ} {τ τ' : Δ ⟶ Γ ▹ A}
-             (e : p ∘ τ ≡ p ∘ τ') (E : A [ p ]Ty [ τ ]Ty ≡ A [ p ]Ty [ τ' ]Ty)
-           → PathP (λ i → Tm Δ (E i)) (q [ τ ]Tm) (q [ τ' ]Tm)
-           → ---------------------------------------------------
-             τ ≡ τ'
-    ⟪⟫-ext {Δ = Δ} {A = A} {τ} {τ'} e E h =
-      sym (⟪⟫η τ (symP (coeP ([][]Ty A τ p) (q [ τ ]Tm))))
-      ∙ (λ i → ⟪ e i , r i ⟫)
-      ∙ ⟪⟫η τ' (symP (coeP ([][]Ty A τ' p) (q [ τ' ]Tm)))
-      where
-        r : PathP (λ i → Tm Δ (A [ e i ]Ty))
-                  (subst⁻ (Tm Δ) ([][]Ty A τ p) (q [ τ ]Tm))
-                  (subst⁻ (Tm Δ) ([][]Ty A τ' p) (q [ τ' ]Tm))
-        r = reindex (coeP ([][]Ty A τ p) (q [ τ ]Tm) ∙Tm h ∙Tm symP (coeP ([][]Ty A τ' p) (q [ τ' ]Tm)))
-
 
   open CwF
 

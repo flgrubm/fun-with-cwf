@@ -65,12 +65,13 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
              → -----------------------------------
                Tm Δ (A [ σ ]Ty)
 
-    -- Equality of terms whose types are only propositionally equal: a path
-    -- over some path between the types.  Types form a set, so which path is
-    -- immaterial and the relation is a proposition.  Laws stated with it never
-    -- have to name a coercion path: whoever proves one picks the path, and
-    -- whoever uses one gets it over any path they like (`≡Tm→PathP`).
+    -- Equality of terms whose types are only equal up to a path. As
+    -- types form a set, the path is irrelevant and the relation is a
+    -- proposition. Laws stated with it never have to name a coercion
+    -- path: whoever proves one picks the path and whoever uses one
+    -- gets it over any path they like through ≡Tm→PathP.
     infix 4 _≡Tm_
+
     _≡Tm_ : {A B : Ty Γ} → Tm Γ A → Tm Γ B → Type (ℓ-max ℓTy ℓTm)
     _≡Tm_ {Γ = Γ} {A} {B} a b = Σ[ e ∈ A ≡ B ] PathP (λ i → Tm Γ (e i)) a b
 

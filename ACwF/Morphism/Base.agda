@@ -1,4 +1,4 @@
-module ACwF.Morphism where
+module ACwF.Morphism.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

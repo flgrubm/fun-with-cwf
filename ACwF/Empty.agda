@@ -22,23 +22,34 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       ⊥Ty : Ty Γ
 
-      ⊥[]Ty : (σ : Δ ⟶ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
+      ⊥[]Ty : (σ : Δ ⟶ Γ)
+            → -----------------
+              ⊥Ty [ σ ]Ty ≡ ⊥Ty
 
     -- The variable, retyped for weakening into Δ ▹ ⊥Ty (Forded)
     field
-      q⊥ : (σ : Δ ⟶ Γ) → Tm (Δ ▹ ⊥Ty) (⊥Ty [ σ ∘ p ]Ty)
+      q⊥ : (σ : Δ ⟶ Γ)
+         → ----------------------------------
+           Tm (Δ ▹ ⊥Ty) (⊥Ty [ σ ∘ p ]Ty)
 
-      q⊥≡q : (σ : Δ ⟶ Γ) → q⊥ σ ≡Tm q
+      q⊥≡q : (σ : Δ ⟶ Γ)
+           → -------------
+             q⊥ σ ≡Tm q
 
     -- Weakening into Δ ▹ ⊥Ty
-    _⁺⊥ : (σ : Δ ⟶ Γ) → Δ ▹ ⊥Ty ⟶ Γ ▹ ⊥Ty
+    _⁺⊥ : (σ : Δ ⟶ Γ)
+        → ---------------------
+          Δ ▹ ⊥Ty ⟶ Γ ▹ ⊥Ty
     σ ⁺⊥ = ⟪ σ ∘ p , q⊥ σ ⟫
 
     field
-      ⊥-elim : (A : Ty (Γ ▹ ⊥Ty)) → Tm (Γ ▹ ⊥Ty) A
+      ⊥-elim : (A : Ty (Γ ▹ ⊥Ty))
+             → ------------------
+               Tm (Γ ▹ ⊥Ty) A
 
       ⊥-elim[]Tm : (A : Ty (Γ ▹ ⊥Ty)) (σ : Δ ⟶ Γ)
-                 → ⊥-elim A [ σ ⁺⊥ ]Tm ≡ ⊥-elim (A [ σ ⁺⊥ ]Ty)
+                 → -------------------------------------------
+                   ⊥-elim A [ σ ⁺⊥ ]Tm ≡ ⊥-elim (A [ σ ⁺⊥ ]Ty)
 
   record ⊥-Strong (⊥ : ⊥-Structure) : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
@@ -47,12 +58,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     open ⊥-Structure ⊥
 
     field
-      ⊥-elimη : (A : Ty (Γ ▹ ⊥Ty)) (x : Tm (Γ ▹ ⊥Ty) A) → x ≡ ⊥-elim A
+      ⊥-elimη : (A : Ty (Γ ▹ ⊥Ty)) (x : Tm (Γ ▹ ⊥Ty) A)
+              → ----------------------------------------
+                x ≡ ⊥-elim A
 
   ⊥-Eq+Weak→Strong : Eq-Structure cwf → (⊥ : ⊥-Structure) → ⊥-Strong ⊥
   ⊥-Eq+Weak→Strong E ⊥ .⊥-Strong.⊥-elimη A x =
-    EqTmIso A x (⊥-elim A) .Iso.fun
-      (⊥-elim (EqTy A x (⊥-elim A)))
+    eqElim (⊥-elim (EqTy A x (⊥-elim A)))
     where
       open Eq-Structure E
       open ⊥-Structure ⊥

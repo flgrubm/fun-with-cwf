@@ -38,4 +38,5 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     open ⊥-Structure ⊥s public
     open Unit-Structure Units public
     open Bool-Structure Bools public
+    open Nat-Structure Nats public
     open Id-Structure Ids public

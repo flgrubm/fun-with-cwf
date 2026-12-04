@@ -52,6 +52,6 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.sec _           = isSetNatTrans _ _ _ _
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.ret _           =
       makeNatTransPath (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)
-    Psh-Eq-structure .Eq-Structure.EqTmIsoInv[]Tm _ _ _ _ _           =
+    Psh-Eq-structure .Eq-Structure.eqIntro[]Tm _ _                    =
       Functor≡ (λ _ → refl) (λ _ → refl) ,
       makeNatTransPathP refl _ (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)

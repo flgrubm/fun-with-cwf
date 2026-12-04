@@ -42,4 +42,4 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     Psh-Π-structure .Π-Structure.Π[]Ty A B σ =
       Functor≡ (Π[]Ty-ob A B σ) (Π[]Ty-hom A B σ)
     Psh-Π-structure .Π-Structure.ΠTmIso = ΠTmIso-at
-    Psh-Π-structure .Π-Structure.lam[]Tm = lam[]Tm-at
+    Psh-Π-structure .Π-Structure.lam[]Tm {A = A} {B = B} f σ = lam[]Tm-at A B f σ

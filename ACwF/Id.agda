@@ -47,10 +47,14 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
     -- The context with a free endpoint and a path to it from a used
     -- in the type of the motive in elim
-    IdCtx : (A : Ty Γ) (a : Tm Γ A) → Ctx
+    IdCtx : (A : Ty Γ) (a : Tm Γ A)
+          → -----------------------
+            Ctx
     IdCtx {Γ} A a = Γ ▹ A ▹ IdTy (A [ p ]Ty) (a [ p ]Tm) q
 
-    reflSub : {A : Ty Γ} (a : Tm Γ A) → Γ ⟶ IdCtx A a
+    reflSub : {A : Ty Γ} (a : Tm Γ A)
+            → -----------------------
+              Γ ⟶ IdCtx A a
     reflSub a = ⟪ ⟨ a ⟩ , reflId' a ⟫
 
     -- The variable for the path, retyped for weakening into IdCtx (Forded)
@@ -64,24 +68,26 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
               qId a σ ≡Tm q
 
     -- Weakening into IdCtx
-    _⁺Id : {A : Ty Γ} {a : Tm Γ A} (σ : Δ ⟶ Γ) → IdCtx (A [ σ ]Ty) (a [ σ ]Tm) ⟶ IdCtx A a
+    _⁺Id : {A : Ty Γ} {a : Tm Γ A} (σ : Δ ⟶ Γ)
+         → ------------------------------------------
+           IdCtx (A [ σ ]Ty) (a [ σ ]Tm) ⟶ IdCtx A a
     _⁺Id {a = a} σ = ⟪ σ ⁺ ∘ p , qId a σ ⟫
 
     field
-      elimId : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+      Id-elim : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                (d : Tm Γ (P [ reflSub a ]Ty))
              → --------------------------------------------
                Tm (IdCtx A a) P
 
-      elimIdβ : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+      Id-elimβ : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                 (d : Tm Γ (P [ reflSub a ]Ty))
               → --------------------------------------------
-                elimId a P d [ reflSub a ]Tm ≡ d
+                Id-elim a P d [ reflSub a ]Tm ≡ d
 
-      elimId[]Tm : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
+      Id-elim[]Tm : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx A a))
                    (d : Tm Γ (P [ reflSub a ]Ty))
                    (σ : Δ ⟶ Γ)
                    {d' : Tm Δ (P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
                  → d [ σ ]Tm ≡Tm d'
-                 → ----------------------------------------------------------------------
-                   elimId a P d [ σ ⁺Id ]Tm ≡ elimId (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'
+                 → --------------------------------------------------------------------------
+                   Id-elim a P d [ σ ⁺Id ]Tm ≡ Id-elim (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'

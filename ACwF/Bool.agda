@@ -29,37 +29,52 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     field
       BoolTy : Ty Γ
 
-      Bool[]Ty : (σ : Δ ⟶ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
+      Bool[]Ty : (σ : Δ ⟶ Γ)
+               → -----------------------
+                 BoolTy [ σ ]Ty ≡ BoolTy
 
       Btrue : Tm Γ BoolTy
 
       Bfalse : Tm Γ BoolTy
 
-      Btrue[]Tm : (σ : Δ ⟶ Γ) → Btrue [ σ ]Tm ≡Tm Btrue
+      Btrue[]Tm : (σ : Δ ⟶ Γ)
+                → ---------------------
+                  Btrue [ σ ]Tm ≡Tm Btrue
 
-      Bfalse[]Tm : (σ : Δ ⟶ Γ) → Bfalse [ σ ]Tm ≡Tm Bfalse
+      Bfalse[]Tm : (σ : Δ ⟶ Γ)
+                 → -----------------------
+                   Bfalse [ σ ]Tm ≡Tm Bfalse
 
     -- The variable, retyped for weakening into Δ ▹ BoolTy (Forded)
     field
-      qBool : (σ : Δ ⟶ Γ) → Tm (Δ ▹ BoolTy) (BoolTy [ σ ∘ p ]Ty)
+      qBool : (σ : Δ ⟶ Γ)
+            → ----------------------------------------
+              Tm (Δ ▹ BoolTy) (BoolTy [ σ ∘ p ]Ty)
 
-      qBool≡q : (σ : Δ ⟶ Γ) → qBool σ ≡Tm q
+      qBool≡q : (σ : Δ ⟶ Γ)
+              → ----------------
+                qBool σ ≡Tm q
 
     -- Weakening into Δ ▹ BoolTy
-    _⁺Bool : (σ : Δ ⟶ Γ) → Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
+    _⁺Bool : (σ : Δ ⟶ Γ)
+           → ---------------------------
+             Δ ▹ BoolTy ⟶ Γ ▹ BoolTy
     σ ⁺Bool = ⟪ σ ∘ p , qBool σ ⟫
 
-    BoolCases : (A : Ty (Γ ▹ BoolTy))
-              → Tm (Γ ▹ BoolTy) A
-              → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
+    BoolCases : (A : Ty (Γ ▹ BoolTy)) (a : Tm (Γ ▹ BoolTy) A)
+              → ---------------------------------------------------------
+                Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
     BoolCases A a = a [ ⟨ Btrue ⟩ ]Tm , a [ ⟨ Bfalse ⟩ ]Tm
 
     field
       Bool-elim : (A : Ty (Γ ▹ BoolTy))
-                → Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)
-                → Tm (Γ ▹ BoolTy) A
+                  (tf : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
+                → -----------------------------------------------------------
+                  Tm (Γ ▹ BoolTy) A
 
-      Bool-elimβ : (A : Ty (Γ ▹ BoolTy)) → section (BoolCases A) (Bool-elim A)
+      Bool-elimβ : (A : Ty (Γ ▹ BoolTy))
+                 → ------------------------------------
+                   section (BoolCases A) (Bool-elim A)
 
       Bool-elim[]Tm : (A : Ty (Γ ▹ BoolTy))
                       (tf : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty) × Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
@@ -68,7 +83,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                       {tf' : Tm Δ (A [ σ ⁺Bool ]Ty [ ⟨ Btrue ⟩ ]Ty) × Tm Δ (A [ σ ⁺Bool ]Ty [ ⟨ Bfalse ⟩ ]Ty)}
                       (pt : tf .fst [ σ ]Tm ≡Tm tf' .fst)
                       (pf : tf .snd [ σ ]Tm ≡Tm tf' .snd)
-                    → Bool-elim A tf [ σ ⁺Bool ]Tm ≡ Bool-elim (A [ σ ⁺Bool ]Ty) tf'
+                    → ------------------------------------------------------------------
+                      Bool-elim A tf [ σ ⁺Bool ]Tm ≡ Bool-elim (A [ σ ⁺Bool ]Ty) tf'
 
   record Bool-Strong (B : Bool-Structure) : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
 
@@ -77,12 +93,14 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     open Bool-Structure B
 
     field
-      Bool-elimη : (A : Ty (Γ ▹ BoolTy)) → retract (BoolCases A) (Bool-elim A)
+      Bool-elimη : (A : Ty (Γ ▹ BoolTy))
+                 → ------------------------------------
+                   retract (BoolCases A) (Bool-elim A)
 
   Bool-Eq+Weak→Strong : Eq-Structure cwf → (B : Bool-Structure) → Bool-Strong B
   Bool-Eq+Weak→Strong E B .Bool-Strong.Bool-elimη A a =
     -- funny reasoning in the model
-    EqTmIso A a' a .Iso.fun                   -- equality reflection
+    eqElim                                    -- equality reflection
       (Bool-elim Eq (true-case , false-case)) -- elimination of bool
     where
       open Bool-Structure B
@@ -93,7 +111,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       -- reason on each case, true or false.
       -- each case is refl.
       case : (b : Tm _ BoolTy) → a' [ ⟨ b ⟩ ]Tm ≡ a [ ⟨ b ⟩ ]Tm → Tm _ (Eq [ ⟨ b ⟩ ]Ty)
-      case b eq = subst⁻ (Tm _) (Eq[]Ty _ _ _ ⟨ b ⟩) (EqTmIso _ _ _ .Iso.inv eq)
+      case b eq = subst⁻ (Tm _) (Eq[]Ty _ _ _ ⟨ b ⟩) (eqIntro eq)
       true-case : Tm _ (EqTy A a' a [ ⟨ Btrue ⟩ ]Ty)
       true-case = case Btrue (cong fst β)
       false-case : Tm _ (EqTy A a' a [ ⟨ Bfalse ⟩ ]Ty)

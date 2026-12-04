@@ -92,7 +92,7 @@ module _ {ℓHom : Level} where
   V-Σ-Structure .ΣTy A B x              = Σ⁰ (A x) (λ y → B (x , y))
   V-Σ-Structure .Σ[]Ty A B σ            = refl
   V-Σ-Structure .ΣTmIso A B             = Σ-Π-Iso
-  V-Σ-Structure .pair[]Tm _ _ a _ σ pb' =
+  V-Σ-Structure .pair[]Tm a _ σ pb' =
     refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
 
 module _ {ℓHom : Level} where
@@ -106,7 +106,7 @@ module _ {ℓHom : Level} where
   V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
   V-Π-Structure .Π[]Ty _ _ _       = refl
   V-Π-Structure .ΠTmIso _ _        = invIso curryIso
-  V-Π-Structure .lam[]Tm _ _ _ _   = refl , refl
+  V-Π-Structure .lam[]Tm _ _       = refl , refl
 
 module _ {ℓHom : Level} where
 
@@ -119,7 +119,7 @@ module _ {ℓHom : Level} where
   V-Eq-Structure .EqTy A a b x           = Id⁰ (A x) (a x) (b x)
   V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
   V-Eq-Structure .EqTmIso _ _ _          = funExtIso
-  V-Eq-Structure .EqTmIsoInv[]Tm _ _ _ _ _ = refl , refl
+  V-Eq-Structure .eqIntro[]Tm _ _        = refl , refl
 
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰

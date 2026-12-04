@@ -13,6 +13,8 @@ open import TarskiUniverse.Properties
 open import Utils.TarskiPresheaf
 open import ACwF.Base
 open import ACwF.Eq
+open import ACwF.Id
+open import ACwF.Id.FromEq
 open import ACwF.Instances.TarskiPresheaf.Base
 
 open Category
@@ -54,3 +56,14 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       makeNatTransPath (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)
     Psh-Eq-structure .Eq-Structure.EqTmIsoInv[]Tm _ _ _ _ _           =
       makeNatTransPathP refl _ (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)
+
+    -- `reflId'` with its path given by `atPair`
+    Psh-IdFording : IdFording (Psh-CwF C Univ) Psh-Eq-structure
+    Psh-IdFording .IdFording.reflId' a .N-ob (I , x) _ =
+      eqIntro (atPair (λ z → a .N-ob (I , z) ttU) x _ refl)
+    Psh-IdFording .IdFording.reflId' a .N-hom _        = funExt λ _ → isPropElEq _ _ _ _ _
+    Psh-IdFording .IdFording.IdCtx[⁺]Ty                = PathTyEq[⁺]Ty (Psh-CwF C Univ) Psh-Eq-structure
+
+    -- identity types are the extensional ones
+    Psh-Id-Structure : Id-Structure (Psh-CwF C Univ)
+    Psh-Id-Structure = Eq→IdWith (Psh-CwF C Univ) Psh-Eq-structure Psh-IdFording

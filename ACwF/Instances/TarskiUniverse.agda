@@ -17,6 +17,8 @@ open import ACwF.Base
 open import ACwF.Sigma
 open import ACwF.Pi
 open import ACwF.Eq
+open import ACwF.Id
+open import ACwF.Id.FromEq
 open import ACwF.Unit
 open import ACwF.Empty
 
@@ -116,6 +118,15 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       ((x : El Γ) → a x ≡ b x)                 Iso⟨ funExtIso ⟩
       (a ≡ b)                                  ∎Iso
     U-Eq-Structure .Eq-Structure.EqTmIsoInv[]Tm _ _ _ _ _ = refl
+
+    -- `reflId'` with its path given by `atPair`
+    U-IdFording : IdFording UCwF U-Eq-Structure
+    U-IdFording .IdFording.reflId' a x = eqIntro (atPair a x (a x) refl)
+    U-IdFording .IdFording.IdCtx[⁺]Ty  = PathTyEq[⁺]Ty UCwF U-Eq-Structure
+
+    -- identity types are the extensional ones
+    U-Id-Structure : Id-Structure UCwF
+    U-Id-Structure = Eq→IdWith UCwF U-Eq-Structure U-IdFording
 
   module U-Unit where
     U-Unit-Structure : Unit-Structure UCwF

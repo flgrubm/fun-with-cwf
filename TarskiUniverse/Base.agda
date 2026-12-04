@@ -63,6 +63,17 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
     SigmaPathP {x = x} {y = y} fst≡ snd≡ =
       sym (ηSigma x) ∙∙ cong (uncurry pairSigma) (ΣPathP (fst≡ , snd≡)) ∙∙ ηSigma y
 
+    -- a section `a` meets the second component of a pair at its first
+    -- component if it meets the components themselves
+    atPair : {A : U} {B : El A → U} (a : (x : El A) → El (B x)) (x : El A) (y : El (B x))
+           → a x ≡ y
+           → -------------------------------------------------------------------------
+             a (fstSigma (pairSigma {B = B} x y)) ≡ sndSigma (pairSigma {B = B} x y)
+    atPair {B = B} a x y e =
+        sym (fromPathP (symP (cong a (fstPairSigma {B = B} x y))))
+      ∙ cong (transport (λ i → El (B (fstPairSigma {B = B} x y (~ i))))) e
+      ∙ fromPathP (symP (sndPairSigma {B = B} x y))
+
   record hasPi : Type (ℓ-max ℓU ℓEl) where
     field
       Pi : (A : U) (B : El A → U) → U

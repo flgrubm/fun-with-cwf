@@ -3,6 +3,7 @@ module ACwF.Instances.IterativePresheaf where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Unit
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
@@ -15,9 +16,13 @@ open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El)
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Unit
 open import Cubical.Data.IterativeSets.Sigma
+open import Cubical.Data.IterativeSets.Identity
 open import Utils.IterativePresheaf
 open import Utils.VCat
 open import ACwF.Base
+open import ACwF.Eq
+open import ACwF.Id
+open import ACwF.Id.FromEq
 
 open Category
 open Functor
@@ -212,3 +217,59 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   Psh-CwF .CwF.⟪⟫∘ σ' σ M pa' =
     makeNatTransPath (funExt λ I → funExt λ x → ΣPathP (refl , λ i → pa' (~ i) .N-ob (I , x) tt-opaque))
   Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath refl
+
+  -- | Equality types: `Id⁰` pointwise.  Its elements are paths in a set, so
+  -- all the coherences hold by `isSetEl⁰`.
+
+  Psh-EqTy : {Γ : Ctx} (A : Ty Γ) → Tm Γ A → Tm Γ A → Ty Γ
+  Psh-EqTy A a b .F-ob ρ    = Id⁰ (A .F-ob ρ) (a .N-ob ρ tt-opaque) (b .N-ob ρ tt-opaque)
+  Psh-EqTy A a b .F-hom f e =
+    funExt⁻ (a .N-hom f) tt-opaque ∙∙ cong (A .F-hom f) e ∙∙ sym (funExt⁻ (b .N-hom f) tt-opaque)
+  Psh-EqTy A a b .F-id {ρ}           = funExt λ _ → isSetEl⁰ (A .F-ob ρ) _ _ _ _
+  Psh-EqTy A a b .F-seq {z = ρ} _ _  = funExt λ _ → isSetEl⁰ (A .F-ob ρ) _ _ _ _
+
+  private
+    -- an identity type of `V⁰` has at most one element
+    isPropElId⁰ : {A : V {ℓV}} {x y : El A} → isProp (El (Id⁰ A x y))
+    isPropElId⁰ {A = A} = isSetEl⁰ A _ _
+
+    -- functors into `VCat` with propositional values are equal when their values are
+    Functor≡Prop : {ℓD ℓD' : Level} {D : Category ℓD ℓD'} {F G : Functor D (VCat ℓV)}
+                 → (∀ c → F .F-ob c ≡ G .F-ob c)
+                 → (∀ c → isProp (El (G .F-ob c)))
+                 → --------------------------------
+                   F ≡ G
+    Functor≡Prop h isPropG = Functor≡ h λ _ → toPathP (funExt λ _ → isPropG _ _ _)
+
+  -- `Psh-EqTy` commutes with substitution
+  Psh-Eq[]Ty : {Γ Δ : Ctx} (A : Ty Γ) (a b : Tm Γ A) (σ : Δ ⟶ Γ)
+             → -----------------------------------------------------------------
+               Psh-EqTy A a b [ σ ]Ty ≡ Psh-EqTy (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)
+  Psh-Eq[]Ty A a b σ = Functor≡Prop (λ _ → refl) (λ ρ → isSetEl⁰ ((A [ σ ]Ty) .F-ob ρ) _ _)
+
+  Psh-Eq-Structure : Eq-Structure Psh-CwF
+  Psh-Eq-Structure .Eq-Structure.EqTy                               = Psh-EqTy
+  Psh-Eq-Structure .Eq-Structure.Eq[]Ty                             = Psh-Eq[]Ty
+  Psh-Eq-Structure .Eq-Structure.EqTmIso A a b .Iso.fun M           = makeNatTransPath (funExt λ ρ → funExt λ u →
+    cong (a .N-ob ρ) (unit⁰-opaque-contr u)
+    ∙∙ M .N-ob ρ tt-opaque
+    ∙∙ cong (b .N-ob ρ) (sym (unit⁰-opaque-contr u)))
+  Psh-Eq-Structure .Eq-Structure.EqTmIso A a b .Iso.inv e .N-ob ρ _ = λ i → e i .N-ob ρ tt-opaque
+  Psh-Eq-Structure .Eq-Structure.EqTmIso A a b .Iso.inv e .N-hom {y = ρ} _ =
+    funExt λ _ → isSetEl⁰ (A .F-ob ρ) _ _ _ _
+  Psh-Eq-Structure .Eq-Structure.EqTmIso A a b .Iso.sec _           = isSetNatTrans _ _ _ _
+  Psh-Eq-Structure .Eq-Structure.EqTmIso A a b .Iso.ret _           =
+    makeNatTransPath (funExt λ ρ → funExt λ _ → isSetEl⁰ (A .F-ob ρ) _ _ _ _)
+  Psh-Eq-Structure .Eq-Structure.EqTmIsoInv[]Tm A a b _ σ           =
+    makeNatTransPathP refl (Psh-Eq[]Ty A a b σ)
+      (funExt λ ρ → funExt λ _ → isSetEl⁰ ((A [ σ ]Ty) .F-ob ρ) _ _ _ _)
+
+  -- | Identity types are the extensional ones.  `reflId'` is `refl`.
+
+  Psh-IdFording : IdFording Psh-CwF Psh-Eq-Structure
+  Psh-IdFording .IdFording.reflId' a .N-ob _ _ = refl
+  Psh-IdFording .IdFording.reflId' a .N-hom _  = funExt λ _ → isPropElId⁰ _ _
+  Psh-IdFording .IdFording.IdCtx[⁺]Ty          = PathTyEq[⁺]Ty Psh-CwF Psh-Eq-Structure
+
+  Psh-Id-Structure : Id-Structure Psh-CwF
+  Psh-Id-Structure = Eq→IdWith Psh-CwF Psh-Eq-Structure Psh-IdFording

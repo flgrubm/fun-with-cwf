@@ -1,6 +1,7 @@
 module ACwF.Morphism.Bool where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
 open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
@@ -67,3 +68,32 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                           → ---------------------------------------------------------
                             PathP (λ i → Y.Tm (preserves▹Bool Γ i) (pA i))
                                   (tmMorph (SX.Bool-elim A tf)) (SY.Bool-elim A' tf')
+
+  -- preservation is a property
+  isPropBool-Morphism : isProp Bool-Morphism
+  isPropBool-Morphism a b = path
+    where
+      module a = Bool-Morphism a
+      module b = Bool-Morphism b
+
+      pT : {Γ : C .ob} → a.preservesBoolTy {Γ} ≡ b.preservesBoolTy
+      pT = Y.isSetTy _ _ _ _ _
+
+      ctx : (i : I) (Γ : C .ob) → F₀ (Γ X.▹ SX.BoolTy) ≡ F₀ Γ Y.▹ SY.BoolTy
+      ctx i Γ = preserves▹ Γ SX.BoolTy ∙ cong (F₀ Γ Y.▹_) (pT i)
+
+      path : a ≡ b
+      path i .Bool-Morphism.preservesBoolTy  = pT i
+      path i .Bool-Morphism.preserves-Btrue  = Y.isProp≡Tm _ _ a.preserves-Btrue b.preserves-Btrue i
+      path i .Bool-Morphism.preserves-Bfalse = Y.isProp≡Tm _ _ a.preserves-Bfalse b.preserves-Bfalse i
+      path i .Bool-Morphism.preserves-Bool-elim {Γ} A tf {A'} =
+        isProp→PathP {B = λ i → (pA : PathP (λ j → Y.Ty (ctx i Γ j)) (tyMorph A) A')
+                                {tf' : Y.Tm (F₀ Γ) (A' Y.[ Y.⟨ SY.Btrue ⟩ ]Ty) × Y.Tm (F₀ Γ) (A' Y.[ Y.⟨ SY.Bfalse ⟩ ]Ty)}
+                                (pt : tmMorph (tf .fst) Y.≡Tm tf' .fst)
+                                (pf : tmMorph (tf .snd) Y.≡Tm tf' .snd)
+                              → PathP (λ j → Y.Tm (ctx i Γ j) (pA j))
+                                      (tmMorph (SX.Bool-elim A tf)) (SY.Bool-elim A' tf')}
+                     (λ i → isPropΠ λ _ → isPropImplicitΠ λ _ → isPropΠ2 λ _ _ →
+                              isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _)
+                     (λ pA {tf'} pt pf → a.preserves-Bool-elim A tf pA {tf'} pt pf)
+                     (λ pA {tf'} pt pf → b.preserves-Bool-elim A tf pA {tf'} pt pf) i

@@ -49,3 +49,10 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                      → tmMorph b Y.≡Tm b'
                      → ------------------------------------------------
                        tmMorph (SX.pair a b) Y.≡Tm SY.pair (tmMorph a) b'
+
+  -- preservation is a property
+  isPropΣ-Morphism : isProp Σ-Morphism
+  isPropΣ-Morphism a b i .Σ-Morphism.preservesΣTy A B pB =
+    Y.isSetTy _ _ _ (a .Σ-Morphism.preservesΣTy A B pB) (b .Σ-Morphism.preservesΣTy A B pB) i
+  isPropΣ-Morphism a b i .Σ-Morphism.preserves-pair x y pB pb =
+    Y.isProp≡Tm _ _ (a .Σ-Morphism.preserves-pair x y pB pb) (b .Σ-Morphism.preserves-pair x y pB pb) i

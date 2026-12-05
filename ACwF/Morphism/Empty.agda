@@ -1,6 +1,7 @@
 module ACwF.Morphism.Empty where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
@@ -52,3 +53,25 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                        → --------------------------------------------------------
                          PathP (λ i → Y.Tm (preserves▹⊥ Γ i) (pA i))
                                (tmMorph (SX.⊥-elim A)) (SY.⊥-elim A')
+
+  -- preservation is a property
+  isProp⊥-Morphism : isProp ⊥-Morphism
+  isProp⊥-Morphism a b = path
+    where
+      module a = ⊥-Morphism a
+      module b = ⊥-Morphism b
+
+      pT : {Γ : C .ob} → a.preserves⊥Ty {Γ} ≡ b.preserves⊥Ty
+      pT = Y.isSetTy _ _ _ _ _
+
+      ctx : (i : I) (Γ : C .ob) → F₀ (Γ X.▹ SX.⊥Ty) ≡ F₀ Γ Y.▹ SY.⊥Ty
+      ctx i Γ = preserves▹ Γ SX.⊥Ty ∙ cong (F₀ Γ Y.▹_) (pT i)
+
+      path : a ≡ b
+      path i .⊥-Morphism.preserves⊥Ty = pT i
+      path i .⊥-Morphism.preserves-⊥-elim {Γ} A {A'} =
+        isProp→PathP {B = λ i → (pA : PathP (λ j → Y.Ty (ctx i Γ j)) (tyMorph A) A')
+                              → PathP (λ j → Y.Tm (ctx i Γ j) (pA j))
+                                      (tmMorph (SX.⊥-elim A)) (SY.⊥-elim A')}
+                     (λ i → isPropΠ λ _ → isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _)
+                     (a.preserves-⊥-elim A) (b.preserves-⊥-elim A) i

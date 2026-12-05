@@ -50,3 +50,10 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                     → PathP (λ i → Y.Tm (preserves▹ Γ A i) (pB i)) (tmMorph f) f'
                     → ------------------------------------------------------------
                       tmMorph (SX.lam f) Y.≡Tm SY.lam f'
+
+  -- preservation is a property
+  isPropΠ-Morphism : isProp Π-Morphism
+  isPropΠ-Morphism a b i .Π-Morphism.preservesΠTy A B pB =
+    Y.isSetTy _ _ _ (a .Π-Morphism.preservesΠTy A B pB) (b .Π-Morphism.preservesΠTy A B pB) i
+  isPropΠ-Morphism a b i .Π-Morphism.preserves-lam f pB pf =
+    Y.isProp≡Tm _ _ (a .Π-Morphism.preserves-lam f pB pf) (b .Π-Morphism.preserves-lam f pB pf) i

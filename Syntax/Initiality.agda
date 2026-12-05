@@ -44,9 +44,20 @@ module Core (t : Theory) {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb 
 
     -- the structures, as the record that the interpretation takes
     S : Structures
-    S = record
-      { cwf = N.cwf ; Units = N.Units ; Πs = N.Πs ; ⊥s = N.⊥s ; Bools = N.Bools
-      ; Nats = N.Nats ; Σs = N.Σs ; Eqs = NE ; Ids = NI }
+    S .Structures.ℓOb   = ℓOb
+    S .Structures.ℓHom  = ℓHom
+    S .Structures.ℓTy   = ℓTy
+    S .Structures.ℓTm   = ℓTm
+    S .Structures.C     = C
+    S .Structures.cwf   = N.cwf
+    S .Structures.Units = N.Units
+    S .Structures.Πs    = N.Πs
+    S .Structures.⊥s    = N.⊥s
+    S .Structures.Bools = N.Bools
+    S .Structures.Nats  = N.Nats
+    S .Structures.Σs    = N.Σs
+    S .Structures.Eqs   = NE
+    S .Structures.Ids   = NI
 
   -- the interpretation
   ⟦⟧-TT₀ : TT₀-Morphism SynTT₀ N
@@ -76,9 +87,15 @@ module Core (t : Theory) {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb 
     cwfPath = sym (Uniqueness.unique S K)
       where
         K : Morphism S
-        K = record
-          { cwfMor = G.cwfMor ; Unitmor = G.Unitmor ; Πmor = G.Πmor ; ⊥mor = G.⊥mor
-          ; Boolmor = G.Boolmor ; Natmor = G.Natmor ; Σmor = G.Σmor ; Eqmor = GE ; Idmor = GI }
+        K .Morphism.cwfMor  = G.cwfMor
+        K .Morphism.Unitmor = G.Unitmor
+        K .Morphism.Πmor    = G.Πmor
+        K .Morphism.⊥mor    = G.⊥mor
+        K .Morphism.Boolmor = G.Boolmor
+        K .Morphism.Natmor  = G.Natmor
+        K .Morphism.Σmor    = G.Σmor
+        K .Morphism.Eqmor   = GE
+        K .Morphism.Idmor   = GI
 
     corePath : ⟦⟧-TT₀ ≡ G
     corePath i .TT₀-Morphism.cwfMor  = cwfPath i

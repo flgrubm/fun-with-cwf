@@ -1,6 +1,7 @@
 module ACwF.Morphism.Nat where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
@@ -82,3 +83,45 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                          → -------------------------------------------------------------
                            PathP (λ i → Y.Tm (preserves▹Nat Γ i) (pA i))
                                  (tmMorph (SX.Nat-elim A Az As)) (SY.Nat-elim A' Az' As')
+
+  -- preservation is a property
+  isPropNat-Morphism : isProp Nat-Morphism
+  isPropNat-Morphism a b = path
+    where
+      module a = Nat-Morphism a
+      module b = Nat-Morphism b
+
+      pT : {Γ : C .ob} → a.preservesNatTy {Γ} ≡ b.preservesNatTy
+      pT = Y.isSetTy _ _ _ _ _
+
+      ctx : (i : I) (Γ : C .ob) → F₀ (Γ X.▹ SX.NatTy) ≡ F₀ Γ Y.▹ SY.NatTy
+      ctx i Γ = preserves▹ Γ SX.NatTy ∙ cong (F₀ Γ Y.▹_) (pT i)
+
+      ctx▹ : (i : I) (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy)) {A' : Y.Ty (F₀ Γ Y.▹ SY.NatTy)}
+           → PathP (λ j → Y.Ty (ctx i Γ j)) (tyMorph A) A'
+           → F₀ (Γ X.▹ SX.NatTy X.▹ A) ≡ F₀ Γ Y.▹ SY.NatTy Y.▹ A'
+      ctx▹ i Γ A pA = preserves▹ (Γ X.▹ SX.NatTy) A ∙ (λ j → ctx i Γ j Y.▹ pA j)
+
+      path : a ≡ b
+      path i .Nat-Morphism.preservesNatTy  = pT i
+      path i .Nat-Morphism.preserves-Nzero = Y.isProp≡Tm _ _ a.preserves-Nzero b.preserves-Nzero i
+      path i .Nat-Morphism.preserves-Nsuc {Γ} =
+        isProp→PathP {B = λ i → (e : PathP (λ j → Y.Ty (ctx i Γ j))
+                                           (tyMorph (SX.NatTy X.[ X.p ]Ty)) (SY.NatTy Y.[ Y.p ]Ty))
+                              → PathP (λ j → Y.Tm (ctx i Γ j) (e j)) (tmMorph SX.Nsuc) SY.Nsuc}
+                     (λ i → isPropΠ λ _ → isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _)
+                     a.preserves-Nsuc b.preserves-Nsuc i
+      path i .Nat-Morphism.preserves-Nat-elim {Γ} A Az As {A'} =
+        isProp→PathP {B = λ i → (pA : PathP (λ j → Y.Ty (ctx i Γ j)) (tyMorph A) A')
+                                {Az' : Y.Tm (F₀ Γ) (A' Y.[ Y.⟨ SY.Nzero ⟩ ]Ty)}
+                                (pz : tmMorph Az Y.≡Tm Az')
+                                {As' : Y.Tm (F₀ Γ Y.▹ SY.NatTy Y.▹ A') (A' Y.[ SY.sucσ ]Ty)}
+                                (es : PathP (λ j → Y.Ty (ctx▹ i Γ A pA j))
+                                            (tyMorph (A X.[ SX.sucσ ]Ty)) (A' Y.[ SY.sucσ ]Ty))
+                                (ps : PathP (λ j → Y.Tm (ctx▹ i Γ A pA j) (es j)) (tmMorph As) As')
+                              → PathP (λ j → Y.Tm (ctx i Γ j) (pA j))
+                                      (tmMorph (SX.Nat-elim A Az As)) (SY.Nat-elim A' Az' As')}
+                     (λ i → isPropΠ λ _ → isPropImplicitΠ λ _ → isPropΠ λ _ → isPropImplicitΠ λ _ →
+                            isPropΠ2 λ _ _ → isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _)
+                     (λ pA {Az'} pz {As'} es ps → a.preserves-Nat-elim A Az As pA {Az'} pz {As'} es ps)
+                     (λ pA {Az'} pz {As'} es ps → b.preserves-Nat-elim A Az As pA {Az'} pz {As'} es ps) i

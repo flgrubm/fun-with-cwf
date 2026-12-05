@@ -2,6 +2,9 @@ module ACwF.Models where
 
 open import Cubical.Foundations.Prelude
 
+open import Cubical.Data.Unit using (Unit)
+import Cubical.Data.Empty as Empty
+
 open import Cubical.Categories.Category
 
 open import ACwF.Base
@@ -19,6 +22,17 @@ open import ACwF.EqToId
 -- intensional and extensional type theory without universes
 data Theory : Type where
   tt₀ itt₀ ett₀ : Theory
+
+-- The theories with identity types, and those with equality types
+HasId : Theory → Type
+HasId tt₀  = Empty.⊥
+HasId itt₀ = Unit
+HasId ett₀ = Empty.⊥
+
+HasEq : Theory → Type
+HasEq tt₀  = Empty.⊥
+HasEq itt₀ = Empty.⊥
+HasEq ett₀ = Unit
 
 module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 

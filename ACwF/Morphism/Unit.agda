@@ -39,3 +39,8 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
       preservesUnitTy : {Γ : C .ob}
                       → -------------------------------------
                         tyMorph (SX.UnitTy {Γ}) ≡ SY.UnitTy
+
+  -- preservation is a property
+  isPropUnit-Morphism : isProp Unit-Morphism
+  isPropUnit-Morphism a b i .Unit-Morphism.preservesUnitTy =
+    Y.isSetTy _ _ _ (a .Unit-Morphism.preservesUnitTy) (b .Unit-Morphism.preservesUnitTy) i

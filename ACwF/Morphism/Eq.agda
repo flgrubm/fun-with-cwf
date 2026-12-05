@@ -42,3 +42,10 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
       preserves-eqIntro : {Γ : C .ob} {A : X.Ty Γ} {a b : X.Tm Γ A} (e : a ≡ b)
                         → -------------------------------------------------------
                           tmMorph (SX.eqIntro e) Y.≡Tm SY.eqIntro (cong tmMorph e)
+
+  -- preservation is a property
+  isPropEq-Morphism : isProp Eq-Morphism
+  isPropEq-Morphism a b i .Eq-Morphism.preservesEqTy A x y =
+    Y.isSetTy _ _ _ (a .Eq-Morphism.preservesEqTy A x y) (b .Eq-Morphism.preservesEqTy A x y) i
+  isPropEq-Morphism a b i .Eq-Morphism.preserves-eqIntro e =
+    Y.isProp≡Tm _ _ (a .Eq-Morphism.preserves-eqIntro e) (b .Eq-Morphism.preserves-eqIntro e) i

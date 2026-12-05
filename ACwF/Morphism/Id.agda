@@ -1,6 +1,7 @@
 module ACwF.Morphism.Id where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
@@ -68,3 +69,14 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                         → ------------------------------------------------------------
                           PathP (λ i → Y.Tm (preservesIdCtx a e i) (pP i))
                                 (tmMorph (SX.Id-elim a P d)) (SY.Id-elim (tmMorph a) P' d')
+
+  -- preservation is a property
+  isPropId-Morphism : isProp Id-Morphism
+  isPropId-Morphism a b i .Id-Morphism.preservesIdTy A x y =
+    Y.isSetTy _ _ _ (a .Id-Morphism.preservesIdTy A x y) (b .Id-Morphism.preservesIdTy A x y) i
+  isPropId-Morphism a b i .Id-Morphism.preserves-reflId x =
+    Y.isProp≡Tm _ _ (a .Id-Morphism.preserves-reflId x) (b .Id-Morphism.preserves-reflId x) i
+  isPropId-Morphism a b i .Id-Morphism.preserves-Id-elim x P d e pP pd =
+    isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _
+      (a .Id-Morphism.preserves-Id-elim x P d e pP pd)
+      (b .Id-Morphism.preserves-Id-elim x P d e pP pd) i

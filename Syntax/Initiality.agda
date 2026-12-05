@@ -43,12 +43,7 @@ module Core (t : Theory) {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb 
     module N = TT₀ N
 
     -- the structures, as the record that the interpretation takes
-    S : Structures
-    S .Structures.ℓOb   = ℓOb
-    S .Structures.ℓHom  = ℓHom
-    S .Structures.ℓTy   = ℓTy
-    S .Structures.ℓTm   = ℓTm
-    S .Structures.C     = C
+    S : Structures C ℓTy ℓTm
     S .Structures.cwf   = N.cwf
     S .Structures.Units = N.Units
     S .Structures.Πs    = N.Πs

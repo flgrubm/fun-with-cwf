@@ -14,11 +14,9 @@ open import Syntax.Base t
 -- A family over contexts, and families of propositions over substitutions,
 -- types and terms, which depend on the elements chosen for the contexts.
 -- Contexts have no equations, so their family need not be propositional.
--- (The levels are fields, so that the induction below has few parameters.)
-record Motive : Typeω where
+record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓ-max ℓC (ℓ-max ℓS (ℓ-max ℓT ℓt)))) where
   no-eta-equality
   field
-    {ℓC ℓS ℓT ℓt} : Level
     PC : Con → Type ℓC
     PS : {Δ Γ : Con} → PC Δ → PC Γ → Subst Δ Γ → Type ℓS
     PT : {Γ : Con} → PC Γ → Ty Γ → Type ℓT
@@ -37,7 +35,7 @@ record Motive : Typeω where
 -- could be inferred, but an inferred argument that mentions the functions
 -- being defined makes Agda traverse everything defined so far, and that is
 -- what made the induction below slow.)
-module _ (P : Motive) where
+module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
 
   open Motive P
 
@@ -215,7 +213,7 @@ module _ (P : Motive) where
 
 -- | The induction
 
-module Elim (P : Motive) (m : Methods P) where
+module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : Methods P) where
 
   open Motive P
   open Methods m

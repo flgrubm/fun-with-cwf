@@ -52,7 +52,7 @@ module _ {ℓ : Level} where
 
 -- Atom hints.  `X` is opaque, so the only way in is the hint `hX`; the Σ case
 -- additionally uses it *underneath* a binder, which is what exercises `raise`.
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code)
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
          (hasΣU : hasΣ U) (hasEqU : hasEq U)
          {ℓX : Level} {X : Type ℓX} (hX : U hasCodeFor X)
          where
@@ -70,7 +70,7 @@ module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code)
   _ = solveCode (hasΣU ◂ hasEqU ◂ hX ◂ ε)
 
 -- A Π-shaped hint, instantiated against a concrete instance of its conclusion.
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code)
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
          (hasΣU : hasΣ U)
          {ℓX : Level} {X : Type ℓX} {P : X → X → Type ℓX}
          (hX : U hasCodeFor X) (hP : ∀ x y → U hasCodeFor (P x y))

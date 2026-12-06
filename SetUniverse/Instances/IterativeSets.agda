@@ -13,10 +13,11 @@ open import Cubical.Data.IterativeSets.Identity
 open import SetUniverse.Base
 
 module _ (ℓ : Level) where
-  SetUniverseV : SetUniverse ℓ (V⁰ {ℓ})
-  SetUniverseV .SetUniverse.isSetCode  = isSetV⁰
-  SetUniverseV .SetUniverse.El      = El⁰
-  SetUniverseV .SetUniverse.isSetEl = isSetEl⁰
+  SetUniverseV : SetUniverse (ℓ-suc ℓ) ℓ
+  SetUniverseV .SetUniverse.Code      = V⁰
+  SetUniverseV .SetUniverse.isSetCode = isSetV⁰
+  SetUniverseV .SetUniverse.El        = El⁰
+  SetUniverseV .SetUniverse.isSetEl   = isSetEl⁰
 
   hasUnitV : hasUnit SetUniverseV
   hasUnitV .hasUnit.Unit          = unit⁰

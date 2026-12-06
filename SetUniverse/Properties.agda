@@ -11,7 +11,7 @@ open import Cubical.Categories.Category
 
 open import SetUniverse.Base
 
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) where
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
 
   open Category
   open SetUniverse U
@@ -37,14 +37,14 @@ module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) wh
 
 private variable ℓ ℓ' : Level
 
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) where
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
   open SetUniverse U
   _hasCodeFor_ : {ℓ : Level} → Type ℓ → Type (ℓ-max (ℓ-max ℓU ℓEl) ℓ)
   _hasCodeFor_ X = Σ Code λ x → El x ≃ X
   infixl 50 _hasCodeFor_
 
 module _
-  {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code)
+  {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
   where
   open SetUniverse U
   open hasΣ
@@ -90,7 +90,7 @@ module _
   _hasCodeForEl {a} .snd = idEquiv _
 
 -- | Dependent functions out of `Sigma`: it suffices to give them on pairs.
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} {U : SetUniverse ℓEl Code} (ΣU : hasΣ U) where
+module _ {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl} (ΣU : hasΣ U) where
 
   open SetUniverse U
   open hasΣ ΣU

@@ -29,7 +29,7 @@ private
 -- category equivalence. Even if C is univalent, we can't recover an equality
 -- because of different universe levels.
 
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) where
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
   open SetUniverse U
   record InternalCategory : Type (ℓ-max ℓU ℓEl) where
     field
@@ -56,7 +56,7 @@ module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) wh
   open InternalCategory
 
 module _
-  {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code)
+  {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
   {ℓob ℓhom : Level} (C : Category ℓob ℓhom)
   where
   open SetUniverse U
@@ -79,7 +79,7 @@ module _
     homEquiv = isSmallHom (obᵢ→ob _) (obᵢ→ob _) .snd
 
 module _
-  {ℓU ℓEl : Level} {Code : Type ℓU} {U : SetUniverse ℓEl Code}
+  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
   (C : InternalCategory U)
   where
   open InternalCategory
@@ -88,7 +88,7 @@ module _
   Internal→Coded .[_]CodedCategory.isSmallHom x y = (C .Hom[_,_]ᵢ x y) , idEquiv _
 
 module _
-  {ℓU ℓEl : Level} {Code : Type ℓU} {U : SetUniverse ℓEl Code}
+  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
   {ℓob ℓhom : Level} {C : Category ℓob ℓhom} (coded : [ U ]CodedCategory C)
   where
 
@@ -131,7 +131,7 @@ module _
     (isSmallOb .snd .snd)
 
 module _
-  {ℓU ℓEl : Level} {Code : Type ℓU} {U : SetUniverse ℓEl Code}
+  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
   (C : InternalCategory U)
   where
 

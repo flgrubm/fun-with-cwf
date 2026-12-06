@@ -1,5 +1,5 @@
 {-# OPTIONS --lossy-unification #-}
-module ACwF.Instances.TarskiPresheaf.Pi.Nat where
+module ACwF.Instances.PresheafU.Pi.Nat where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -11,33 +11,33 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
 open import Cubical.Categories.Instances.Slice.Base
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Pi
-open import TarskiUniverse.Solver
+open import SetUniverse.Solver
 open import Utils.InternalCategory
-open import ACwF.Instances.TarskiPresheaf.Base
-open import ACwF.Instances.TarskiPresheaf.Pi.Restrict
+open import ACwF.Instances.PresheafU.Base
+open import ACwF.Instances.PresheafU.Pi.Restrict
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   open [_]CodedCategory
-  module PiNat (hasPiTU : hasPi TU) (hasEqTU : hasEq TU) (coded : [ TU ]CodedCategory C) where
+  module PiNat (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- Definitions and Restrict, re-exported: Pi.agda opens only this.
-    open PiRestrict C Univ hasPiTU hasEqTU coded public
+    open PiRestrict C Univ hasΠ𝒰 hasEq𝒰 coded public
 
     -- The Γ,A,B-fixed layer again (Restrict.agda has its own): here it carries only
     -- the reindexing of ΠTy along a context map, i.e. the two halves of Π[]Ty.
-    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat TU)) (B : Functor (∫U (Γ ▹ A)) (UCat TU)) where
+    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat 𝒰)) (B : Functor (∫U (Γ ▹ A)) (UCat 𝒰)) where
       -- Πtype and Πcode at this A and B, so they can be used unqualified below.
       open PiFam A B
 
@@ -111,7 +111,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
           -- indexed-Πcode: it is an ordinary function of (I , P , Q), so a
           -- dependent path of its arguments gives a dependent path of its
           -- output by congruence — no extra "codes are unique" argument needed.
-          ΠcodePathσ : PathP (λ i → TU hasCodeFor indexed-Π (x .fst) (PPathσ x i) (B ∘F QPathσ i))
+          ΠcodePathσ : PathP (λ i → 𝒰 hasCodeFor indexed-Π (x .fst) (PPathσ x i) (B ∘F QPathσ i))
                              (Πcode (∫U-hom σ .F-ob x)) (PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x)
           ΠcodePathσ = congP₂ (λ i → indexed-Πcode (x .fst)) (PPathσ x) (congP (λ i W → B ∘F W) QPathσ)
 
@@ -129,14 +129,14 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     -- never have to be shown to agree, only the values living over them.  This block
     -- sits outside the Γ,A,B-fixed module above precisely so that it can instantiate
     -- `restrict` at both Γ,A,B and Δ,Aσ,Bσ.
-    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat TU)) (B : Functor (∫U (Γ ▹ A)) (UCat TU))
+    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat 𝒰)) (B : Functor (∫U (Γ ▹ A)) (UCat 𝒰))
              (σ : Δ ⟶ Γ) {x y : ∫U Δ .ob} (φ : ∫U Δ [ x , y ]) where
       -- Every statement below compares a Γ-side construction with its Δ-side
       -- counterpart, so both sides are named up front: spelled out inline they run
       -- to three lines apiece and bury the content.
-      Aσ : Functor (∫U Δ) (UCat TU)
+      Aσ : Functor (∫U Δ) (UCat 𝒰)
       Aσ = A [ σ ]Ty
-      Bσ : Functor (∫U (Δ ▹ Aσ)) (UCat TU)
+      Bσ : Functor (∫U (Δ ▹ Aσ)) (UCat 𝒰)
       Bσ = B [ σ ⁺ ]Ty
       module atΓ = PiFam A B
       module atΔ = PiFam Aσ Bσ
@@ -167,7 +167,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                 (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e) .fst s a₀)
                 (restrict Aσ Bσ φ
                   (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e)) .fst s a₁)
-      restrictNatσData e s {a₀} {a₁} aP = ElPathP TU
+      restrictNatσData e s {a₀} {a₁} aP = ElPathP 𝒰
         (compPathP' {B = El} (compPathP' {B = El} (symP restrictβΓpiece) crossP) restrictβΔpiece)
         where
           s'' : Fib (x .fst) .ob
@@ -190,7 +190,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
           -- and a₀'' connected to the given a₁, across Δ's own PPath
           pconn : PathP (λ i → El (PPath Aσ Bσ φ i .F-ob s)) a₀'' a₁
-          pconn = ElPathP TU
+          pconn = ElPathP 𝒰
             (compPathP' {B = El} (compPathP' {B = El} (symP a₀''P) a₀'P) aP)
 
           crossP : PathP (λ i → El ((B ∘F QPathσ A B σ x i) .F-ob (s'' , a₀''P i)))

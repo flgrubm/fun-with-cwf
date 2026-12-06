@@ -8,8 +8,8 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
+open import SetUniverse.Base
+open import SetUniverse.Properties
 
 open Category
 open Functor
@@ -18,7 +18,7 @@ private
   variable
     ℓ ℓ' : Level
 
--- Define two notions of "small" category (w.r.t a Tarski universe). The first
+-- Define two notions of "small" category (w.r.t a set universe). The first
 -- is an internal category: defined like a category, but with codes instead of
 -- types. The second is a coded category: a normal category, with an additional
 -- code attached to ob and homs.
@@ -29,8 +29,8 @@ private
 -- category equivalence. Even if C is univalent, we can't recover an equality
 -- because of different universe levels.
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareTarskiUniverse ℓEl U) where
-  open BareTarskiUniverse Univ
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareSetUniverse ℓEl U) where
+  open BareSetUniverse Univ
   record InternalCategory : Type (ℓ-max ℓU ℓEl) where
     field
       obᵢ : U
@@ -56,10 +56,10 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareTarskiUniverse ℓEl U
   open InternalCategory
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareTarskiUniverse ℓEl U)
+  {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareSetUniverse ℓEl U)
   {ℓob ℓhom : Level} (C : Category ℓob ℓhom)
   where
-  open BareTarskiUniverse Univ
+  open BareSetUniverse Univ
   record [_]CodedCategory : Type (ℓ-max (ℓ-max (ℓ-max ℓU ℓEl) ℓob) ℓhom) where
     field
       isSmallOb : Univ hasCodeFor (C .ob)
@@ -79,7 +79,7 @@ module _
     homEquiv = isSmallHom (obᵢ→ob _) (obᵢ→ob _) .snd
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareTarskiUniverse ℓEl U}
+  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareSetUniverse ℓEl U}
   (C : InternalCategory Univ)
   where
   open InternalCategory
@@ -88,11 +88,11 @@ module _
   Internal→Coded .[_]CodedCategory.isSmallHom x y = (C .Hom[_,_]ᵢ x y) , idEquiv _
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareTarskiUniverse ℓEl U}
+  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareSetUniverse ℓEl U}
   {ℓob ℓhom : Level} {C : Category ℓob ℓhom} (coded : [ Univ ]CodedCategory C)
   where
 
-  open BareTarskiUniverse Univ
+  open BareSetUniverse Univ
   open [_]CodedCategory coded
 
   Coded→Internal : InternalCategory Univ
@@ -131,11 +131,11 @@ module _
     (isSmallOb .snd .snd)
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareTarskiUniverse ℓEl U}
+  {ℓU ℓEl : Level} {U : Type ℓU} {Univ : BareSetUniverse ℓEl U}
   (C : InternalCategory Univ)
   where
 
-  open BareTarskiUniverse Univ
+  open BareSetUniverse Univ
   open InternalCategory
 
   Internal→Coded→Internal : Coded→Internal (Internal→Coded C) ≡ C

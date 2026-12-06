@@ -1,4 +1,4 @@
-module ACwF.Instances.TarskiPresheaf.Unit where
+module ACwF.Instances.PresheafU.Unit where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -9,20 +9,20 @@ open import Cubical.Data.Unit using (tt)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Unit
-open import ACwF.Instances.TarskiPresheaf.Base
+open import ACwF.Instances.PresheafU.Base
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   Psh-Unit-structure : Unit-Structure (Psh-CwF C Univ)

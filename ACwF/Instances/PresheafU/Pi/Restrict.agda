@@ -1,5 +1,5 @@
 {-# OPTIONS --lossy-unification #-}
-module ACwF.Instances.TarskiPresheaf.Pi.Restrict where
+module ACwF.Instances.PresheafU.Pi.Restrict where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -12,43 +12,43 @@ open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
 open import Cubical.Categories.Instances.Slice.Base
 open import Cubical.Categories.Instances.Slice.Functor using (∑_)
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Pi
-open import TarskiUniverse.Solver
+open import SetUniverse.Solver
 open import Utils.InternalCategory
-open import ACwF.Instances.TarskiPresheaf.Base
-open import ACwF.Instances.TarskiPresheaf.Pi.Definitions
+open import ACwF.Instances.PresheafU.Base
+open import ACwF.Instances.PresheafU.Pi.Definitions
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   open [_]CodedCategory
-  module PiRestrict (hasPiTU : hasPi TU) (hasEqTU : hasEq TU) (coded : [ TU ]CodedCategory C) where
+  module PiRestrict (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- Fib, Idx, κ, ι, κ▹, ∫ι and indexed-Π with this module's parameters
     -- already applied, and re-exported so that the files downstream of this one
     -- need a single open rather than one per layer.
-    open PiDefs C Univ hasPiTU hasEqTU coded public
+    open PiDefs C Univ hasΠ𝒰 hasEq𝒰 coded public
 
     -- Restricting an indexed Π along a functor of fibres is pure precomposition:
     -- ∫U-base J P sends (m , refl) to (J ⟪ m ⟫ , refl), which is exactly what the
     -- naturality clause needs, so no transport appears.
     Π-precomp : {I I' : C .ob}
-                (P : PresheafU (Fib I) TU) (Q : Functor (∫U P) (UCat TU))
+                (P : PresheafU (Fib I) 𝒰) (Q : Functor (∫U P) (UCat 𝒰))
                 (Jf : Functor (Fib I' ^op) (Fib I ^op))
               → indexed-Π I P Q → indexed-Π I' (P ∘F Jf) (Q ∘F ∫U-base Jf P)
     Π-precomp P Q Jf (w , nat) .fst s a = w (Jf .F-ob s) a
     Π-precomp P Q Jf (w , nat) .snd s t m a = nat (Jf .F-ob s) (Jf .F-ob t) (Jf .F-hom m) a
 
-    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat TU)) (B : Functor (∫U (Γ ▹ A)) (UCat TU)) where
+    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat 𝒰)) (B : Functor (∫U (Γ ▹ A)) (UCat 𝒰)) where
       -- Πtype and Πcode at this A and B, so they can be used unqualified below.
       open PiFam A B
 
@@ -96,7 +96,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               ◁ (λ i → WW i)
               ▷ Functor≡ (λ _ → refl) (λ _ → refl)
 
-        QPath : PathP (λ i → Functor (∫U (PPath i)) (UCat TU))
+        QPath : PathP (λ i → Functor (∫U (PPath i)) (UCat 𝒰))
                       ((B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)) ∘F ∫U-base Jφ ((A ∘F κ Γ) ∘F ι x))
                       (B ∘F κ▹ Γ A ∘F ∫ι y (A ∘F κ Γ))
         QPath = sym F-assoc ◁ congP (λ i W → B ∘F W) WPath
@@ -145,9 +145,9 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         where
           idx : ∫U Γ [ x , x ]
           idx = ∫U Γ .id
-          Px : PresheafU (Fib (x .fst)) TU
+          Px : PresheafU (Fib (x .fst)) 𝒰
           Px = (A ∘F κ Γ) ∘F ι x
-          Qx : Functor (∫U Px) (UCat TU)
+          Qx : Functor (∫U Px) (UCat 𝒰)
           Qx = B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)
           goal : (s : Fib (x .fst) .ob) (a : El (Px .F-ob s))
                → restrict idx u .fst s a ≡ u .fst s a
@@ -164,13 +164,13 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               e : Jφ idx .F-ob s ≡ s
               e = λ i → sliceob (C .⋆IdR (S-arr s) i)
               ap : PathP (λ i → El (Px .F-ob (e i))) a₀ a
-              ap = ElPathP TU aP
+              ap = ElPathP 𝒰 aP
               c : PathP (λ i → El (Qx .F-ob (e i , ap i)))
                         (u .fst (Jφ idx .F-ob s) a₀) (u .fst s a)
               c i = u .fst (e i) (ap i)
               c' : PathP (λ i → El (QPath idx i .F-ob (s , aP i)))
                          (u .fst (Jφ idx .F-ob s) a₀) (u .fst s a)
-              c' = ElPathP TU c
+              c' = ElPathP 𝒰 c
               -- both routes from `u .fst (Jφ idx .F-ob s) a₀` meet here
               mid : El (Qx .F-ob (s , a))
               mid = transport (λ i → El (QPath idx i .F-ob (s , aP i)))
@@ -188,15 +188,15 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         where
           φψ : ∫U Γ [ x , z ]
           φψ = φ ⋆⟨ ∫U Γ ⟩ ψ
-          Px : PresheafU (Fib (x .fst)) TU
+          Px : PresheafU (Fib (x .fst)) 𝒰
           Px = (A ∘F κ Γ) ∘F ι x
-          Py : PresheafU (Fib (y .fst)) TU
+          Py : PresheafU (Fib (y .fst)) 𝒰
           Py = (A ∘F κ Γ) ∘F ι y
-          Pz : PresheafU (Fib (z .fst)) TU
+          Pz : PresheafU (Fib (z .fst)) 𝒰
           Pz = (A ∘F κ Γ) ∘F ι z
-          Qx : Functor (∫U Px) (UCat TU)
+          Qx : Functor (∫U Px) (UCat 𝒰)
           Qx = B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)
-          Qz : Functor (∫U Pz) (UCat TU)
+          Qz : Functor (∫U Pz) (UCat 𝒰)
           Qz = B ∘F κ▹ Γ A ∘F ∫ι z (A ∘F κ Γ)
           goal : (s : Fib (z .fst) .ob) (a : El (Pz .F-ob s))
                → restrict φψ u .fst s a ≡ restrict ψ (restrict φ u) .fst s a
@@ -224,7 +224,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               e : Jφ φ .F-ob t ≡ Jφ φψ .F-ob s
               e = λ i → sliceob (C .⋆Assoc (S-arr s) (ψ .fst) (φ .fst) i)
               dP : PathP (λ i → El (Px .F-ob (e i))) c₀ a₀
-              dP = ElPathP TU (compPathP' {B = El} (compPathP' {B = El} cP bP) (symP aP))
+              dP = ElPathP 𝒰 (compPathP' {B = El} (compPathP' {B = El} cP bP) (symP aP))
               start : El (Qx .F-ob (Jφ φ .F-ob t , c₀))
               start = u .fst (Jφ φ .F-ob t) c₀
               cc : PathP (λ i → El (Qx .F-ob (e i , dP i)))
@@ -237,7 +237,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               chainA = compPathP' {B = El} cc (restrictβ φψ u s aP)
               chainB : PathP (λ i → El (famA i))
                              start (restrict ψ (restrict φ u) .fst s a)
-              chainB = ElPathP TU (compPathP' {B = El}
+              chainB = ElPathP 𝒰 (compPathP' {B = El}
                          (restrictβ φ u t cP)
                          (restrictβ ψ (restrict φ u) s bP))
               -- both routes out of `start` meet here

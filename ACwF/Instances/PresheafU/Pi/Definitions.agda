@@ -1,4 +1,4 @@
-module ACwF.Instances.TarskiPresheaf.Pi.Definitions where
+module ACwF.Instances.PresheafU.Pi.Definitions where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -11,28 +11,28 @@ open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
 open import Cubical.Categories.Instances.Slice.Base
 open import Cubical.Categories.Instances.Slice.Functor using (∑_)
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Pi
-open import TarskiUniverse.Solver
+open import SetUniverse.Solver
 open import Utils.InternalCategory
-open import ACwF.Instances.TarskiPresheaf.Base
+open import ACwF.Instances.PresheafU.Base
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   open [_]CodedCategory
-  module PiDefs (hasPiTU : hasPi TU) (hasEqTU : hasEq TU) (coded : [ TU ]CodedCategory C) where
+  module PiDefs (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- The Γ-free fibre of the index category over I : C .ob: the slice C / I.
-    -- Restriction is the *opposite* direction, so PresheafU (Fib I) TU is exactly
+    -- Restriction is the *opposite* direction, so PresheafU (Fib I) 𝒰 is exactly
     -- the restriction functor and ∫U applies to it directly.
     Fib : C .ob → Category (ℓ-max ℓob ℓhom) ℓhom
     Fib I = SliceCat C I
@@ -46,15 +46,15 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       SliceOb-Σ-Iso .Iso.sec _ = refl
       SliceOb-Σ-Iso .Iso.ret _ = refl
 
-      sliceObCode : (I : C .ob) → TU hasCodeFor (SliceOb C I)
+      sliceObCode : (I : C .ob) → 𝒰 hasCodeFor (SliceOb C I)
       sliceObCode I = code .fst , code .snd ∙ₑ isoToEquiv SliceOb-Σ-Iso
-        where code : TU hasCodeFor (Σ[ J ∈ C .ob ] C [ J , I ])
-              code = solveCode (coded .isSmallOb ◂ coded .isSmallHom ◂ hasSigmaTU ◂ ε)
+        where code : 𝒰 hasCodeFor (Σ[ J ∈ C .ob ] C [ J , I ])
+              code = solveCode (coded .isSmallOb ◂ coded .isSmallHom ◂ hasΣ𝒰 ◂ ε)
 
-      sliceHomCode : (I : C .ob) (a b : SliceOb C I) → TU hasCodeFor (SliceHom C I a b)
+      sliceHomCode : (I : C .ob) (a b : SliceOb C I) → 𝒰 hasCodeFor (SliceHom C I a b)
       sliceHomCode I a b = code .fst , code .snd ∙ₑ isoToEquiv (invIso (SliceHom-Σ-Iso C I))
-        where code : TU hasCodeFor (Σ[ h ∈ C [ S-ob a , S-ob b ] ] h ⋆⟨ C ⟩ S-arr b ≡ S-arr a)
-              code = solveCode (coded .isSmallHom ◂ hasSigmaTU ◂ hasEqTU ◂ ε)
+        where code : 𝒰 hasCodeFor (Σ[ h ∈ C [ S-ob a , S-ob b ] ] h ⋆⟨ C ⟩ S-arr b ≡ S-arr a)
+              code = solveCode (coded .isSmallHom ◂ hasΣ𝒰 ◂ hasEq𝒰 ◂ ε)
 
     private
       -- named so that unification can recover Γ: in the raw Σ, Γ occurs only under
@@ -74,7 +74,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
             (ΣPathP (q , isProp→PathP (λ _ → C .isSetHom _ _) _ _)) )
 
     -- The total index category, oriented like Fib: restriction runs from (Iρ , s) to
-    -- (I'ρ' , s'), i.e. backwards in Idx, so that PresheafU (Idx Γ) TU is the
+    -- (I'ρ' , s'), i.e. backwards in Idx, so that PresheafU (Idx Γ) 𝒰 is the
     -- restriction functor.  Idx Γ ^op is equivalent to, but deliberately not,
     -- the library's TwistedArrowCategory (∫U Γ): there an object is an ∫U Γ-arrow,
     -- carrying an El-equality, whereas here the fibre over Iρ mentions only C.
@@ -127,10 +127,10 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     -- The witness that (Γ ▹ A) ⟪ n .fst ⟫ transports a pairSigma along n.  Used both
     -- by κ▹ and by the path WPath below, which is κ▹ reindexed along PPath.
     --
-    -- Opaque, like ∫U-hom-witness (Utils/TarskiPresheaf.agda): it is an equation
+    -- Opaque, like ∫U-hom-witness (Utils/PresheafU.agda): it is an equation
     -- in a set, and unfolding it to compare two morphisms of ∫U (Γ ▹ A) is slow.
     opaque
-      ▹witness : ∀ Γ (A : Functor (∫U Γ) (UCat TU)) {Iρ I'ρ' : ∫U Γ .ob}
+      ▹witness : ∀ Γ (A : Functor (∫U Γ) (UCat 𝒰)) {Iρ I'ρ' : ∫U Γ .ob}
                  (n : ∫U Γ [ Iρ , I'ρ' ]) (v : El (A .F-ob Iρ)) (w : El (A .F-ob I'ρ'))
                → A .F-hom n v ≡ w
                → (Γ ▹ A) .F-hom (n .fst) (pairSigma (Iρ .snd) v) ≡ pairSigma (I'ρ' .snd) w
@@ -147,7 +147,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     κ▹ Γ A .F-hom (m , p) .snd = ▹witness Γ A (κ Γ .F-hom m) _ _ p
     κ▹ Γ A .F-id = ∫U-Hom-PathP (Γ ▹ A) _ _ refl refl refl
     κ▹ Γ A .F-seq _ _ = ∫U-Hom-PathP (Γ ▹ A) _ _ refl refl refl
-    ∫ι  : ∀ {Γ} (Iρ : ∫U Γ .ob) (R : PresheafU (Idx Γ) TU)
+    ∫ι  : ∀ {Γ} (Iρ : ∫U Γ .ob) (R : PresheafU (Idx Γ) 𝒰)
       → Functor (∫U (R ∘F ι Iρ)) (∫U R)
     ∫ι Iρ R = ∫U-base (ι Iρ) R
 
@@ -171,10 +171,10 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                  → Qhom m a (w s a) ≡ w t (Phom m a))
 
       opaque
-        rawΠcode : TU hasCodeFor rawΠ
-        rawΠcode = solveCode (sliceObCode I ◂ sliceHomCode I ◂ hasSigmaTU ◂ hasPiTU ◂ hasEqTU ◂ ε)
+        rawΠcode : 𝒰 hasCodeFor rawΠ
+        rawΠcode = solveCode (sliceObCode I ◂ sliceHomCode I ◂ hasΣ𝒰 ◂ hasΠ𝒰 ◂ hasEq𝒰 ◂ ε)
 
-    module _ (I : C .ob) (P : PresheafU (Fib I) TU) (Q : Functor (∫U P) (UCat TU)) where
+    module _ (I : C .ob) (P : PresheafU (Fib I) 𝒰) (Q : Functor (∫U P) (UCat 𝒰)) where
       indexed-Πdata : Type _
       indexed-Πdata = (s : Fib I .ob) (a : El (P .F-ob s)) → El (Q .F-ob (s , a))
       indexed-Πnat : indexed-Πdata → Type _
@@ -193,7 +193,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       indexed-Π≡ : {u v : indexed-Π} → u .fst ≡ v .fst → u ≡ v
       indexed-Π≡ = Σ≡Prop isProp-indexed-Πnat
 
-      indexed-Πcode : TU hasCodeFor indexed-Π
+      indexed-Πcode : 𝒰 hasCodeFor indexed-Π
       indexed-Πcode = rawΠcode I (P .F-ob) (P .F-hom)
                         (λ s a → Q .F-ob (s , a)) (λ m a → Q .F-hom (m , refl))
 
@@ -203,17 +203,17 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     -- Naturality stays a proposition all along a path of (P , Q), so a PathP of
     -- indexed-Πs is still exactly a PathP of their data.
     indexed-Π≡P : {Iob : C .ob}
-                  {P0 P1 : PresheafU (Fib Iob) TU} (Ppath : P0 ≡ P1)
-                  {Q0 : Functor (∫U P0) (UCat TU)} {Q1 : Functor (∫U P1) (UCat TU)}
-                  (Qpath : PathP (λ i → Functor (∫U (Ppath i)) (UCat TU)) Q0 Q1)
+                  {P0 P1 : PresheafU (Fib Iob) 𝒰} (Ppath : P0 ≡ P1)
+                  {Q0 : Functor (∫U P0) (UCat 𝒰)} {Q1 : Functor (∫U P1) (UCat 𝒰)}
+                  (Qpath : PathP (λ i → Functor (∫U (Ppath i)) (UCat 𝒰)) Q0 Q1)
                   {u : indexed-Π Iob P0 Q0} {v : indexed-Π Iob P1 Q1}
                 → PathP (λ i → indexed-Πdata Iob (Ppath i) (Qpath i)) (u .fst) (v .fst)
                 → PathP (λ i → indexed-Π Iob (Ppath i) (Qpath i)) u v
     indexed-Π≡P {Iob = Iob} Ppath Qpath dataP = ΣPathP
       (dataP , isProp→PathP (λ i → isProp-indexed-Πnat Iob (Ppath i) (Qpath i) (dataP i)) _ _)
 
-    module PiFam {Γ : Ctx} (A : Functor (∫U Γ) (UCat TU)) (B : Functor (∫U (Γ ▹ A)) (UCat TU)) where
+    module PiFam {Γ : Ctx} (A : Functor (∫U Γ) (UCat 𝒰)) (B : Functor (∫U (Γ ▹ A)) (UCat 𝒰)) where
       Πtype : ∫U Γ .ob → Type _
       Πtype Iρ = indexed-Π (Iρ .fst) ((A ∘F κ Γ) ∘F ι Iρ) (B ∘F κ▹ Γ A ∘F ∫ι Iρ (A ∘F κ Γ))
-      Πcode : (Iρ : ∫U Γ .ob) → TU hasCodeFor (Πtype Iρ)
+      Πcode : (Iρ : ∫U Γ .ob) → 𝒰 hasCodeFor (Πtype Iρ)
       Πcode Iρ = indexed-Πcode (Iρ .fst) ((A ∘F κ Γ) ∘F ι Iρ) (B ∘F κ▹ Γ A ∘F ∫ι Iρ (A ∘F κ Γ))

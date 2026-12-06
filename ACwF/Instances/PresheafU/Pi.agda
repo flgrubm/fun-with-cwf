@@ -1,5 +1,5 @@
 {-# OPTIONS --lossy-unification #-}
-module ACwF.Instances.TarskiPresheaf.Pi where
+module ACwF.Instances.PresheafU.Pi where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -10,29 +10,29 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Pi
-open import TarskiUniverse.Solver
+open import SetUniverse.Solver
 open import Utils.InternalCategory
-open import ACwF.Instances.TarskiPresheaf.Base
-open import ACwF.Instances.TarskiPresheaf.Pi.TmNat
+open import ACwF.Instances.PresheafU.Base
+open import ACwF.Instances.PresheafU.Pi.TmNat
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   open [_]CodedCategory
-  module _ (hasPiTU : hasPi TU) (hasEqTU : hasEq TU) (coded : [ TU ]CodedCategory C) where
+  module _ (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- Definitions, Restrict and Nat, with this module's parameters applied.
-    open PiTmNat C Univ hasPiTU hasEqTU coded
+    open PiTmNat C Univ hasΠ𝒰 hasEq𝒰 coded
 
     Psh-Π-structure : Π-Structure (Psh-CwF C Univ)
     -- Restrict.agda builds ΠTy as a functor and Nat.agda proves Π[]Ty clause by

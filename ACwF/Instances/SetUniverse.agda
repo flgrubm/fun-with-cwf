@@ -32,10 +32,12 @@ open import Agda.Builtin.Unit
 open Iso
 open Category
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰) where
 
   open Algebraic
-  open SetUniverse Univ
+  open SetUniverse 𝒰
+  open hasUnit hasUnit𝒰
+  open hasΣ hasΣ𝒰
 
   module _ where
     open CwF

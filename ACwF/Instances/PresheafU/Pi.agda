@@ -24,17 +24,19 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
-  open SetUniverse Univ
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰) where
+  open SetUniverse 𝒰
+  open hasUnit hasUnit𝒰
+  open hasΣ hasΣ𝒰
   open Algebraic (PRESHEAFU C 𝒰)
-  open CwF (Psh-CwF C Univ)
+  open CwF (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
 
   open [_]CodedCategory
   module _ (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- Definitions, Restrict and Nat, with this module's parameters applied.
-    open PiTmNat C Univ hasΠ𝒰 hasEq𝒰 coded
+    open PiTmNat C 𝒰 hasUnit𝒰 hasΣ𝒰 hasΠ𝒰 hasEq𝒰 coded
 
-    Psh-Π-structure : Π-Structure (Psh-CwF C Univ)
+    Psh-Π-structure : Π-Structure (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
     -- Restrict.agda builds ΠTy as a functor and Nat.agda proves Π[]Ty clause by
     -- clause: Π[]Ty-ob is exactly Functor≡'s F-ob argument and Π[]Ty-hom exactly
     -- its F-hom argument, so both fields here are pure assembly.

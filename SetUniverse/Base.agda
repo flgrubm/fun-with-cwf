@@ -7,7 +7,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit hiding (Unit)
 
--- A "bare set universe" is a set U of codes with a decoding function
+-- A "set universe" is a set U of codes with a decoding function
 -- El into h-sets: a Tarski-style universe of sets in the sense of
 -- Najmaei and van der Weide, "A General Construction of Strict Models
 -- in HoTT", §6.1.  The type formers below are weak: El of a code is
@@ -15,7 +15,7 @@ open import Cubical.Data.Unit hiding (Unit)
 -- That U and El are sets is what makes presheaves over U a CwF.
 -- We parameterize by U to make it easier to transport between equal
 -- types.
-record BareSetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
+record SetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
   field
     isSetU : isSet U
 
@@ -23,9 +23,9 @@ record BareSetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (�
     isSetEl : (Γ : U) → isSet (El Γ)
 
 -- Structures on set universes
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) where
   open Iso
-  open BareSetUniverse 𝒰
+  open SetUniverse 𝒰
 
   record hasUnit : Type (ℓ-max ℓU ℓEl) where
     field
@@ -115,15 +115,3 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) w
       -- named like this to avoid clashing with Bool, I'm open to name suggestions
       Boo : U
       BooIso : Iso (El Boo) Bool
-
--- As we are only interested in set universes with Unit and Σ we use
--- the name "set universe" for these universes
-record SetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-max (ℓ-suc ℓU) (ℓ-suc ℓEl)) where
-  field
-    𝒰        : BareSetUniverse ℓEl U
-    hasUnit𝒰 : hasUnit 𝒰
-    hasΣ𝒰    : hasΣ 𝒰
-
-  open BareSetUniverse 𝒰 public
-  open hasUnit hasUnit𝒰 public
-  open hasΣ hasΣ𝒰 public

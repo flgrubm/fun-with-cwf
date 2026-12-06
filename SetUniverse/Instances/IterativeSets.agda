@@ -13,28 +13,24 @@ open import Cubical.Data.IterativeSets.Identity
 open import SetUniverse.Base
 
 module _ (ℓ : Level) where
-  BareSetUniverseV : BareSetUniverse ℓ (V⁰ {ℓ})
-  BareSetUniverseV .BareSetUniverse.isSetU  = isSetV⁰
-  BareSetUniverseV .BareSetUniverse.El      = El⁰
-  BareSetUniverseV .BareSetUniverse.isSetEl = isSetEl⁰
+  SetUniverseV : SetUniverse ℓ (V⁰ {ℓ})
+  SetUniverseV .SetUniverse.isSetU  = isSetV⁰
+  SetUniverseV .SetUniverse.El      = El⁰
+  SetUniverseV .SetUniverse.isSetEl = isSetEl⁰
 
-  hasUnitV : hasUnit BareSetUniverseV
+  hasUnitV : hasUnit SetUniverseV
   hasUnitV .hasUnit.Unit          = unit⁰
   hasUnitV .hasUnit.isContrElUnit = subst isContr (sym El⁰unit⁰IsUnit*) isContrUnit*
 
-  hasΣV : hasΣ BareSetUniverseV
+  hasΣV : hasΣ SetUniverseV
   hasΣV .hasΣ.Sigma        = Σ⁰
   hasΣV .hasΣ.SigmaIso _ _ = idIso
 
-  SetUniverseV : SetUniverse ℓ (V⁰ {ℓ})
-  SetUniverseV .SetUniverse.𝒰         = BareSetUniverseV
-  SetUniverseV .SetUniverse.hasUnit𝒰  = hasUnitV
-  SetUniverseV .SetUniverse.hasΣ𝒰 = hasΣV
 
-  hasΠV : hasΠ BareSetUniverseV
+  hasΠV : hasΠ SetUniverseV
   hasΠV .hasΠ.Pi        = Π⁰
   hasΠV .hasΠ.PiIso _ _ = idIso
 
-  hasEqV : hasEq BareSetUniverseV
+  hasEqV : hasEq SetUniverseV
   hasEqV .hasEq.Eq          = Id⁰
   hasEqV .hasEq.EqIso _ _ _ = idIso

@@ -75,8 +75,8 @@ module _ where
   C .Category.isSetHom                        = isProp→isSet isPropHom
 
   -- now take the presheaf CwF on it.
-  CwF : Algebraic.CwF (PRESHEAFU C BareSetUniverseℕ) ℓ-zero ℓ-zero
-  CwF = Psh-CwF C SetUniverseℕ
+  CwF : Algebraic.CwF (PRESHEAFU C SetUniverseℕ) ℓ-zero ℓ-zero
+  CwF = Psh-CwF C SetUniverseℕ hasUnitℕ hasΣℕ
 
   -- equality decision valued in Fin 2.
   hit : ℕ → ℕ → Fin 2
@@ -98,8 +98,10 @@ module _ where
     open NatTrans
     open Algebraic.CwF CwF
     open SetUniverse SetUniverseℕ
+    open hasUnit hasUnitℕ
+    open hasΣ hasΣℕ
 
-    CtxCat = PRESHEAFU C BareSetUniverseℕ
+    CtxCat = PRESHEAFU C SetUniverseℕ
     Ctx = Category.ob CtxCat
 
     -- Let's choose Γ, A, and B such that Π A B will lead to a contradiction.
@@ -227,5 +229,5 @@ module _ where
     Π-Structure-FinSet→⊥ : ⊥
     Π-Structure-FinSet→⊥ = <-irrefl k<k
 
-¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (Psh-CwF C SetUniverseℕ))
+¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (Psh-CwF C SetUniverseℕ hasUnitℕ hasΣℕ))
 ¬Π-FinSet = C , Π-Structure-FinSet→⊥

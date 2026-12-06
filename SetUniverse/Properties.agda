@@ -11,10 +11,10 @@ open import Cubical.Categories.Category
 
 open import SetUniverse.Base
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) where
 
   open Category
-  open BareSetUniverse 𝒰
+  open SetUniverse 𝒰
 
   -- U is a set, so a path of elements may be reindexed onto any other path of
   -- codes with the same endpoints.  `e` and `e'` are inferable (from the
@@ -37,16 +37,16 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) w
 
 private variable ℓ ℓ' : Level
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareSetUniverse ℓEl U) where
-  open BareSetUniverse Univ
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
   _hasCodeFor_ : {ℓ : Level} → Type ℓ → Type (ℓ-max (ℓ-max ℓU ℓEl) ℓ)
   _hasCodeFor_ X = Σ U λ x → El x ≃ X
   infixl 50 _hasCodeFor_
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U)
+  {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U)
   where
-  open BareSetUniverse 𝒰
+  open SetUniverse 𝒰
   open hasΣ
   open hasUnit renaming (Unit to TUnit)
   open hasΠ
@@ -90,10 +90,10 @@ module _
   _hasCodeForEl {a} .snd = idEquiv _
 
 -- | Dependent functions out of `Sigma`: it suffices to give them on pairs.
-module _ {ℓU ℓEl : Level} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} (SigmaTU : hasΣ 𝒰) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} {𝒰 : SetUniverse ℓEl U} (Σ𝒰 : hasΣ 𝒰) where
 
-  open BareSetUniverse 𝒰
-  open hasΣ SigmaTU
+  open SetUniverse 𝒰
+  open hasΣ Σ𝒰
 
   module _ {Γ : U} {B : El Γ → U} (P : El (Sigma Γ B) → U)
            (f : (γ : El Γ) (b : El (B γ)) → El (P (pairSigma γ b))) where

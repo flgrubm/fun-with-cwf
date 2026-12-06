@@ -11,22 +11,22 @@ open import Cubical.Categories.Category
 
 open import SetUniverse.Base
 
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
   open Category
-  open SetUniverse U
+  open SetUniverse SU
 
-  -- Code is a set, so a path of elements may be reindexed onto any other path of
+  -- U is a set, so a path of elements may be reindexed onto any other path of
   -- codes with the same endpoints.  `e` and `e'` are inferable (from the
-  -- argument and from the goal), but `U` is not — `El U` is a stuck
+  -- argument and from the goal), but `SU` is not — `El SU` is a stuck
   -- projection — so it is the one explicit argument.
-  ElPathP : {c c' : Code} {e e' : c ≡ c'} {x : El c} {y : El c'}
+  ElPathP : {c c' : U} {e e' : c ≡ c'} {x : El c} {y : El c'}
     → PathP (λ i → El (e i)) x y
     → PathP (λ i → El (e' i)) x y
-  ElPathP {c} {c'} {e} {e'} {x} {y} path = subst (λ ϵ → PathP (λ i → El (ϵ i)) x y) (isSetCode _ _ e e') path
+  ElPathP {c} {c'} {e} {e'} {x} {y} path = subst (λ ϵ → PathP (λ i → El (ϵ i)) x y) (isSetU _ _ e e') path
 
   UCat : Category ℓU ℓEl
-  UCat .ob = Code
+  UCat .ob = U
   UCat .Hom[_,_] Δ Γ = El Δ → El Γ
   UCat .id x = x
   UCat ._⋆_ f g x = g (f x)
@@ -37,65 +37,65 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
 
 private variable ℓ ℓ' : Level
 
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
-  open SetUniverse U
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
+  open SetUniverse SU
   _hasCodeFor_ : {ℓ : Level} → Type ℓ → Type (ℓ-max (ℓ-max ℓU ℓEl) ℓ)
-  _hasCodeFor_ X = Σ Code λ x → El x ≃ X
+  _hasCodeFor_ X = Σ U λ x → El x ≃ X
   infixl 50 _hasCodeFor_
 
 module _
-  {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
+  {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl)
   where
-  open SetUniverse U
+  open SetUniverse SU
   open hasΣ
   open hasUnit renaming (Unit to TUnit)
   open hasΠ
   open hasEq
 
   _hasCodeForΣ : {A : Type ℓ} {B : A → Type ℓ'}
-    → hasΣ U
-    → U hasCodeFor A
-    → (∀ x → U hasCodeFor (B x))
-    → U hasCodeFor (Σ A B)
-  _hasCodeForΣ hasΣU codeForA codeForB .fst = hasΣU .Sigma (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
-  _hasCodeForΣ hasΣU codeForA codeForB .snd =
-       isoToEquiv (hasΣU .SigmaIso _ _)
+    → hasΣ SU
+    → SU hasCodeFor A
+    → (∀ x → SU hasCodeFor (B x))
+    → SU hasCodeFor (Σ A B)
+  _hasCodeForΣ hasΣSU codeForA codeForB .fst = hasΣSU .Sigma (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
+  _hasCodeForΣ hasΣSU codeForA codeForB .snd =
+       isoToEquiv (hasΣSU .SigmaIso _ _)
     ∙ₑ Σ-cong-equiv (codeForA .snd) (λ a → codeForB _ .snd)
 
-  _hasCodeForUnit : hasUnit U → U hasCodeFor Unit
-  _hasCodeForUnit hasUnitU .fst = hasUnitU .TUnit
-  _hasCodeForUnit hasUnitU .snd = isContr→≃Unit (hasUnitU .isContrElUnit)
+  _hasCodeForUnit : hasUnit SU → SU hasCodeFor Unit
+  _hasCodeForUnit hasUnitSU .fst = hasUnitSU .TUnit
+  _hasCodeForUnit hasUnitSU .snd = isContr→≃Unit (hasUnitSU .isContrElUnit)
 
   _hasCodeForΠ : {A : Type ℓ} {B : A → Type ℓ'}
-    → hasΠ U
-    → U hasCodeFor A
-    → (∀ x → U hasCodeFor (B x))
-    → U hasCodeFor ((x : A) → B x)
-  _hasCodeForΠ hasΠU codeForA codeForB .fst = hasΠU .Pi (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
-  _hasCodeForΠ hasΠU codeForA codeForB .snd =
-       isoToEquiv (hasΠU .PiIso _ _ )
+    → hasΠ SU
+    → SU hasCodeFor A
+    → (∀ x → SU hasCodeFor (B x))
+    → SU hasCodeFor ((x : A) → B x)
+  _hasCodeForΠ hasΠSU codeForA codeForB .fst = hasΠSU .Pi (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
+  _hasCodeForΠ hasΠSU codeForA codeForB .snd =
+       isoToEquiv (hasΠSU .PiIso _ _ )
     ∙ₑ equivΠ (codeForA .snd) (λ a → codeForB _ .snd)
 
   _hasCodeForEq : {A : Type ℓ} (a b : A)
-    → hasEq U
-    → U hasCodeFor A
-    → U hasCodeFor (a ≡ b)
-  _hasCodeForEq a b hasEqU codeForA .fst = hasEqU .Eq (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
-  _hasCodeForEq a b hasEqU codeForA .snd =
-       isoToEquiv (hasEqU .EqIso _ _ _)
+    → hasEq SU
+    → SU hasCodeFor A
+    → SU hasCodeFor (a ≡ b)
+  _hasCodeForEq a b hasEqSU codeForA .fst = hasEqSU .Eq (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
+  _hasCodeForEq a b hasEqSU codeForA .snd =
+       isoToEquiv (hasEqSU .EqIso _ _ _)
     ∙ₑ invEquiv (congEquiv (invEquiv (codeForA .snd)))
 
-  _hasCodeForEl : {a : Code} → U hasCodeFor (El a)
+  _hasCodeForEl : {a : U} → SU hasCodeFor (El a)
   _hasCodeForEl {a} .fst = a
   _hasCodeForEl {a} .snd = idEquiv _
 
 -- | Dependent functions out of `Sigma`: it suffices to give them on pairs.
-module _ {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl} (ΣU : hasΣ U) where
+module _ {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl} (ΣSU : hasΣ SU) where
 
-  open SetUniverse U
-  open hasΣ ΣU
+  open SetUniverse SU
+  open hasΣ ΣSU
 
-  module _ {Γ : Code} {B : El Γ → Code} (P : El (Sigma Γ B) → Code)
+  module _ {Γ : U} {B : El Γ → U} (P : El (Sigma Γ B) → U)
            (f : (γ : El Γ) (b : El (B γ)) → El (P (pairSigma γ b))) where
 
     -- extend `f` along `ηSigma`
@@ -120,7 +120,7 @@ module _ {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl} (ΣU : hasΣ U) where
 
     -- | For a code `X` with `El X ≅ T`: functions out of `Γ ▹ X` may be given on
     -- `(γ , t)` with `t : T`.
-  module _ {ℓT : Level} {T : Type ℓT} {Γ X : Code} (isoX : Iso (El X) T) (P : El (Sigma Γ (λ _ → X)) → Code)
+  module _ {ℓT : Level} {T : Type ℓT} {Γ X : U} (isoX : Iso (El X) T) (P : El (Sigma Γ (λ _ → X)) → U)
            (f : (γ : El Γ) (t : T) → El (P (pairSigma γ (Iso.inv isoX t)))) where
 
     private

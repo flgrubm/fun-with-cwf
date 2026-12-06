@@ -20,7 +20,7 @@ private
 module _ {ℓ : Level} where
   private
     IR = SetUniverseIR {ℓ}
-  open SetUniverse IR
+  open SetUniverse IR hiding (U)
 
   -- Unit
   _ : IR hasCodeFor Unit
@@ -52,32 +52,32 @@ module _ {ℓ : Level} where
 
 -- Atom hints.  `X` is opaque, so the only way in is the hint `hX`; the Σ case
 -- additionally uses it *underneath* a binder, which is what exercises `raise`.
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
-         (hasΣU : hasΣ U) (hasEqU : hasEq U)
-         {ℓX : Level} {X : Type ℓX} (hX : U hasCodeFor X)
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl)
+         (hasΣSU : hasΣ SU) (hasEqSU : hasEq SU)
+         {ℓX : Level} {X : Type ℓX} (hX : SU hasCodeFor X)
          where
 
-  _ : U hasCodeFor X
+  _ : SU hasCodeFor X
   _ = solveCode hX
 
-  _ : (a b : X) → U hasCodeFor (a ≡ b)
-  _ = λ a b → solveCode (hasEqU ◂ hX ◂ ε)
+  _ : (a b : X) → SU hasCodeFor (a ≡ b)
+  _ = λ a b → solveCode (hasEqSU ◂ hX ◂ ε)
 
-  _ : U hasCodeFor (Σ[ _ ∈ X ] X)
-  _ = solveCode (hasΣU ◂ hX ◂ ε)
+  _ : SU hasCodeFor (Σ[ _ ∈ X ] X)
+  _ = solveCode (hasΣSU ◂ hX ◂ ε)
 
-  _ : U hasCodeFor (Σ[ a ∈ X ] Σ[ b ∈ X ] (a ≡ b))
-  _ = solveCode (hasΣU ◂ hasEqU ◂ hX ◂ ε)
+  _ : SU hasCodeFor (Σ[ a ∈ X ] Σ[ b ∈ X ] (a ≡ b))
+  _ = solveCode (hasΣSU ◂ hasEqSU ◂ hX ◂ ε)
 
 -- A Π-shaped hint, instantiated against a concrete instance of its conclusion.
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
-         (hasΣU : hasΣ U)
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl)
+         (hasΣSU : hasΣ SU)
          {ℓX : Level} {X : Type ℓX} {P : X → X → Type ℓX}
-         (hX : U hasCodeFor X) (hP : ∀ x y → U hasCodeFor (P x y))
+         (hX : SU hasCodeFor X) (hP : ∀ x y → SU hasCodeFor (P x y))
          where
 
-  _ : (a : X) → U hasCodeFor (P a a)
+  _ : (a : X) → SU hasCodeFor (P a a)
   _ = λ a → solveCode (hX ◂ hP ◂ ε)
 
-  _ : U hasCodeFor (Σ[ a ∈ X ] Σ[ b ∈ X ] P a b)
-  _ = solveCode (hasΣU ◂ hX ◂ hP ◂ ε)
+  _ : SU hasCodeFor (Σ[ a ∈ X ] Σ[ b ∈ X ] P a b)
+  _ = solveCode (hasΣSU ◂ hX ◂ hP ◂ ε)

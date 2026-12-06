@@ -18,18 +18,18 @@ open import SetUniverse.Base
 -- The set universe instance for the cumulative hierarchy.  It is the
 -- universe of iterative sets transported along V ≡ V⁰.  The universe
 -- and its structure are transported as one Σ-type over the type of
--- codes, so that Code is V ℓ definitionally and hasUnitV and hasΣV are
+-- codes, so that U is V ℓ definitionally and hasUnitV and hasΣV are
 -- stated over SetUniverseV.
 module _ {ℓ : Level} where
 
   private
-    -- The fields of a set universe other than Code
+    -- The fields of a set universe other than U
     Fields : Type (ℓ-suc ℓ) → Type (ℓ-suc ℓ)
-    Fields X = isSet X × Σ[ El ∈ (X → Type ℓ) ] ((x : X) → isSet (El x))
+    Fields X = isSet X × Σ (X → Type ℓ) (λ El → (x : X) → isSet (El x))
 
     mk : (X : Type (ℓ-suc ℓ)) → Fields X → SetUniverse (ℓ-suc ℓ) ℓ
-    mk X _       .SetUniverse.Code      = X
-    mk X (s , _) .SetUniverse.isSetCode = s
+    mk X _       .SetUniverse.U      = X
+    mk X (s , _) .SetUniverse.isSetU = s
     mk X (_ , e) .SetUniverse.El        = e .fst
     mk X (_ , e) .SetUniverse.isSetEl   = e .snd
 

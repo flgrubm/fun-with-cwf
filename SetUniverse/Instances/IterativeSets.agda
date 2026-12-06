@@ -14,8 +14,8 @@ open import SetUniverse.Base
 
 module _ (ℓ : Level) where
   SetUniverseV : SetUniverse (ℓ-suc ℓ) ℓ
-  SetUniverseV .SetUniverse.Code      = V⁰
-  SetUniverseV .SetUniverse.isSetCode = isSetV⁰
+  SetUniverseV .SetUniverse.U      = V⁰
+  SetUniverseV .SetUniverse.isSetU = isSetV⁰
   SetUniverseV .SetUniverse.El        = El⁰
   SetUniverseV .SetUniverse.isSetEl   = isSetEl⁰
 

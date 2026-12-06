@@ -21,15 +21,15 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U)  where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU)  where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
-  module _ (has⊥U : has⊥ U) where
-    open has⊥ has⊥U
+  module _ (has⊥SU : has⊥ SU) where
+    open has⊥ has⊥SU
 
     private
       ⊥T : {Γ : Ctx} → Ty Γ
@@ -44,7 +44,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
       absurdTm≡ : {Γ : Ctx} {A : Ty (Γ ▹ ⊥T)} (M N : Tm (Γ ▹ ⊥T) A) → M ≡ N
       absurdTm≡ M N = makeNatTransPath (funExt λ (_ , x) → ⊥.rec (EmptyIso .Iso.fun (sndSigma x)))
 
-    Psh-⊥-structure : ⊥-Structure (Psh-CwF C U hasUnitU hasΣU)
+    Psh-⊥-structure : ⊥-Structure (Psh-CwF C SU hasUnitSU hasΣSU)
     Psh-⊥-structure .⊥-Structure.⊥Ty            = ⊥T
     Psh-⊥-structure .⊥-Structure.⊥[]Ty σ        = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-⊥-structure .⊥-Structure.q⊥ _           = absurdTm _

@@ -18,39 +18,39 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
   private abstract
     -- The empty context
-    PSH-TerminalObject : PresheafU C U
+    PSH-TerminalObject : PresheafU C SU
     PSH-TerminalObject .F-ob x = Unit
     PSH-TerminalObject .F-hom _ x = x
     PSH-TerminalObject .F-id = refl
     PSH-TerminalObject .F-seq _ _ = refl
 
-    PSH-Terminal : Terminal (PRESHEAFU C U)
+    PSH-Terminal : Terminal (PRESHEAFU C SU)
     PSH-Terminal .fst = PSH-TerminalObject
     PSH-Terminal .snd _ .fst .NatTrans.N-ob _ _ = isContrElUnit .fst
     PSH-Terminal .snd _ .fst .NatTrans.N-hom _ = refl
     PSH-Terminal .snd _ .snd η = makeNatTransPath (funExt λ I → funExt λ x → isContrElUnit .snd (N-ob η I x))
 
   -- the unit type
-  Psh-UnitType : {Γ : PresheafU C U} → Functor (∫U Γ) (UCat U)
+  Psh-UnitType : {Γ : PresheafU C SU} → Functor (∫U Γ) (UCat SU)
   Psh-UnitType = Constant _ _ Unit
 
   -- elements of A (terms) can be seen as natural transformations from the unit type to A
-  private module _ (Γ : PresheafU C U) (A : Functor (∫U Γ) (UCat U)) where
+  private module _ (Γ : PresheafU C SU) (A : Functor (∫U Γ) (UCat SU)) where
     Psh-Tm : Type (ℓ-max (ℓ-max ℓob ℓhom) ℓEl)
-    Psh-Tm = FUNCTOR (∫U Γ) (UCat U) [ Psh-UnitType , A ]
+    Psh-Tm = FUNCTOR (∫U Γ) (UCat SU) [ Psh-UnitType , A ]
     Psh-Tm-isSet : isSet (Psh-Tm)
     Psh-Tm-isSet = isSetNatTrans
 
   private
     []Tm : ∀ Γ Δ
-      → (A : Functor (∫U Γ) (UCat U))
+      → (A : Functor (∫U Γ) (UCat SU))
       → (σ : NatTrans Δ Γ)
       → Psh-Tm Γ A
       → Psh-Tm Δ (A ∘F ∫U-hom σ)
@@ -61,8 +61,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
   open CwF Psh-CwF
   Psh-CwF .CwF.⟨⟩ = PSH-Terminal
 
-  Psh-CwF .CwF.Ty Γ = Functor (∫U Γ) (UCat U)
-  Psh-CwF .CwF.isSetTy Γ = isSetFunctor isSetCode
+  Psh-CwF .CwF.Ty Γ = Functor (∫U Γ) (UCat SU)
+  Psh-CwF .CwF.isSetTy Γ = isSetFunctor isSetU
   Psh-CwF .CwF._[_]Ty A σ = A ∘F ∫U-hom σ
   Psh-CwF .CwF.[id]Ty {Γ} A =
     Functor≡
@@ -206,6 +206,6 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
                   ▷ cong (M .N-ob x) (isContrElUnit .snd u)) i)
   Psh-CwF .CwF.⟪⟫∘ σ' σ M (e , pa') = makeNatTransPath (funExt λ I → funExt λ x →
     cong (pairSigma (σ .N-ob I (σ' .N-ob I x)))
-         (ElPathP U {e = λ i → e (~ i) .F-ob (I , x)} {e' = refl}
+         (ElPathP SU {e = λ i → e (~ i) .F-ob (I , x)} {e' = refl}
                   (λ i → pa' (~ i) .N-ob (I , x) (isContrElUnit .fst))))
   Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath (funExt λ I → funExt λ x → ηSigma _)

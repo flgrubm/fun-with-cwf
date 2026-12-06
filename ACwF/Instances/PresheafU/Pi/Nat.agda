@@ -25,21 +25,21 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
   open [_]CodedCategory
-  module PiNat (hasΠU : hasΠ U) (hasEqU : hasEq U) (coded : [ U ]CodedCategory C) where
+  module PiNat (hasΠSU : hasΠ SU) (hasEqSU : hasEq SU) (coded : [ SU ]CodedCategory C) where
     -- Definitions and Restrict, re-exported: Pi.agda opens only this.
-    open PiRestrict C U hasUnitU hasΣU hasΠU hasEqU coded public
+    open PiRestrict C SU hasUnitSU hasΣSU hasΠSU hasEqSU coded public
 
     -- The Γ,A,B-fixed layer again (Restrict.agda has its own): here it carries only
     -- the reindexing of ΠTy along a context map, i.e. the two halves of Π[]Ty.
-    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat U)) (B : Functor (∫U (Γ ▹ A)) (UCat U)) where
+    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat SU)) (B : Functor (∫U (Γ ▹ A)) (UCat SU)) where
       -- Πtype and Πcode at this A and B, so they can be used unqualified below.
       open PiFam A B
 
@@ -113,11 +113,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
           -- indexed-Πcode: it is an ordinary function of (I , P , Q), so a
           -- dependent path of its arguments gives a dependent path of its
           -- output by congruence — no extra "codes are unique" argument needed.
-          ΠcodePathσ : PathP (λ i → U hasCodeFor indexed-Π (x .fst) (PPathσ x i) (B ∘F QPathσ i))
+          ΠcodePathσ : PathP (λ i → SU hasCodeFor indexed-Π (x .fst) (PPathσ x i) (B ∘F QPathσ i))
                              (Πcode (∫U-hom σ .F-ob x)) (PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x)
           ΠcodePathσ = congP₂ (λ i → indexed-Πcode (x .fst)) (PPathσ x) (congP (λ i W → B ∘F W) QPathσ)
 
-          -- Π[]Ty's F-ob clause: codes live in the constant type Code, so the
+          -- Π[]Ty's F-ob clause: codes live in the constant type U, so the
           -- interesting PathP above collapses to a plain path by projecting .fst.
           Π[]Ty-ob : Πcode (∫U-hom σ .F-ob x) .fst ≡ PiFam.Πcode (A [ σ ]Ty) (B [ σ ⁺ ]Ty) x .fst
           Π[]Ty-ob = congP (λ i z → z .fst) ΠcodePathσ
@@ -127,18 +127,18 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
     -- share the very same Jφ — it depends only on φ's underlying C-morphism, which
     -- ∫U-hom σ preserves — so the two constructions meet at a common value, exactly
     -- as restrictSeq's two routes meet (Restrict.agda), except that the meeting point
-    -- additionally has to cross the PPathσ/QPathσ bridge.  Code being a set means the *code* paths
+    -- additionally has to cross the PPathσ/QPathσ bridge.  U being a set means the *code* paths
     -- never have to be shown to agree, only the values living over them.  This block
     -- sits outside the Γ,A,B-fixed module above precisely so that it can instantiate
     -- `restrict` at both Γ,A,B and Δ,Aσ,Bσ.
-    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat U)) (B : Functor (∫U (Γ ▹ A)) (UCat U))
+    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat SU)) (B : Functor (∫U (Γ ▹ A)) (UCat SU))
              (σ : Δ ⟶ Γ) {x y : ∫U Δ .ob} (φ : ∫U Δ [ x , y ]) where
       -- Every statement below compares a Γ-side construction with its Δ-side
       -- counterpart, so both sides are named up front: spelled out inline they run
       -- to three lines apiece and bury the content.
-      Aσ : Functor (∫U Δ) (UCat U)
+      Aσ : Functor (∫U Δ) (UCat SU)
       Aσ = A [ σ ]Ty
-      Bσ : Functor (∫U (Δ ▹ Aσ)) (UCat U)
+      Bσ : Functor (∫U (Δ ▹ Aσ)) (UCat SU)
       Bσ = B [ σ ⁺ ]Ty
       module atΓ = PiFam A B
       module atΔ = PiFam Aσ Bσ
@@ -159,7 +159,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
 
       -- The crux, pointwise.  Both routes factor through a shared value at
       -- s'' = Jφ .F-ob s: the Γ-side reaches it by restrictβ at Γ, the Δ-side by
-      -- restrictβ at Δ, and the two are bridged by decodePathσ (crossP below).  Code
+      -- restrictβ at Δ, and the two are bridged by decodePathσ (crossP below).  U
       -- being a set, the code-path each PathP is stated over is freely swapped by
       -- ElPathP once the endpoints agree, exactly as in restrictSeq (Restrict.agda).
       restrictNatσData : (e : El (atΓ.Πcode xΓ .fst)) (s : Fib (y .fst) .ob)
@@ -169,7 +169,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
                 (restrict A B φΓ (atΓ.Πcode xΓ .snd .fst e) .fst s a₀)
                 (restrict Aσ Bσ φ
                   (atΔ.Πcode x .snd .fst (subst El (Π[]Ty-ob A B σ x) e)) .fst s a₁)
-      restrictNatσData e s {a₀} {a₁} aP = ElPathP U
+      restrictNatσData e s {a₀} {a₁} aP = ElPathP SU
         (compPathP' {B = El} (compPathP' {B = El} (symP restrictβΓpiece) crossP) restrictβΔpiece)
         where
           s'' : Fib (x .fst) .ob
@@ -192,7 +192,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
 
           -- and a₀'' connected to the given a₁, across Δ's own PPath
           pconn : PathP (λ i → El (PPath Aσ Bσ φ i .F-ob s)) a₀'' a₁
-          pconn = ElPathP U
+          pconn = ElPathP SU
             (compPathP' {B = El} (compPathP' {B = El} (symP a₀''P) a₀'P) aP)
 
           crossP : PathP (λ i → El ((B ∘F QPathσ A B σ x i) .F-ob (s'' , a₀''P i)))
@@ -229,7 +229,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
         congP₂ (λ i g d → invEq (g .snd) d) (ΠcodePathσ A B σ y) (restrictNatσ e0)
 
       -- Π[]Ty's F-hom clause.  funExtDep needs the general case, but any two paths
-      -- connecting e0 to e1 over Π[]Ty-ob agree with `subst`'s (Code is a set —
+      -- connecting e0 to e1 over Π[]Ty-ob agree with `subst`'s (U is a set —
       -- ElPathP's idiom, lifted to a whole function), so the general case is the
       -- canonical one transported along fromPathP.
       --

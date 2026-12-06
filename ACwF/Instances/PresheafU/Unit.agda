@@ -20,15 +20,15 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
-  Psh-Unit-structure : Unit-Structure (Psh-CwF C U hasUnitU hasΣU)
-  Psh-Unit-structure .Unit-Structure.UnitTy                         = Psh-UnitType C U hasUnitU hasΣU
+  Psh-Unit-structure : Unit-Structure (Psh-CwF C SU hasUnitSU hasΣSU)
+  Psh-Unit-structure .Unit-Structure.UnitTy                         = Psh-UnitType C SU hasUnitSU hasΣSU
   Psh-Unit-structure .Unit-Structure.Unit[]Ty _                     = Functor≡ (λ _ → refl) (λ _ → refl)
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.fun _           = tt
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-ob _ _ = isContrElUnit .fst

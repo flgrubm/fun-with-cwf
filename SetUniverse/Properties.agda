@@ -64,7 +64,7 @@ module _
 
   _hasCodeForUnit : hasUnit SU → SU hasCodeFor Unit
   _hasCodeForUnit hasUnitSU .fst = hasUnitSU .TUnit
-  _hasCodeForUnit hasUnitSU .snd = isContr→≃Unit (hasUnitSU .isContrElUnit)
+  _hasCodeForUnit hasUnitSU .snd = isContr→≃Unit (isContrElUnit hasUnitSU)
 
   _hasCodeForΠ : {A : Type ℓ} {B : A → Type ℓ'}
     → hasΠ SU

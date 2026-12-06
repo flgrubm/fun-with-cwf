@@ -30,11 +30,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
     open hasEq hasEqSU
     private
       ttU = isContrElUnit .fst
-      isPropElEq : ∀ A a b → isProp (El (Eq A a b))
+      isPropElEq : ∀ A a b → isProp (El (EqU A a b))
       isPropElEq A a b = isOfHLevelRetractFromIso 1 (EqIso A a b) (isSetEl A a b)
 
     Psh-EqTy : {Γ : Ctx} (A : Ty Γ) → Tm Γ A → Tm Γ A → Ty Γ
-    Psh-EqTy A a b .F-ob ρ    = Eq (A .F-ob ρ) (a .N-ob ρ ttU) (b .N-ob ρ ttU)
+    Psh-EqTy A a b .F-ob ρ    = EqU (A .F-ob ρ) (a .N-ob ρ ttU) (b .N-ob ρ ttU)
     Psh-EqTy A a b .F-hom f e = eqIntro
       (funExt⁻ (a .N-hom f) ttU
       ∙∙ cong (A .F-hom f) (eqElim e)

@@ -20,14 +20,14 @@ module _ where
   SetUniverseℕ .isSetEl n = isSetFin {k = n}
 
   hasUnitℕ : hasUnit SetUniverseℕ
-  hasUnitℕ .hasUnit.Unit    = 1
+  hasUnitℕ .hasUnit.UnitU   = 1
   hasUnitℕ .hasUnit.UnitIso = isContr→Iso isContrSumFin1 isContrUnit*
 
   hasΣℕ : hasΣ SetUniverseℕ
-  hasΣℕ .hasΣ.Sigma _      = totalSum
+  hasΣℕ .hasΣ.SigmaU _     = totalSum
   hasΣℕ .hasΣ.SigmaIso _ _ = equivToIso (invEquiv (SumFinΣ≃ _ _))
 
 
   hasΠℕ : hasΠ SetUniverseℕ
-  hasΠℕ .hasΠ.Pi _      = totalProd
+  hasΠℕ .hasΠ.PiU _     = totalProd
   hasΠℕ .hasΠ.PiIso _ _ = equivToIso (invEquiv (SumFinΠ≃ _ _))

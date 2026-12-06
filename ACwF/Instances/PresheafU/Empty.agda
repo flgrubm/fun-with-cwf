@@ -33,7 +33,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
 
     private
       ⊥T : {Γ : Ctx} → Ty Γ
-      ⊥T = Constant _ _ Empty
+      ⊥T = Constant _ _ EmptyU
 
       -- terms over a context extended by ⊥: there is one of every type...
       absurdTm : {Γ : Ctx} (A : Ty (Γ ▹ ⊥T)) → Tm (Γ ▹ ⊥T) A

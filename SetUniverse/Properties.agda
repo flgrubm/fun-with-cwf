@@ -48,7 +48,7 @@ module _
   where
   open SetUniverse SU
   open hasΣ
-  open hasUnit renaming (Unit to TUnit)
+  open hasUnit
   open hasΠ
   open hasEq
 
@@ -57,13 +57,13 @@ module _
     → SU hasCodeFor A
     → (∀ x → SU hasCodeFor (B x))
     → SU hasCodeFor (Σ A B)
-  _hasCodeForΣ hasΣSU codeForA codeForB .fst = hasΣSU .Sigma (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
+  _hasCodeForΣ hasΣSU codeForA codeForB .fst = hasΣSU .SigmaU (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
   _hasCodeForΣ hasΣSU codeForA codeForB .snd =
        isoToEquiv (hasΣSU .SigmaIso _ _)
     ∙ₑ Σ-cong-equiv (codeForA .snd) (λ a → codeForB _ .snd)
 
   _hasCodeForUnit : hasUnit SU → SU hasCodeFor Unit
-  _hasCodeForUnit hasUnitSU .fst = hasUnitSU .TUnit
+  _hasCodeForUnit hasUnitSU .fst = hasUnitSU .UnitU
   _hasCodeForUnit hasUnitSU .snd = isContr→≃Unit (isContrElUnit hasUnitSU)
 
   _hasCodeForΠ : {A : Type ℓ} {B : A → Type ℓ'}
@@ -71,7 +71,7 @@ module _
     → SU hasCodeFor A
     → (∀ x → SU hasCodeFor (B x))
     → SU hasCodeFor ((x : A) → B x)
-  _hasCodeForΠ hasΠSU codeForA codeForB .fst = hasΠSU .Pi (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
+  _hasCodeForΠ hasΠSU codeForA codeForB .fst = hasΠSU .PiU (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
   _hasCodeForΠ hasΠSU codeForA codeForB .snd =
        isoToEquiv (hasΠSU .PiIso _ _ )
     ∙ₑ equivΠ (codeForA .snd) (λ a → codeForB _ .snd)
@@ -80,7 +80,7 @@ module _
     → hasEq SU
     → SU hasCodeFor A
     → SU hasCodeFor (a ≡ b)
-  _hasCodeForEq a b hasEqSU codeForA .fst = hasEqSU .Eq (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
+  _hasCodeForEq a b hasEqSU codeForA .fst = hasEqSU .EqU (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
   _hasCodeForEq a b hasEqSU codeForA .snd =
        isoToEquiv (hasEqSU .EqIso _ _ _)
     ∙ₑ invEquiv (congEquiv (invEquiv (codeForA .snd)))
@@ -95,15 +95,15 @@ module _ {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl} (ΣSU : hasΣ SU) wh
   open SetUniverse SU
   open hasΣ ΣSU
 
-  module _ {Γ : U} {B : El Γ → U} (P : El (Sigma Γ B) → U)
+  module _ {Γ : U} {B : El Γ → U} (P : El (SigmaU Γ B) → U)
            (f : (γ : El Γ) (b : El (B γ)) → El (P (pairSigma γ b))) where
 
     -- extend `f` along `ηSigma`
-    extΣ : (s : El (Sigma Γ B)) → El (P s)
+    extΣ : (s : El (SigmaU Γ B)) → El (P s)
     extΣ s = subst (λ x → El (P x)) (ηSigma s) (f (fstSigma s) (sndSigma s))
 
     -- at any pair, the extension is `f`
-    extΣ-pair : (γ : El Γ) (b : El (B γ)) {s : El (Sigma Γ B)} (π : pairSigma γ b ≡ s)
+    extΣ-pair : (γ : El Γ) (b : El (B γ)) {s : El (SigmaU Γ B)} (π : pairSigma γ b ≡ s)
               → PathP (λ i → El (P (π i))) (f γ b) (extΣ s)
     extΣ-pair γ b = J (λ s π → PathP (λ i → El (P (π i))) (f γ b) (extΣ s)) base
       where
@@ -120,7 +120,7 @@ module _ {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl} (ΣSU : hasΣ SU) wh
 
     -- | For a code `X` with `El X ≅ T`: functions out of `Γ ▹ X` may be given on
     -- `(γ , t)` with `t : T`.
-  module _ {ℓT : Level} {T : Type ℓT} {Γ X : U} (isoX : Iso (El X) T) (P : El (Sigma Γ (λ _ → X)) → U)
+  module _ {ℓT : Level} {T : Type ℓT} {Γ X : U} (isoX : Iso (El X) T) (P : El (SigmaU Γ (λ _ → X)) → U)
            (f : (γ : El Γ) (t : T) → El (P (pairSigma γ (Iso.inv isoX t)))) where
 
     private
@@ -134,10 +134,10 @@ module _ {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl} (ΣSU : hasΣ SU) wh
                               (isSetEl _ _ _ (cong (Iso.inv isoX) (Iso.sec isoX t)) (Iso.ret isoX (Iso.inv isoX t)))
                               (λ i → f γ (Iso.sec isoX t i))))
 
-    extIso : (s : El (Sigma Γ (λ _ → X))) → El (P s)
+    extIso : (s : El (SigmaU Γ (λ _ → X))) → El (P s)
     extIso = extΣ P onIso
 
     -- at any `(γ , inv t)`, the extension is `f γ t`
-    extIso-c : (γ : El Γ) (t : T) {s : El (Sigma Γ (λ _ → X))} (π : pairSigma γ (Iso.inv isoX t) ≡ s)
+    extIso-c : (γ : El Γ) (t : T) {s : El (SigmaU Γ (λ _ → X))} (π : pairSigma γ (Iso.inv isoX t) ≡ s)
              → PathP (λ i → El (P (π i))) (f γ t) (extIso s)
     extIso-c γ t π = onIso-c γ t ◁ extΣ-pair P onIso γ (Iso.inv isoX t) π

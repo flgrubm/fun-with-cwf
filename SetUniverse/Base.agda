@@ -6,7 +6,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit hiding (Unit)
+open import Cubical.Data.Unit
 
 -- A "set universe" is a set U of codes with a decoding function
 -- El into h-sets: a Tarski-style universe of sets in the sense of
@@ -29,31 +29,31 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
   record hasUnit : Type (ℓ-max ℓU ℓEl) where
     field
-      Unit    : U
-      UnitIso : Iso (El Unit) (Unit* {ℓEl})
+      UnitU   : U
+      UnitIso : Iso (El UnitU) (Unit* {ℓEl})
 
-    isContrElUnit : isContr (El Unit)
+    isContrElUnit : isContr (El UnitU)
     isContrElUnit = isOfHLevelRetractFromIso 0 UnitIso isContrUnit*
 
-    ElUnit≡Unit* : El Unit ≡ Unit*
+    ElUnit≡Unit* : El UnitU ≡ Unit*
     ElUnit≡Unit* = isContr→≡Unit* isContrElUnit
 
   record hasΣ : Type (ℓ-max ℓU ℓEl) where
     field
-      Sigma    : (A : U) → (El A → U) → U
+      SigmaU   : (A : U) → (El A → U) → U
       SigmaIso : (A : U) (B : El A → U)
-               → Iso (El (Sigma A B)) (Σ[ x ∈ El A ] El (B x))
+               → Iso (El (SigmaU A B)) (Σ[ x ∈ El A ] El (B x))
 
-    fstSigma : {A : U} {B : El A → U} → El (Sigma A B) → El A
+    fstSigma : {A : U} {B : El A → U} → El (SigmaU A B) → El A
     fstSigma p = SigmaIso _ _ .fun p .fst
 
-    sndSigma : {A : U} {B : El A → U} (p : El (Sigma A B)) → El (B (fstSigma p))
+    sndSigma : {A : U} {B : El A → U} (p : El (SigmaU A B)) → El (B (fstSigma p))
     sndSigma p = SigmaIso _ _ .fun p .snd
 
-    pairSigma : {A : U} {B : El A → U} (x : El A) (y : El (B x)) → El (Sigma A B)
+    pairSigma : {A : U} {B : El A → U} (x : El A) (y : El (B x)) → El (SigmaU A B)
     pairSigma x y = SigmaIso _ _ .inv (x , y)
 
-    ηSigma : {A : U} {B : El A → U} (p : El (Sigma A B))
+    ηSigma : {A : U} {B : El A → U} (p : El (SigmaU A B))
          → pairSigma (fstSigma p) (sndSigma p) ≡ p
     ηSigma p = SigmaIso _ _ .ret p
 
@@ -65,7 +65,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
                → PathP (λ i → El (B (fstPairSigma {B = B} x y i))) (sndSigma (pairSigma {B = B} x y)) y
     sndPairSigma x y = cong snd (SigmaIso _ _ .sec (x , y))
 
-    SigmaPathP : ∀ {A} {B} → {x y : El (Sigma A B)}
+    SigmaPathP : ∀ {A} {B} → {x y : El (SigmaU A B)}
                  (fst≡ : fstSigma x ≡ fstSigma y)
                → PathP (λ i → El (B (fst≡ i))) (sndSigma x) (sndSigma y) → x ≡ y
     SigmaPathP {x = x} {y = y} fst≡ snd≡ =
@@ -73,48 +73,47 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
   record hasΠ : Type (ℓ-max ℓU ℓEl) where
     field
-      Pi : (A : U) (B : El A → U) → U
+      PiU : (A : U) (B : El A → U) → U
       PiIso : (A : U) (B : El A → U)
-            → Iso (El (Pi A B)) ((x : El A) → El (B x))
+            → Iso (El (PiU A B)) ((x : El A) → El (B x))
 
-    appPi : {A : U} {B : El A → U} (f : El (Pi A B)) (x : El A) → El (B x)
+    appPi : {A : U} {B : El A → U} (f : El (PiU A B)) (x : El A) → El (B x)
     appPi = PiIso _ _ .fun
 
-    lamPi : {A : U} {B : El A → U} → ((x : El A) → El (B x)) → El (Pi A B)
+    lamPi : {A : U} {B : El A → U} → ((x : El A) → El (B x)) → El (PiU A B)
     lamPi = PiIso _ _ .inv
 
     βPi : {A : U} {B : El A → U} (f : (x : El A) → El (B x)) → appPi (lamPi f) ≡ f
     βPi = PiIso _ _ .sec
 
-    ηPi : {A : U} {B : El A → U} (f : El (Pi A B)) → lamPi (appPi f) ≡ f
+    ηPi : {A : U} {B : El A → U} (f : El (PiU A B)) → lamPi (appPi f) ≡ f
     ηPi = PiIso _ _ .ret
 
   record hasEq : Type (ℓ-max ℓU ℓEl) where
     field
-      Eq : (A : U) → (a b : El A) → U
-      EqIso : ∀ A a b → Iso (El (Eq A a b)) (a ≡ b)
+      EqU : (A : U) → (a b : El A) → U
+      EqIso : ∀ A a b → Iso (El (EqU A a b)) (a ≡ b)
 
-    eqIntro : ∀ {A} {a} {b} → a ≡ b → El (Eq A a b)
+    eqIntro : ∀ {A} {a} {b} → a ≡ b → El (EqU A a b)
     eqIntro = EqIso _ _ _ .Iso.inv
 
-    eqElim : ∀ {A} {a} {b} → El (Eq A a b) → a ≡ b
+    eqElim : ∀ {A} {a} {b} → El (EqU A a b) → a ≡ b
     eqElim = EqIso _ _ _ .Iso.fun
 
   open import Cubical.Data.Nat
   record hasℕ : Type (ℓ-max ℓU ℓEl) where
     field
-      Nat : U
-      NatIso : Iso (El Nat) ℕ
+      NatU : U
+      NatIso : Iso (El NatU) ℕ
 
   open import Cubical.Data.Empty
   record has⊥ : Type (ℓ-max ℓU ℓEl) where
     field
-      Empty : U
-      EmptyIso : Iso (El Empty) ⊥
+      EmptyU : U
+      EmptyIso : Iso (El EmptyU) ⊥
 
   open import Cubical.Data.Bool
   record hasBool : Type (ℓ-max ℓU ℓEl) where
     field
-      -- named like this to avoid clashing with Bool, I'm open to name suggestions
-      Boo : U
-      BooIso : Iso (El Boo) Bool
+      BoolU   : U
+      BoolIso : Iso (El BoolU) Bool

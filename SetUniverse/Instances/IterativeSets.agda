@@ -20,18 +20,18 @@ module _ (ℓ : Level) where
   SetUniverseV .SetUniverse.isSetEl   = isSetEl⁰
 
   hasUnitV : hasUnit SetUniverseV
-  hasUnitV .hasUnit.Unit    = unit⁰
+  hasUnitV .hasUnit.UnitU   = unit⁰
   hasUnitV .hasUnit.UnitIso = idIso
 
   hasΣV : hasΣ SetUniverseV
-  hasΣV .hasΣ.Sigma        = Σ⁰
+  hasΣV .hasΣ.SigmaU       = Σ⁰
   hasΣV .hasΣ.SigmaIso _ _ = idIso
 
 
   hasΠV : hasΠ SetUniverseV
-  hasΠV .hasΠ.Pi        = Π⁰
+  hasΠV .hasΠ.PiU       = Π⁰
   hasΠV .hasΠ.PiIso _ _ = idIso
 
   hasEqV : hasEq SetUniverseV
-  hasEqV .hasEq.Eq          = Id⁰
+  hasEqV .hasEq.EqU         = Id⁰
   hasEqV .hasEq.EqIso _ _ _ = idIso

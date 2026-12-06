@@ -126,16 +126,20 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
     -- The witness that (Γ ▹ A) ⟪ n .fst ⟫ transports a pairSigma along n.  Used both
     -- by κ▹ and by the path WPath below, which is κ▹ reindexed along PPath.
-    ▹witness : ∀ Γ (A : Functor (∫U Γ) (UCat TU)) {Iρ I'ρ' : ∫U Γ .ob}
-               (n : ∫U Γ [ Iρ , I'ρ' ]) (v : El (A .F-ob Iρ)) (w : El (A .F-ob I'ρ'))
-             → A .F-hom n v ≡ w
-             → (Γ ▹ A) .F-hom (n .fst) (pairSigma (Iρ .snd) v) ≡ pairSigma (I'ρ' .snd) w
-    ▹witness Γ A {Iρ} {I'ρ'@(I' , ρ')} n v w p =
-      cong₂ pairSigma
-        (cong (Γ .F-hom (n .fst)) (fstPairSigma _ _) ∙ n .snd)
-        (compPathP' {B = λ z → El (A .F-ob (I' , z))}
-          (congP (λ i z → A .F-hom (n .fst , refl) z) (sndPairSigma _ _))
-          ((λ i → F-hom-PathP A (n .fst , refl) n refl (ΣPathP (refl , n .snd)) refl i v) ▷ p))
+    --
+    -- Opaque, like ∫U-hom-witness (Utils/TarskiPresheaf.agda): it is an equation
+    -- in a set, and unfolding it to compare two morphisms of ∫U (Γ ▹ A) is slow.
+    opaque
+      ▹witness : ∀ Γ (A : Functor (∫U Γ) (UCat TU)) {Iρ I'ρ' : ∫U Γ .ob}
+                 (n : ∫U Γ [ Iρ , I'ρ' ]) (v : El (A .F-ob Iρ)) (w : El (A .F-ob I'ρ'))
+               → A .F-hom n v ≡ w
+               → (Γ ▹ A) .F-hom (n .fst) (pairSigma (Iρ .snd) v) ≡ pairSigma (I'ρ' .snd) w
+      ▹witness Γ A {Iρ} {I'ρ'@(I' , ρ')} n v w p =
+        cong₂ pairSigma
+          (cong (Γ .F-hom (n .fst)) (fstPairSigma _ _) ∙ n .snd)
+          (compPathP' {B = λ z → El (A .F-ob (I' , z))}
+            (congP (λ i z → A .F-hom (n .fst , refl) z) (sndPairSigma _ _))
+            ((λ i → F-hom-PathP A (n .fst , refl) n refl (ΣPathP (refl , n .snd)) refl i v) ▷ p))
 
     κ▹ : ∀ Γ A → Functor (∫U (A ∘F κ Γ)) (∫U (Γ ▹ A))
     κ▹ Γ A .F-ob (((I , ρ) , sliceob {J} f) , a) = J , pairSigma (Γ .F-hom f ρ) a
@@ -146,6 +150,29 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     ∫ι  : ∀ {Γ} (Iρ : ∫U Γ .ob) (R : PresheafU (Idx Γ) TU)
       → Functor (∫U (R ∘F ι Iρ)) (∫U R)
     ∫ι Iρ R = ∫U-base (ι Iρ) R
+
+    -- The type of indexed Πs and its code, stated on the *data* that they depend
+    -- on: the actions of P and Q on objects and morphisms, not the functors.
+    -- The code is opaque.  Nothing below uses what it is, only that it is a
+    -- function of this data, and unfolding it was the cost of the whole Π
+    -- construction: it is a large term, and Π[]Ty compares it with itself at two
+    -- contexts.  It takes the actions rather than the functors because functors
+    -- have no η: `(B ∘F F) ∘F G` and `B ∘F (F ∘F G)` are different functors with
+    -- the same actions, and Π[]Ty (Nat.agda) needs their codes to agree on the
+    -- nose.
+    module _ (I : C .ob) (Pob : Fib I .ob → U)
+             (Phom : {s t : Fib I .ob} → Fib I [ t , s ] → El (Pob s) → El (Pob t))
+             (Qob : (s : Fib I .ob) → El (Pob s) → U)
+             (Qhom : {s t : Fib I .ob} (m : Fib I [ t , s ]) (a : El (Pob s))
+                   → El (Qob s a) → El (Qob t (Phom m a))) where
+      rawΠ : Type _
+      rawΠ = Σ[ w ∈ ((s : Fib I .ob) (a : El (Pob s)) → El (Qob s a)) ]
+               ((s t : Fib I .ob) (m : Fib I [ t , s ]) (a : El (Pob s))
+                 → Qhom m a (w s a) ≡ w t (Phom m a))
+
+      opaque
+        rawΠcode : TU hasCodeFor rawΠ
+        rawΠcode = solveCode (sliceObCode I ◂ sliceHomCode I ◂ hasSigmaTU ◂ hasPiTU ◂ hasEqTU ◂ ε)
 
     module _ (I : C .ob) (P : PresheafU (Fib I) TU) (Q : Functor (∫U P) (UCat TU)) where
       indexed-Πdata : Type _
@@ -167,7 +194,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       indexed-Π≡ = Σ≡Prop isProp-indexed-Πnat
 
       indexed-Πcode : TU hasCodeFor indexed-Π
-      indexed-Πcode = solveCode (sliceObCode I ◂ sliceHomCode I ◂ hasSigmaTU ◂ hasPiTU ◂ hasEqTU ◂ ε)
+      indexed-Πcode = rawΠcode I (P .F-ob) (P .F-hom)
+                        (λ s a → Q .F-ob (s , a)) (λ m a → Q .F-hom (m , refl))
 
     -- Dependent version of indexed-Π≡, for comparing indexed-Πs over genuinely
     -- different (P , Q) — needed by Π[]Ty (Pi.agda), which relates indexed-Πs

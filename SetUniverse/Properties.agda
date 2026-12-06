@@ -1,4 +1,4 @@
-module TarskiUniverse.Properties where
+module SetUniverse.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -9,16 +9,16 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 open import Cubical.Categories.Category
 
-open import TarskiUniverse.Base
+open import SetUniverse.Base
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
 
   open Category
-  open BareTarskiUniverse TU
+  open BareSetUniverse 𝒰
 
   -- U is a set, so a path of elements may be reindexed onto any other path of
   -- codes with the same endpoints.  `e` and `e'` are inferable (from the
-  -- argument and from the goal), but `TU` is not — `El TU` is a stuck
+  -- argument and from the goal), but `𝒰` is not — `El 𝒰` is a stuck
   -- projection — so it is the one explicit argument.
   ElPathP : {c c' : U} {e e' : c ≡ c'} {x : El c} {y : El c'}
     → PathP (λ i → El (e i)) x y
@@ -37,63 +37,63 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
 
 private variable ℓ ℓ' : Level
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareTarskiUniverse ℓEl U) where
-  open BareTarskiUniverse Univ
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareSetUniverse ℓEl U) where
+  open BareSetUniverse Univ
   _hasCodeFor_ : {ℓ : Level} → Type ℓ → Type (ℓ-max (ℓ-max ℓU ℓEl) ℓ)
   _hasCodeFor_ X = Σ U λ x → El x ≃ X
   infixl 50 _hasCodeFor_
 
 module _
-  {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U)
+  {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U)
   where
-  open BareTarskiUniverse TU
-  open hasSigma
+  open BareSetUniverse 𝒰
+  open hasΣ
   open hasUnit renaming (Unit to TUnit)
-  open hasPi
+  open hasΠ
   open hasEq
 
   _hasCodeForΣ : {A : Type ℓ} {B : A → Type ℓ'}
-    → hasSigma TU
-    → TU hasCodeFor A
-    → (∀ x → TU hasCodeFor (B x))
-    → TU hasCodeFor (Σ A B)
-  _hasCodeForΣ hasSigmaTU codeForA codeForB .fst = hasSigmaTU .Sigma (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
-  _hasCodeForΣ hasSigmaTU codeForA codeForB .snd =
-       isoToEquiv (hasSigmaTU .SigmaIso _ _)
+    → hasΣ 𝒰
+    → 𝒰 hasCodeFor A
+    → (∀ x → 𝒰 hasCodeFor (B x))
+    → 𝒰 hasCodeFor (Σ A B)
+  _hasCodeForΣ hasΣ𝒰 codeForA codeForB .fst = hasΣ𝒰 .Sigma (codeForA .fst) (λ a → codeForB (codeForA .snd .fst a) .fst)
+  _hasCodeForΣ hasΣ𝒰 codeForA codeForB .snd =
+       isoToEquiv (hasΣ𝒰 .SigmaIso _ _)
     ∙ₑ Σ-cong-equiv (codeForA .snd) (λ a → codeForB _ .snd)
 
-  _hasCodeForUnit : hasUnit TU → TU hasCodeFor Unit
-  _hasCodeForUnit hasUnitTU .fst = hasUnitTU .TUnit
-  _hasCodeForUnit hasUnitTU .snd = isContr→≃Unit (hasUnitTU .isContrElUnit)
+  _hasCodeForUnit : hasUnit 𝒰 → 𝒰 hasCodeFor Unit
+  _hasCodeForUnit hasUnit𝒰 .fst = hasUnit𝒰 .TUnit
+  _hasCodeForUnit hasUnit𝒰 .snd = isContr→≃Unit (hasUnit𝒰 .isContrElUnit)
 
   _hasCodeForΠ : {A : Type ℓ} {B : A → Type ℓ'}
-    → hasPi TU
-    → TU hasCodeFor A
-    → (∀ x → TU hasCodeFor (B x))
-    → TU hasCodeFor ((x : A) → B x)
-  _hasCodeForΠ hasPiTU codeForA codeForB .fst = hasPiTU .Pi (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
-  _hasCodeForΠ hasPiTU codeForA codeForB .snd =
-       isoToEquiv (hasPiTU .PiIso _ _ )
+    → hasΠ 𝒰
+    → 𝒰 hasCodeFor A
+    → (∀ x → 𝒰 hasCodeFor (B x))
+    → 𝒰 hasCodeFor ((x : A) → B x)
+  _hasCodeForΠ hasΠ𝒰 codeForA codeForB .fst = hasΠ𝒰 .Pi (codeForA .fst) λ a → codeForB (codeForA .snd .fst a) .fst
+  _hasCodeForΠ hasΠ𝒰 codeForA codeForB .snd =
+       isoToEquiv (hasΠ𝒰 .PiIso _ _ )
     ∙ₑ equivΠ (codeForA .snd) (λ a → codeForB _ .snd)
 
   _hasCodeForEq : {A : Type ℓ} (a b : A)
-    → hasEq TU
-    → TU hasCodeFor A
-    → TU hasCodeFor (a ≡ b)
-  _hasCodeForEq a b hasEqTU codeForA .fst = hasEqTU .Eq (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
-  _hasCodeForEq a b hasEqTU codeForA .snd =
-       isoToEquiv (hasEqTU .EqIso _ _ _)
+    → hasEq 𝒰
+    → 𝒰 hasCodeFor A
+    → 𝒰 hasCodeFor (a ≡ b)
+  _hasCodeForEq a b hasEq𝒰 codeForA .fst = hasEq𝒰 .Eq (codeForA .fst) (invEq (codeForA .snd) a) (invEq (codeForA .snd) b)
+  _hasCodeForEq a b hasEq𝒰 codeForA .snd =
+       isoToEquiv (hasEq𝒰 .EqIso _ _ _)
     ∙ₑ invEquiv (congEquiv (invEquiv (codeForA .snd)))
 
-  _hasCodeForEl : {a : U} → TU hasCodeFor (El a)
+  _hasCodeForEl : {a : U} → 𝒰 hasCodeFor (El a)
   _hasCodeForEl {a} .fst = a
   _hasCodeForEl {a} .snd = idEquiv _
 
 -- | Dependent functions out of `Sigma`: it suffices to give them on pairs.
-module _ {ℓU ℓEl : Level} {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U} (SigmaTU : hasSigma TU) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} (SigmaTU : hasΣ 𝒰) where
 
-  open BareTarskiUniverse TU
-  open hasSigma SigmaTU
+  open BareSetUniverse 𝒰
+  open hasΣ SigmaTU
 
   module _ {Γ : U} {B : El Γ → U} (P : El (Sigma Γ B) → U)
            (f : (γ : El Γ) (b : El (B γ)) → El (P (pairSigma γ b))) where

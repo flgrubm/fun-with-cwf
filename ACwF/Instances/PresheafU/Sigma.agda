@@ -1,5 +1,5 @@
 {-# OPTIONS --lossy-unification #-}
-module ACwF.Instances.TarskiPresheaf.Sigma where
+module ACwF.Instances.PresheafU.Sigma where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -9,20 +9,20 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
-open import Utils.TarskiPresheaf
+open import SetUniverse.Base
+open import SetUniverse.Properties
+open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Sigma
-open import ACwF.Instances.TarskiPresheaf.Base
+open import ACwF.Instances.PresheafU.Base
 
 open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
-  open TarskiUniverse Univ
-  open Algebraic (PRESHEAFU C TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
+  open SetUniverse Univ
+  open Algebraic (PRESHEAFU C 𝒰)
   open CwF (Psh-CwF C Univ)
 
   -- The CwF of presheaves has a Σ-structure. It is defined pointwise using the
@@ -166,5 +166,5 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                     (o .fst , (_⁺ {A = A} σ) .N-ob (o .fst) (pairSigma (o .snd) v))
         bobj v = ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (o .fst)) (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _)))
         sndPath : PathP (λ j → El (B .F-ob (bobj av j))) (bσ .N-ob o u) (b' .N-ob o u)
-        sndPath = ElPathP TU cand
+        sndPath = ElPathP 𝒰 cand
       in congP (λ j z → pairSigma {B = λ v → B .F-ob (bobj v j)} av z) sndPath i)

@@ -1,4 +1,4 @@
-module ACwF.Instances.TarskiUniverse where
+module ACwF.Instances.SetUniverse where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -24,23 +24,23 @@ open import ACwF.Empty
 open import ACwF.Nat
 open import ACwF.Bool
 
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
+open import SetUniverse.Base
+open import SetUniverse.Properties
 
 open import Agda.Builtin.Unit
 
 open Iso
 open Category
 
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
 
   open Algebraic
-  open TarskiUniverse Univ
+  open SetUniverse Univ
 
   module _ where
     open CwF
 
-    UCwF : CwF (UCat TU) (ℓ-max ℓU ℓEl) ℓEl
+    UCwF : CwF (UCat 𝒰) (ℓ-max ℓU ℓEl) ℓEl
     UCwF .⟨⟩ .fst          = Unit
     UCwF .⟨⟩ .snd _ .fst _ = isContrElUnit .fst
     UCwF .⟨⟩ .snd Γ .snd σ = funExt (λ x → isContrElUnit .snd (σ x))
@@ -71,7 +71,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     UCwF .p⟪⟫ σ a          = funExt λ x → fstPairSigma _ _
     UCwF .q⟪⟫ {A = A} σ a  = (funExt λ x → cong A (fstPairSigma _ _)) , (funExt λ x → sndPairSigma _ _)
     UCwF .⟪⟫∘ σ' σ a (e , pa') i x =
-      pairSigma (σ (σ' x)) (ElPathP TU {e = λ j → e j x} {e' = refl} (λ j → pa' j x) (~ i))
+      pairSigma (σ (σ' x)) (ElPathP 𝒰 {e = λ j → e j x} {e' = refl} (λ j → pa' j x) (~ i))
     UCwF .⟪p,q⟫ A          = funExt λ x → ηSigma _
 
   module U-Σ
@@ -98,12 +98,12 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Σ-Structure .Σ-Structure.pair[]Tm {A = A} {B} a b σ (_ , pb') =
       Σ[]TyU A B σ ,
       funExt λ x → congP (λ _ z → uncurry pairSigma (a (σ x) , z))
-                         (ElPathP TU {e' = cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma x (a (σ x)))))
+                         (ElPathP 𝒰 {e' = cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma x (a (σ x)))))
                                                                    (symP (sndPairSigma x (a (σ x)))))}
                                      (funExt⁻ pb' x))
 
-  module U-Π (TU-Pi : hasPi TU) where
-    open hasPi TU-Pi
+  module U-Π (𝒰-Π : hasΠ 𝒰) where
+    open hasΠ 𝒰-Π
     open Algebraic
     open CwF UCwF
 
@@ -131,8 +131,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
         (λ y → M (pairSigma (σ (fstPairSigma x y (~ i)))
                             (sndPairSigma {B = A [ σ ]Ty} x y (~ i))))
 
-  module U-Eq (TU-Eq : hasEq TU) where
-    open hasEq TU-Eq
+  module U-Eq (𝒰-Eq : hasEq 𝒰) where
+    open hasEq 𝒰-Eq
     open Algebraic
     open CwF UCwF
 
@@ -145,8 +145,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       a ≡ b                                  ∎Iso
     U-Eq-Structure .Eq-Structure.eqIntro[]Tm _ _ = refl , refl
 
-  module U-⊥ (hasEmptyTU : hasEmpty TU) where
-    open hasEmpty hasEmptyTU
+  module U-⊥ (has⊥𝒰 : has⊥ 𝒰) where
+    open has⊥ has⊥𝒰
     U-⊥-Structure : ⊥-Structure UCwF
     U-⊥-Structure .⊥-Structure.⊥Ty _            = Empty
     U-⊥-Structure .⊥-Structure.⊥[]Ty _          = refl
@@ -166,8 +166,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Unit-Structure .Unit-Structure.UnitTmIso .ret a i x = isContrElUnit .snd (a x) i
     U-Unit-Structure .Unit-Structure.unit[]Tm _           = refl , refl
 
-  module U-Nat (TU-Nat : hasNat TU) where
-    open hasNat TU-Nat
+  module U-Nat (𝒰-ℕ : hasℕ 𝒰) where
+    open hasℕ 𝒰-ℕ
     open Algebraic
     open CwF UCwF
 
@@ -203,11 +203,11 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
       module _ {Γ : U} (P : El (Sigma Γ NTy) → U) (f : (γ : El Γ) (k : ℕ) → El (P (c γ k))) where
 
         extNat : (s : El (Sigma Γ NTy)) → El (P s)
-        extNat = extIso hasSigmaTU NatIso P f
+        extNat = extIso hasΣ𝒰 NatIso P f
 
         extNat-c : (γ : El Γ) (k : ℕ) {s : El (Sigma Γ NTy)} (π : c γ k ≡ s)
                  → PathP (λ i → El (P (π i))) (f γ k) (extNat s)
-        extNat-c = extIso-c hasSigmaTU NatIso P f
+        extNat-c = extIso-c hasΣ𝒰 NatIso P f
 
       -- the eliminator, by recursion on ℕ at pairs
       module _ {Γ : U} (A : El (Sigma Γ NTy) → U)
@@ -236,7 +236,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                 → PathP (λ i → El (elimβ-sTy n γ i))
                         (As (pairSigma (pairSigma γ (n γ)) (elim (pairSigma γ (n γ)))))
                         (elim (sucS (pairSigma γ (n γ))))
-        elimβ-s n γ = ElPathP TU (symP P2 ∙El P3 ∙El P4)
+        elimβ-s n γ = ElPathP 𝒰 (symP P2 ∙El P3 ∙El P4)
           where
             k : ℕ
             k = NatIso .fun (n γ)
@@ -287,7 +287,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
                  (s : El (Sigma Δ NTy))
                → elim A Az As (σ⁺ s) ≡ elim A' Az' As' s
         elim[] Az' As' Z hz S hs s =
-          ElPathP TU (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
+          ElPathP 𝒰 (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
           where
             ρ : (δ : El Δ) (k : ℕ) → c (σ δ) k ≡ σ⁺ (c δ k)
             ρ δ k = cong₂ (pairSigma {B = NTy}) (cong σ (sym (c-fst δ k)))
@@ -295,8 +295,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
 
             R : (δ : El Δ) (k : ℕ)
               → PathP (λ i → El (A (ρ δ k i))) (rec A Az As (σ δ) k) (rec A' Az' As' δ k)
-            R δ zero    = ElPathP TU (hz δ)
-            R δ (suc k) = ElPathP TU (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
+            R δ zero    = ElPathP 𝒰 (hz δ)
+            R δ (suc k) = ElPathP 𝒰 (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
               where
                 w' : El (Sigma (Sigma Δ NTy) A')
                 w' = pairSigma (c δ k) (rec A' Az' As' δ k)
@@ -346,8 +346,8 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
     U-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ {Az'} (ez , pz) {As'} (es , ps) =
       funExt (elim[] A Az As σ Az' As' (λ δ i → ez i δ) (λ δ i → pz i δ) (λ w i → es i w) (λ w i → ps i w))
 
-  module U-Bool (TU-Bool : hasBool TU) where
-    open hasBool TU-Bool
+  module U-Bool (𝒰-Bool : hasBool 𝒰) where
+    open hasBool 𝒰-Bool
     open Algebraic
     open CwF UCwF
 
@@ -375,11 +375,11 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
         cases γ false = f γ
 
         elimB : (s : El (Sigma Γ BTy)) → El (A s)
-        elimB = extIso hasSigmaTU BooIso A cases
+        elimB = extIso hasΣ𝒰 BooIso A cases
 
         elimB-c : (γ : El Γ) (b : Bool) {s : El (Sigma Γ BTy)} (π : cB γ b ≡ s)
                 → PathP (λ i → El (A (π i))) (cases γ b) (elimB s)
-        elimB-c = extIso-c hasSigmaTU BooIso A cases
+        elimB-c = extIso-c hasΣ𝒰 BooIso A cases
 
       -- the motive substituted along `σ ⁺Bool`
       subB : {Γ Δ : U} (A : El (Sigma Γ BTy) → U) (σ : El Δ → El Γ) → El (Sigma Δ BTy) → U
@@ -403,7 +403,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) wh
 
         elimB[] : (s : El (Sigma Δ BTy))
                 → elimB A t f (pairSigma (σ (fstSigma s)) (sndSigma s)) ≡ elimB A' t' f' s
-        elimB[] s = ElPathP TU {e' = refl} (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
+        elimB[] s = ElPathP 𝒰 {e' = refl} (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
           where
             δ : El Δ
             δ = fstSigma s

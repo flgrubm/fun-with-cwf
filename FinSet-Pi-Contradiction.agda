@@ -3,12 +3,12 @@ module FinSet-Pi-Contradiction where
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
-open import TarskiUniverse.Base
-open import TarskiUniverse.Instances.FinSets
+open import SetUniverse.Base
+open import SetUniverse.Instances.FinSets
 open import ACwF.Base
 open import ACwF.Pi
-open import ACwF.Instances.TarskiPresheaf
-open import Utils.TarskiPresheaf
+open import ACwF.Instances.PresheafU
+open import Utils.PresheafU
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Functions.Embedding
@@ -29,7 +29,7 @@ open import Cubical.Categories.Functors.Constant
 -- have no Π-structure. The result is
 --
 -- ```agda
--- ¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (PRESHEAFU C ℕ-TarskiUniverse) (Psh-CwF C ℕ-TarskiUniverse))
+-- ¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (PRESHEAFU C ℕ-SetUniverse) (Psh-CwF C ℕ-SetUniverse))
 -- ```
 module _ where
   data Ob : Type₀ where
@@ -75,8 +75,8 @@ module _ where
   C .Category.isSetHom                        = isProp→isSet isPropHom
 
   -- now take the presheaf CwF on it.
-  CwF : Algebraic.CwF (PRESHEAFU C BareTarskiUniverseℕ) ℓ-zero ℓ-zero
-  CwF = Psh-CwF C TarskiUniverseℕ
+  CwF : Algebraic.CwF (PRESHEAFU C BareSetUniverseℕ) ℓ-zero ℓ-zero
+  CwF = Psh-CwF C SetUniverseℕ
 
   -- equality decision valued in Fin 2.
   hit : ℕ → ℕ → Fin 2
@@ -97,9 +97,9 @@ module _ where
     open Functor
     open NatTrans
     open Algebraic.CwF CwF
-    open TarskiUniverse TarskiUniverseℕ
+    open SetUniverse SetUniverseℕ
 
-    CtxCat = PRESHEAFU C BareTarskiUniverseℕ
+    CtxCat = PRESHEAFU C BareSetUniverseℕ
     Ctx = Category.ob CtxCat
 
     -- Let's choose Γ, A, and B such that Π A B will lead to a contradiction.
@@ -227,5 +227,5 @@ module _ where
     Π-Structure-FinSet→⊥ : ⊥
     Π-Structure-FinSet→⊥ = <-irrefl k<k
 
-¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (Psh-CwF C TarskiUniverseℕ))
+¬Π-FinSet : Σ[ C ∈ Category ℓ-zero ℓ-zero ] ¬ (Π-Structure (Psh-CwF C SetUniverseℕ))
 ¬Π-FinSet = C , Π-Structure-FinSet→⊥

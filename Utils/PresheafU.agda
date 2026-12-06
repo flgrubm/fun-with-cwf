@@ -1,6 +1,6 @@
-module Utils.TarskiPresheaf where
+module Utils.PresheafU where
 
-open import TarskiUniverse.Base
+open import SetUniverse.Base
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -12,23 +12,23 @@ open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
 open import Cubical.Categories.Instances.Functors
 open import Utils.InternalCategory
-open import TarskiUniverse.Solver
+open import SetUniverse.Solver
 
-open import TarskiUniverse.Base
-open import TarskiUniverse.Properties
+open import SetUniverse.Base
+open import SetUniverse.Properties
 
-open hasSigma
+open hasΣ
 open [_]CodedCategory
 open Category
 open Functor
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) where
-  PresheafU = Functor (C ^op) (UCat TU)
-  PRESHEAFU = FUNCTOR (C ^op) (UCat TU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
+  PresheafU = Functor (C ^op) (UCat 𝒰)
+  PRESHEAFU = FUNCTOR (C ^op) (UCat 𝒰)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U} where
-  open BareTarskiUniverse TU
-  module Base (F : PresheafU C TU) where
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} where
+  open BareSetUniverse 𝒰
+  module Base (F : PresheafU C 𝒰) where
 
     private
       ∫ob : Type (ℓ-max ℓob ℓEl)
@@ -80,7 +80,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
     -- built by ∫U-hom are then compared on their arguments, and not by
     -- unfolding this composite on both sides.
     opaque
-      ∫U-hom-witness : {Γ Δ : PresheafU C TU} (η : NatTrans Δ Γ) {I J : C .ob} (f : C [ J , I ])
+      ∫U-hom-witness : {Γ Δ : PresheafU C 𝒰} (η : NatTrans Δ Γ) {I J : C .ob} (f : C [ J , I ])
                        {x : El (Δ ⟅ I ⟆)} {y : El (Δ ⟅ J ⟆)}
                      → (Δ ⟪ f ⟫) x ≡ y
                      → (Γ ⟪ f ⟫) (NatTrans.N-ob η I x) ≡ NatTrans.N-ob η J y
@@ -92,19 +92,19 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
               η .NatTrans.N-ob J y
             ∎
 
-    ∫U-hom : {Γ Δ : PresheafU C TU} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
+    ∫U-hom : {Γ Δ : PresheafU C 𝒰} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
     ∫U-hom {Γ} {Δ} η .F-ob (I , x) = I , η . NatTrans.N-ob I x
     ∫U-hom {Γ} {Δ} η .F-hom {I , x} {J , y} (f , p) = f , ∫U-hom-witness η f p
     ∫U-hom {Γ} {Δ} η .F-id {c , _} = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
     ∫U-hom {Γ} {Δ} η .F-seq {z = c , _} f g = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
 
-    ∫U-id : {Γ : PresheafU C TU} → ∫U-hom (idTrans Γ) ≡ Id
+    ∫U-id : {Γ : PresheafU C 𝒰} → ∫U-hom (idTrans Γ) ≡ Id
     ∫U-id {Γ} = Functor≡
       (λ _ → refl)
       (λ {_} {c'} (f , p) → ΣPathP (refl , isSetEl (Γ .F-ob (c' .fst)) _ _ _ _))
 
-    ∫U-seq : {Γ Δ Ε : PresheafU C TU} {f : NatTrans Γ Δ} {g : NatTrans Δ Ε}
-      → ∫U-hom (f ⋆⟨ PRESHEAFU C TU ⟩ g) ≡ (∫U-hom g) ∘F (∫U-hom f)
+    ∫U-seq : {Γ Δ Ε : PresheafU C 𝒰} {f : NatTrans Γ Δ} {g : NatTrans Δ Ε}
+      → ∫U-hom (f ⋆⟨ PRESHEAFU C 𝒰 ⟩ g) ≡ (∫U-hom g) ∘F (∫U-hom f)
     ∫U-seq {_} {_} {Ε}= Functor≡
       (λ _ → refl)
       (λ {_} {c'} (f , p) → ΣPathP (refl , isSetEl (Ε .F-ob (c' .fst)) _ _ _ _))
@@ -117,8 +117,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
 -- component passes through unchanged, since (R ∘F J) ⟪ m ⟫ is R ⟪ J ⟪ m ⟫ ⟫.
 module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
          {C : Category ℓob ℓhom} {D : Category ℓob' ℓhom'}
-         {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U}
-         (J : Functor (D ^op) (C ^op)) (R : PresheafU C TU) where
+         {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U}
+         (J : Functor (D ^op) (C ^op)) (R : PresheafU C 𝒰) where
 
   ∫U-base : Functor (∫U (R ∘F J)) (∫U R)
   ∫U-base .F-ob (d , v) = J .F-ob d , v
@@ -126,9 +126,9 @@ module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
   ∫U-base .F-id = ∫U-Hom-PathP R _ _ refl refl (J .F-id)
   ∫U-base .F-seq _ _ = ∫U-Hom-PathP R _ _ refl refl (J .F-seq _ _)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U} {Γ : PresheafU C TU}
-         (A : Functor (∫U Γ) (UCat TU)) where
-  open BareTarskiUniverse TU
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} {Γ : PresheafU C 𝒰}
+         (A : Functor (∫U Γ) (UCat 𝒰)) where
+  open BareSetUniverse 𝒰
 
   -- A.F-hom depends only on the C-morphism, not the proof in ∫V Γ
   F-hom-PathP : {x x' y y' : (∫U Γ) .ob}
@@ -143,15 +143,15 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
   F-id-PathP proof = F-hom-PathP (C .id , proof) _ refl refl refl ∙ A .F-id
 
 module _ {ℓob ℓhom ℓU ℓEl : Level}
-    {U : Type ℓU} {TU : BareTarskiUniverse ℓEl U}
-    {C : Category ℓob ℓhom} {Γ : PresheafU C TU}
-    (coded : [ TU ]CodedCategory C)
-    (hasSigmaTU : hasSigma TU)
-    (hasEqTU : hasEq TU)
+    {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U}
+    {C : Category ℓob ℓhom} {Γ : PresheafU C 𝒰}
+    (coded : [ 𝒰 ]CodedCategory C)
+    (hasΣ𝒰 : hasΣ 𝒰)
+    (hasEq𝒰 : hasEq 𝒰)
     where
 
-    ∫-Coded : [ TU ]CodedCategory (∫U Γ)
+    ∫-Coded : [ 𝒰 ]CodedCategory (∫U Γ)
     ∫-Coded .[_]CodedCategory.isSmallOb =
-      solveCode (hasSigmaTU ◂ coded .isSmallOb ◂ ε)
+      solveCode (hasΣ𝒰 ◂ coded .isSmallOb ◂ ε)
     ∫-Coded .[_]CodedCategory.isSmallHom x y =
-      solveCode (hasSigmaTU ◂ hasEqTU ◂ coded .isSmallHom ◂ ε)
+      solveCode (hasΣ𝒰 ◂ hasEq𝒰 ◂ coded .isSmallHom ◂ ε)

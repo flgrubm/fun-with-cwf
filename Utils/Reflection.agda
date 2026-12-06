@@ -1,5 +1,5 @@
--- Generic reflection utilities.  Nothing here mentions Tarski universes; it is
--- the part of TarskiUniverse.Solver that the cubical library happens not to
+-- Generic reflection utilities.  Nothing here mentions set universes; it is
+-- the part of SetUniverse.Solver that the cubical library happens not to
 -- provide.
 module Utils.Reflection where
 

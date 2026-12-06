@@ -1,4 +1,4 @@
-module TarskiUniverse.Base where
+module SetUniverse.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -7,20 +7,25 @@ open import Cubical.Foundations.Function
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit hiding (Unit)
 
--- A "bare Tarski universe" is a set U of codes with a set-valued
--- decoding function El.  We parameterize by U to make it easier to
--- transport between equal types
-record BareTarskiUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
+-- A "bare set universe" is a set U of codes with a decoding function
+-- El into h-sets: a Tarski-style universe of sets in the sense of
+-- Najmaei and van der Weide, "A General Construction of Strict Models
+-- in HoTT", §6.1.  The type formers below are weak: El of a code is
+-- only isomorphic to the type it stands for, not definitionally equal.
+-- That U and El are sets is what makes presheaves over U a CwF.
+-- We parameterize by U to make it easier to transport between equal
+-- types.
+record BareSetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
   field
     isSetU : isSet U
 
     El : U → Type ℓEl
     isSetEl : (Γ : U) → isSet (El Γ)
 
--- Structures on Tarski universes
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) where
+-- Structures on set universes
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
   open Iso
-  open BareTarskiUniverse TU
+  open BareSetUniverse 𝒰
 
   record hasUnit : Type (ℓ-max ℓU ℓEl) where
     field
@@ -30,7 +35,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
     ElUnit≡Unit* : El Unit ≡ Unit*
     ElUnit≡Unit* = isContr→≡Unit* isContrElUnit
 
-  record hasSigma : Type (ℓ-max ℓU ℓEl) where
+  record hasΣ : Type (ℓ-max ℓU ℓEl) where
     field
       Sigma    : (A : U) → (El A → U) → U
       SigmaIso : (A : U) (B : El A → U)
@@ -63,7 +68,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
     SigmaPathP {x = x} {y = y} fst≡ snd≡ =
       sym (ηSigma x) ∙∙ cong (uncurry pairSigma) (ΣPathP (fst≡ , snd≡)) ∙∙ ηSigma y
 
-  record hasPi : Type (ℓ-max ℓU ℓEl) where
+  record hasΠ : Type (ℓ-max ℓU ℓEl) where
     field
       Pi : (A : U) (B : El A → U) → U
       PiIso : (A : U) (B : El A → U)
@@ -93,13 +98,13 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
     eqElim = EqIso _ _ _ .Iso.fun
 
   open import Cubical.Data.Nat
-  record hasNat : Type (ℓ-max ℓU ℓEl) where
+  record hasℕ : Type (ℓ-max ℓU ℓEl) where
     field
       Nat : U
       NatIso : Iso (El Nat) ℕ
 
   open import Cubical.Data.Empty
-  record hasEmpty : Type (ℓ-max ℓU ℓEl) where
+  record has⊥ : Type (ℓ-max ℓU ℓEl) where
     field
       Empty : U
       EmptyIso : Iso (El Empty) ⊥
@@ -111,14 +116,14 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
       Boo : U
       BooIso : Iso (El Boo) Bool
 
--- As we are only interested in Tarski universes with Unit and Sigma
--- we use the name "Tarski universe" for these universes
-record TarskiUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-max (ℓ-suc ℓU) (ℓ-suc ℓEl)) where
+-- As we are only interested in set universes with Unit and Σ we use
+-- the name "set universe" for these universes
+record SetUniverse {ℓU : Level} (ℓEl : Level) (U : Type ℓU) : Type (ℓ-max (ℓ-suc ℓU) (ℓ-suc ℓEl)) where
   field
-    TU         : BareTarskiUniverse ℓEl U
-    hasUnitTU  : hasUnit TU
-    hasSigmaTU : hasSigma TU
+    𝒰        : BareSetUniverse ℓEl U
+    hasUnit𝒰 : hasUnit 𝒰
+    hasΣ𝒰    : hasΣ 𝒰
 
-  open BareTarskiUniverse TU public
-  open hasUnit hasUnitTU public
-  open hasSigma hasSigmaTU public
+  open BareSetUniverse 𝒰 public
+  open hasUnit hasUnit𝒰 public
+  open hasΣ hasΣ𝒰 public

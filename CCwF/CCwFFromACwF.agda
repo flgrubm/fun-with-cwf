@@ -8,12 +8,12 @@ open import Cubical.Foundations.Transport
 
 open import Cubical.Data.Sigma
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Limits.Terminal
+open import CategoryTheory.Category
+open import CategoryTheory.Limits.Terminal
 
-open import Cubical.Categories.Presheaf
-open import Cubical.Categories.Functor
-import Cubical.Categories.Instances.Elements as Els
+open import CategoryTheory.Presheaf
+open import CategoryTheory.Functor
+import CategoryTheory.Instances.Elements as Els
 open Els.Contravariant
 
 open import ACwF.Base
@@ -21,10 +21,13 @@ open import CCwF.Base
 
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Algebraic.CwF C ℓTy ℓTm) where
 
-  open Category C
+  open CategoryStr (Category.str C)
+  open isCategory (Category.isCat C)
 
   open Algebraic.CwF X
   open Functor
+  open FunctorStr
+  open isFunctor
   open Iso
 
   -- | The universal property of context extension, packaged as an explicit
@@ -99,16 +102,16 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Alg
 
   ACwF→CCwF : Categorical.CwF C ℓTy ℓTm
   ACwF→CCwF .emptyContext = ⟨⟩
-  ACwF→CCwF .Ty .F-ob Γ .fst = X .Ty Γ
-  ACwF→CCwF .Ty .F-ob Γ .snd = isSetTy Γ
-  ACwF→CCwF .Ty .F-hom σ A = A [ σ ]Ty
-  ACwF→CCwF .Ty .F-id = funExt [id]Ty
-  ACwF→CCwF .Ty .F-seq f g = funExt (λ A → [][]Ty A g f)
-  ACwF→CCwF .Tm .F-ob (Γ , A) .fst = X .Tm Γ A
-  ACwF→CCwF .Tm .F-ob (Γ , A) .snd = isSetTm Γ A
-  ACwF→CCwF .Tm .F-hom {Γ , A} {Δ , B} (σ , prf) t = subst (X .Tm Δ) prf (t [ σ ]Tm)
-  ACwF→CCwF .Tm .F-id = funExt (λ t → ≡Tm→≡ (subst≡Tm _ (t [ id ]Tm) ∙Tm [id]Tm t))
-  ACwF→CCwF .Tm .F-seq {Γ , A} {Δ , B} {Θ , E} (f , pf) (g , pg) = funExt λ t →
+  ACwF→CCwF .Ty .fun .F-ob Γ .fst = X .Ty Γ
+  ACwF→CCwF .Ty .fun .F-ob Γ .snd = isSetTy Γ
+  ACwF→CCwF .Ty .fun .F-hom σ A = A [ σ ]Ty
+  ACwF→CCwF .Ty .isFun .F-id = funExt [id]Ty
+  ACwF→CCwF .Ty .isFun .F-seq f g = funExt (λ A → [][]Ty A g f)
+  ACwF→CCwF .Tm .fun .F-ob (Γ , A) .fst = X .Tm Γ A
+  ACwF→CCwF .Tm .fun .F-ob (Γ , A) .snd = isSetTm Γ A
+  ACwF→CCwF .Tm .fun .F-hom {Γ , A} {Δ , B} (σ , prf) t = subst (X .Tm Δ) prf (t [ σ ]Tm)
+  ACwF→CCwF .Tm .isFun .F-id = funExt (λ t → ≡Tm→≡ (subst≡Tm _ (t [ id ]Tm) ∙Tm [id]Tm t))
+  ACwF→CCwF .Tm .isFun .F-seq {Γ , A} {Δ , B} {Θ , E} (f , pf) (g , pg) = funExt λ t →
     -- both sides are `t [ f ]Tm [ g ]Tm`, up to transports
     ≡Tm→≡ ( subst≡Tm _ (t [ f ∘ g ]Tm)
           ∙Tm [][]Tm t g f

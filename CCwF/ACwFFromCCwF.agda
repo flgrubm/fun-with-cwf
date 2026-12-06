@@ -8,12 +8,12 @@ open import Cubical.Foundations.Transport
 
 open import Cubical.Data.Sigma
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Limits.Terminal
+open import CategoryTheory.Category
+open import CategoryTheory.Limits.Terminal
 
-open import Cubical.Categories.Presheaf
-open import Cubical.Categories.Functor
-import Cubical.Categories.Instances.Elements as Els
+open import CategoryTheory.Presheaf
+open import CategoryTheory.Functor
+import CategoryTheory.Instances.Elements as Els
 open Els.Contravariant
 
 open import ACwF.Base
@@ -21,10 +21,13 @@ open import CCwF.Base
 
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Categorical.CwF C ℓTy ℓTm) where
 
-  open Category C hiding (_⋆_)
+  open CategoryStr (Category.str C) hiding (_⋆_)
+  open isCategory (Category.isCat C)
 
   open Categorical.CwF X
   open Functor
+  open FunctorStr
+  open isFunctor
   open Iso
 
   -- Everything lives in this block; the record below is nothing but
@@ -41,7 +44,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
 
     -- Presheaf notation: `TyP.⋆IdL` / `TyP.⋆Assoc` *are* the type substitution
     -- laws, and `TmP.⋆IdL` / `TmP.⋆Assoc` are functoriality of Tm over ∫ Ty.
-    module ∫Ty = Category (∫ Ty)
+    module ∫Ty = CategoryStr (Category.str (∫ Ty))
     module TyP = PresheafNotation Ty
     module TmP = PresheafNotation Tm
 
@@ -325,10 +328,10 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
   -- the interesting computational part
   CCwF→ACwF : Algebraic.CwF C ℓTy ℓTm
   CCwF→ACwF .⟨⟩ = emptyContext
-  CCwF→ACwF .Ty Γ = X .Ty .F-ob Γ .fst
-  CCwF→ACwF .Algebraic.CwF._[_]Ty A σ = X .Ty .F-hom σ A
-  CCwF→ACwF .Tm Γ A = X .Tm .F-ob (Γ , A) .fst
-  CCwF→ACwF .Algebraic.CwF._[_]Tm x σ = X .Tm .F-hom (σ , refl) x
+  CCwF→ACwF .Ty Γ = X .Ty .fun .F-ob Γ .fst
+  CCwF→ACwF .Algebraic.CwF._[_]Ty A σ = X .Ty .fun .F-hom σ A
+  CCwF→ACwF .Tm Γ A = X .Tm .fun .F-ob (Γ , A) .fst
+  CCwF→ACwF .Algebraic.CwF._[_]Tm x σ = X .Tm .fun .F-hom (σ , refl) x
   CCwF→ACwF ._▹_ = X ._▹_
   CCwF→ACwF .p = X .p
   CCwF→ACwF .q = X .q
@@ -336,10 +339,10 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
   CCwF→ACwF ._⁺ = wk
 
   -- now let's prove the laws and coherences
-  CCwF→ACwF .isSetTy Γ = X .Ty .F-ob Γ .snd
-  CCwF→ACwF .isSetTm Γ A = X .Tm .F-ob (Γ , A) .snd
-  CCwF→ACwF .[id]Ty A = funExt⁻ (X .Ty .F-id) A
-  CCwF→ACwF .[][]Ty A σ' σ = funExt⁻ (X .Ty .F-seq σ σ') A
+  CCwF→ACwF .isSetTy Γ = X .Ty .fun .F-ob Γ .snd
+  CCwF→ACwF .isSetTm Γ A = X .Tm .fun .F-ob (Γ , A) .snd
+  CCwF→ACwF .[id]Ty A = funExt⁻ (X .Ty .isFun .F-id) A
+  CCwF→ACwF .[][]Ty A σ' σ = funExt⁻ (X .Ty .isFun .F-seq σ σ') A
   CCwF→ACwF .[id]Tm = Tm-id
   CCwF→ACwF .[][]Tm {A = A} a σ' σ =
     _ ,

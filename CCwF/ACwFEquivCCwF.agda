@@ -5,11 +5,11 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.Presheaf
-open import Cubical.Categories.Instances.Elements as Els
-open import Cubical.Categories.Instances.Sets
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.Presheaf
+open import CategoryTheory.Instances.Elements as Els
+open import CategoryTheory.Instances.Sets
 open Els.Contravariant
 
 open import ACwF.Base
@@ -39,7 +39,8 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
   private
     module RoundTrip (Cw : Algebraic.CwF Ctx ℓTy ℓTm) where
 
-      open Category Ctx
+      open CategoryStr (Category.str Ctx)
+      open isCategory (Category.isCat Ctx)
       open Algebraic.CwF Cw
 
       module X = Categorical.CwF (ACwF→CCwF Ctx Cw)
@@ -125,7 +126,11 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
     refl  -- q≡
     where
       open Category
+      open CategoryStr
+      open isCategory
       open Functor
+      open FunctorStr
+      open isFunctor
       RT : Categorical.CwF Ctx ℓTy ℓTm
       RT = ACwF→CCwF Ctx (CCwF→ACwF Ctx Cw)
       Ty≡ = (Functor≡ (λ c → refl) (λ f → refl))
@@ -133,29 +138,29 @@ module _ {ℓOb ℓHom : Level} {ℓTy ℓTm : Level} {Ctx : Category ℓOb ℓH
                   (RT .Categorical.CwF.Tm) (Cw .Categorical.CwF.Tm)
       -- `RT.Tm ⟪ σ , prf ⟫ t` is `subst _ prf (Cw.Tm ⟪ σ , refl ⟫ t)`: the two
       -- ∫-morphisms differ only in their *source*, by `prf`.
-      TmHom : {x y : (∫ (Ty≡ i0)) .ob} (f : ((∫ (Ty≡ i0)) ^op) [ x , y ])
-            → RT .Categorical.CwF.Tm .F-hom f ≡ Cw .Categorical.CwF.Tm .F-hom f
+      TmHom : {x y : (∫ (Ty≡ i0)) .str .ob} (f : ((∫ (Ty≡ i0)) ^op) [ x , y ])
+            → RT .Categorical.CwF.Tm .fun .F-hom f ≡ Cw .Categorical.CwF.Tm .fun .F-hom f
       TmHom {Γ , A} {Δ , B} (σ , prf) = funExt λ t →
-        fromPathP (congP (λ i g → Cw .Categorical.CwF.Tm .F-hom g t)
+        fromPathP (congP (λ i g → Cw .Categorical.CwF.Tm .fun .F-hom g t)
           (ElementHomPathP (Cw .Categorical.CwF.Ty) (σ , refl) (σ , prf)
                            (λ i → Δ , prf i) refl refl))
 
       -- the proof looks like that of Functor≡, but its a PathP
-      Tm≡ i .F-ob x = Cw .Categorical.CwF.Tm .F-ob x
-      Tm≡ i .F-hom f = TmHom f i
-      Tm≡ i .F-id {x} =
+      Tm≡ i .fun .F-ob x = Cw .Categorical.CwF.Tm .fun .F-ob x
+      Tm≡ i .fun .F-hom f = TmHom f i
+      Tm≡ i .isFun .F-id {x} =
         isProp→PathP
-          (λ j → (SET ℓTm) .isSetHom
-                   (Tm≡ j .F-hom (((∫ (Ty≡ j)) ^op) .id {x}))
-                   ((SET ℓTm) .id))
-          (RT .Categorical.CwF.Tm .F-id) (Cw .Categorical.CwF.Tm .F-id) i
-      Tm≡ i .F-seq f g =
+          (λ j → (SET ℓTm) .isCat .isSetHom
+                   (Tm≡ j .fun .F-hom (((∫ (Ty≡ j)) ^op) .str .id {x}))
+                   ((SET ℓTm) .str .id))
+          (RT .Categorical.CwF.Tm .isFun .F-id) (Cw .Categorical.CwF.Tm .isFun .F-id) i
+      Tm≡ i .isFun .F-seq f g =
         isProp→PathP
-          (λ j → (SET ℓTm) .isSetHom
-                   (Tm≡ j .F-hom (((∫ (Ty≡ j)) ^op) ._⋆_ f g))
-                   (λ t → Tm≡ j .F-hom g (Tm≡ j .F-hom f t)))
-          (RT .Categorical.CwF.Tm .F-seq f g)
-          (Cw .Categorical.CwF.Tm .F-seq f g) i
+          (λ j → (SET ℓTm) .isCat .isSetHom
+                   (Tm≡ j .fun .F-hom (((∫ (Ty≡ j)) ^op) .str ._⋆_ f g))
+                   (λ t → Tm≡ j .fun .F-hom g (Tm≡ j .fun .F-hom f t)))
+          (RT .Categorical.CwF.Tm .isFun .F-seq f g)
+          (Cw .Categorical.CwF.Tm .isFun .F-seq f g) i
   ACwF-Iso-CCwF .Iso.ret Cw =
     Algebraic.makeACwFPath Ctx (CCwF→ACwF Ctx (ACwF→CCwF Ctx Cw)) Cw
     refl  -- ⟨⟩≡

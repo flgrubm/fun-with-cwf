@@ -11,7 +11,7 @@ open import Cubical.Data.Unit
 open import Cubical.Data.Bool
 open import Cubical.Data.Nat using (ℕ ; zero ; suc)
 
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 
 open import ACwF.Base
 open import ACwF.Sigma
@@ -32,7 +32,8 @@ open import Cubical.Data.IterativeSets.Nat
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
 
-open Category hiding (_∘_)
+open Category
+open CategoryStr hiding (_∘_)
 
 -- codes form a set, so a dependent path in `El` can be moved onto any
 -- other path of codes with the same endpoints

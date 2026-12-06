@@ -2,7 +2,7 @@ module ACwF.Model where
 
 open import Cubical.Foundations.Prelude
 
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 
 open import ACwF.Base
 open import ACwF.Pi

@@ -7,20 +7,23 @@ open import Cubical.Foundations.Equiv.Properties
 
 open import Cubical.Data.Sigma
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Limits.Terminal
+open import CategoryTheory.Category
+open import CategoryTheory.Limits.Terminal
 
-open import Cubical.Categories.Presheaf
-open import Cubical.Categories.Functor
-import Cubical.Categories.Instances.Elements as Els
+open import CategoryTheory.Presheaf
+open import CategoryTheory.Functor
+import CategoryTheory.Instances.Elements as Els
 open Els.Contravariant
 
 module Categorical {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
-  open Category C hiding (_⋆_)
+  open CategoryStr (Category.str C) hiding (_⋆_)
+  open isCategory (Category.isCat C)
   open Functor
+  open FunctorStr
+  open isFunctor
 
-  Ctx = Category.ob C
+  Ctx = CategoryStr.ob (Category.str C)
 
   _⟶_ : (Δ Γ : Ctx) → Type ℓHom
   Δ ⟶ Γ = C [ Δ , Γ ]
@@ -41,16 +44,16 @@ module Categorical {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
     -- Some nice notations
     Ty[_] : (Γ : Ctx) → Type ℓTy
-    Ty[ Γ ] = Ty .F-ob Γ .fst
+    Ty[ Γ ] = Ty .fun .F-ob Γ .fst
 
     _[_]Ty : (A : Ty[ Γ ]) (σ : Δ ⟶ Γ) → Ty[ Δ ]
-    A [ σ ]Ty = Ty .F-hom σ A
+    A [ σ ]Ty = Ty .fun .F-hom σ A
 
     Tm[_,_] : (Γ : Ctx) (A : Ty[ Γ ]) → Type ℓTm
-    Tm[ Γ , A ] = Tm .F-ob (Γ , A) .fst
+    Tm[ Γ , A ] = Tm .fun .F-ob (Γ , A) .fst
 
     _[_]Tm : {A : Ty[ Γ ]} (a : Tm[ Γ , A ]) (σ : Δ ⟶ Γ) → Tm[ Δ , A [ σ ]Ty ]
-    a [ σ ]Tm = Tm .F-hom (σ , refl) a
+    a [ σ ]Tm = Tm .fun .F-hom (σ , refl) a
 
     infix  40 _[_]Ty
     infix  40 _[_]Tm
@@ -65,7 +68,7 @@ module Categorical {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     ⟨p,q⟩ : {Γ Δ : Ctx} (A : Ty[ Γ ])
           → (Δ ⟶ Γ ▹ A) → Σ[ σ ∈ Δ ⟶ Γ ] Tm[ Δ , A [ σ ]Ty ]
     ⟨p,q⟩ {Δ = Δ} A τ =
-      p ∘ τ , subst (λ T → Tm[ Δ , T ]) (sym (funExt⁻ (Ty .F-seq p τ) A)) (q [ τ ]Tm)
+      p ∘ τ , subst (λ T → Tm[ Δ , T ]) (sym (funExt⁻ (Ty .isFun .F-seq p τ) A)) (q [ τ ]Tm)
 
     field
       ctxExtRepr : {Γ Δ : Ctx} (A : Ty[ Γ ]) → isEquiv (⟨p,q⟩ {Γ} {Δ} A)
@@ -79,21 +82,21 @@ module Categorical {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     where
       private
         TyAt : ∀ i Γ → Type ℓTy
-        TyAt i Γ = Ty≡ i .F-ob Γ .fst
+        TyAt i Γ = Ty≡ i .fun .F-ob Γ .fst
         TmAt : ∀ i Γ A → Type ℓTm
-        TmAt i Γ A = Tm≡ i .F-ob (Γ , A) .fst
+        TmAt i Γ A = Tm≡ i .fun .F-ob (Γ , A) .fst
       module _
         (▹≡ : PathP (λ i → (Γ : Ctx) → TyAt i Γ → Ctx) (Cw ._▹_) (Cw' ._▹_))
         (p≡ : PathP (λ i → {Γ : Ctx} {A : TyAt i Γ} → ▹≡ i Γ A ⟶ Γ) (Cw .p) (Cw' .p))
-        (q≡ : PathP (λ i → {Γ : Ctx} {A : TyAt i Γ} → TmAt i (▹≡ i Γ A) (Ty≡ i .F-hom (p≡ i) A)) (Cw .q) (Cw' .q))
+        (q≡ : PathP (λ i → {Γ : Ctx} {A : TyAt i Γ} → TmAt i (▹≡ i Γ A) (Ty≡ i .fun .F-hom (p≡ i) A)) (Cw .q) (Cw' .q))
         where
 
         private
           ⟨p,q⟩At : ∀ i → {Γ Δ : Ctx} (A : TyAt i Γ)
-            → (Δ ⟶ ▹≡ i Γ A) → Σ[ σ ∈ Δ ⟶ Γ ] TmAt i Δ (Ty≡ i .F-hom σ A)
+            → (Δ ⟶ ▹≡ i Γ A) → Σ[ σ ∈ Δ ⟶ Γ ] TmAt i Δ (Ty≡ i .fun .F-hom σ A)
           ⟨p,q⟩At i {Γ} {Δ} A τ =
             (p≡ i ∘ τ) ,
-            subst (TmAt i Δ) (sym (funExt⁻ (Ty≡ i .F-seq (p≡ i) τ) A)) (Tm≡ i .F-hom (τ , refl) (q≡ i))
+            subst (TmAt i Δ) (sym (funExt⁻ (Ty≡ i .isFun .F-seq (p≡ i) τ) A)) (Tm≡ i .fun .F-hom (τ , refl) (q≡ i))
           ctxExtRepr≡ :
             PathP (λ i → ∀ {Γ} {Δ} (A : TyAt i Γ) → isEquiv (⟨p,q⟩At i {Γ} {Δ} A))
               (λ A → Cw .ctxExtRepr A)

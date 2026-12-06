@@ -7,9 +7,9 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.NaturalTransformation
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.NaturalTransformation
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
 open import Utils.TarskiPresheaf
@@ -21,8 +21,13 @@ open import ACwF.Instances.TarskiPresheaf.Base
 open import ACwF.Instances.TarskiPresheaf.Pi.TmNat
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 open NatTrans
+open isNatTrans
 
 module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
   open TarskiUniverse Univ

@@ -1,7 +1,7 @@
 module Utils.InternalCategory where
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
@@ -12,7 +12,11 @@ open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 
 private
   variable
@@ -44,14 +48,14 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : BareTarskiUniverse ℓEl U
            → (f ⋆ᵢ g) ⋆ᵢ h ≡ f ⋆ᵢ (g ⋆ᵢ h)
 
     →Category : Category ℓEl ℓEl
-    →Category .ob = El obᵢ
-    →Category .Hom[_,_] x y = El Hom[ x , y ]ᵢ
-    →Category .id = idᵢ
-    →Category ._⋆_ = _⋆ᵢ_
-    →Category .⋆IdL = ⋆IdLᵢ
-    →Category .⋆IdR = ⋆IdRᵢ
-    →Category .⋆Assoc = ⋆Assocᵢ
-    →Category .isSetHom = isSetEl _
+    →Category .str .ob = El obᵢ
+    →Category .str .Hom[_,_] x y = El Hom[ x , y ]ᵢ
+    →Category .str .id = idᵢ
+    →Category .str ._⋆_ = _⋆ᵢ_
+    →Category .isCat .⋆IdL = ⋆IdLᵢ
+    →Category .isCat .⋆IdR = ⋆IdRᵢ
+    →Category .isCat .⋆Assoc = ⋆Assocᵢ
+    →Category .isCat .isSetHom = isSetEl _
 
   open InternalCategory
 
@@ -62,11 +66,11 @@ module _
   open BareTarskiUniverse Univ
   record [_]CodedCategory : Type (ℓ-max (ℓ-max (ℓ-max ℓU ℓEl) ℓob) ℓhom) where
     field
-      isSmallOb : Univ hasCodeFor (C .ob)
+      isSmallOb : Univ hasCodeFor (C .str .ob)
       isSmallHom : ∀ x y → Univ hasCodeFor (C [ x , y ])
     obᵢ : U
     obᵢ = isSmallOb .fst
-    obᵢ→ob : El obᵢ → C .ob
+    obᵢ→ob : El obᵢ → C .str .ob
     obᵢ→ob = isSmallOb .snd .fst
     homᵢ : ∀ x y → U
     homᵢ x y = isSmallHom (obᵢ→ob x) (obᵢ→ob y) .fst
@@ -98,31 +102,31 @@ module _
   Coded→Internal : InternalCategory Univ
   Coded→Internal .InternalCategory.obᵢ = obᵢ
   Coded→Internal .InternalCategory.Hom[_,_]ᵢ = homᵢ
-  Coded→Internal .InternalCategory.idᵢ = hom→homᵢ (C .id)
+  Coded→Internal .InternalCategory.idᵢ = hom→homᵢ (C .str .id)
   Coded→Internal .InternalCategory._⋆ᵢ_ f g = hom→homᵢ (homᵢ→hom f ⋆⟨ C ⟩ homᵢ→hom g)
   Coded→Internal .InternalCategory.⋆IdLᵢ f =
-    hom→homᵢ ((homᵢ→hom (hom→homᵢ (C .id))) ⋆⟨ C ⟩ (homᵢ→hom f)) ≡⟨ cong (λ k → hom→homᵢ (k ⋆⟨ C ⟩ (homᵢ→hom f))) (secEq homEquiv (C .id)) ⟩
-    hom→homᵢ ((C .id) ⋆⟨ C ⟩ (homᵢ→hom f))                       ≡⟨ cong hom→homᵢ (C .⋆IdL (homᵢ→hom f)) ⟩
+    hom→homᵢ ((homᵢ→hom (hom→homᵢ (C .str .id))) ⋆⟨ C ⟩ (homᵢ→hom f)) ≡⟨ cong (λ k → hom→homᵢ (k ⋆⟨ C ⟩ (homᵢ→hom f))) (secEq homEquiv (C .str .id)) ⟩
+    hom→homᵢ ((C .str .id) ⋆⟨ C ⟩ (homᵢ→hom f))                       ≡⟨ cong hom→homᵢ (C .isCat .⋆IdL (homᵢ→hom f)) ⟩
     hom→homᵢ (homᵢ→hom f)                                        ≡⟨ retEq homEquiv f ⟩
     f                                                            ∎
   Coded→Internal .InternalCategory.⋆IdRᵢ f =
-    hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom (hom→homᵢ (C .id)))) ≡⟨ cong (λ k → hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ k)) (secEq homEquiv (C .id)) ⟩
-    hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (C .id))                       ≡⟨ cong hom→homᵢ (C .⋆IdR (homᵢ→hom f)) ⟩
+    hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom (hom→homᵢ (C .str .id)))) ≡⟨ cong (λ k → hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ k)) (secEq homEquiv (C .str .id)) ⟩
+    hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (C .str .id))                       ≡⟨ cong hom→homᵢ (C .isCat .⋆IdR (homᵢ→hom f)) ⟩
     hom→homᵢ (homᵢ→hom f)                                        ≡⟨ retEq homEquiv f ⟩
     f                                                            ∎
   Coded→Internal .InternalCategory.⋆Assocᵢ f g h =
     hom→homᵢ ((homᵢ→hom (hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom g)))) ⋆⟨ C ⟩ (homᵢ→hom h)) ≡⟨ cong (λ k → hom→homᵢ (k ⋆⟨ C ⟩ (homᵢ→hom h))) (secEq homEquiv ((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom g))) ⟩
-    hom→homᵢ (((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom g)) ⋆⟨ C ⟩ (homᵢ→hom h))                       ≡⟨ cong hom→homᵢ (C .⋆Assoc (homᵢ→hom f) (homᵢ→hom g) (homᵢ→hom h)) ⟩
+    hom→homᵢ (((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom g)) ⋆⟨ C ⟩ (homᵢ→hom h))                       ≡⟨ cong hom→homᵢ (C .isCat .⋆Assoc (homᵢ→hom f) (homᵢ→hom g) (homᵢ→hom h)) ⟩
     hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ ((homᵢ→hom g) ⋆⟨ C ⟩ (homᵢ→hom h)))                       ≡⟨ cong (λ k → hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ k)) (sym (secEq homEquiv ((homᵢ→hom g) ⋆⟨ C ⟩ (homᵢ→hom h)))) ⟩
     hom→homᵢ ((homᵢ→hom f) ⋆⟨ C ⟩ (homᵢ→hom (hom→homᵢ ((homᵢ→hom g) ⋆⟨ C ⟩ (homᵢ→hom h))))) ∎
 
-  open import Cubical.Categories.Equivalence
+  open import CategoryTheory.Equivalence
 
   internalizeFunctor : Functor (InternalCategory.→Category Coded→Internal) C
-  internalizeFunctor .F-ob = obᵢ→ob
-  internalizeFunctor .F-hom = homᵢ→hom
-  internalizeFunctor .F-id = secEq homEquiv (C .id)
-  internalizeFunctor .F-seq f g = secEq homEquiv _
+  internalizeFunctor .fun .F-ob = obᵢ→ob
+  internalizeFunctor .fun .F-hom = homᵢ→hom
+  internalizeFunctor .isFun .F-id = secEq homEquiv (C .str .id)
+  internalizeFunctor .isFun .F-seq f g = secEq homEquiv _
 
   internalize≃ : InternalCategory.→Category Coded→Internal ≃ᶜ C
   internalize≃ ._≃ᶜ_.func = internalizeFunctor

@@ -2,7 +2,7 @@ module ACwF.Empty where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 open import ACwF.Base
 open import ACwF.Eq
 
@@ -10,7 +10,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
   open Algebraic C
   open CwF cwf
-  open Category C using (_∘_)
+  open CategoryStr (Category.str C) using (_∘_)
 
   private variable
     Δ Γ : Ctx

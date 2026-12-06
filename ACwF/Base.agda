@@ -10,14 +10,15 @@ open import Cubical.Functions.FunExtEquiv
 
 open import Cubical.Data.Sigma
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Limits.Terminal
+open import CategoryTheory.Category
+open import CategoryTheory.Limits.Terminal
 
 module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
-  open Category C hiding (_⋆_)
+  open CategoryStr (Category.str C) hiding (_⋆_)
+  open isCategory (Category.isCat C)
 
-  Ctx = Category.ob C
+  Ctx = CategoryStr.ob (Category.str C)
 
   -- potentially rename
   _⟶_ : (Δ Γ : Ctx) → Type ℓHom

@@ -6,10 +6,10 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty as ⊥ using (⊥)
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.Functors.Constant
-open import Cubical.Categories.NaturalTransformation
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.Functors.Constant
+open import CategoryTheory.NaturalTransformation
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
 open import Utils.TarskiPresheaf
@@ -18,8 +18,13 @@ open import ACwF.Empty
 open import ACwF.Instances.TarskiPresheaf.Base
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 open NatTrans
+open isNatTrans
 
 module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U)  where
   open TarskiUniverse Univ
@@ -36,7 +41,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
       -- terms over a context extended by ⊥: there is one of every type...
       absurdTm : {Γ : Ctx} (A : Ty (Γ ▹ ⊥T)) → Tm (Γ ▹ ⊥T) A
       absurdTm _ .N-ob (_ , x) _  = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
-      absurdTm _ .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
+      absurdTm _ .isNat .N-hom {_ , x} _ = ⊥.rec (EmptyIso .Iso.fun (sndSigma x))
 
       -- ... and any two are equal
       absurdTm≡ : {Γ : Ctx} {A : Ty (Γ ▹ ⊥T)} (M N : Tm (Γ ▹ ⊥T) A) → M ≡ N

@@ -2,7 +2,7 @@ module ACwF.Unit where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 open import Cubical.Data.Unit
 open import ACwF.Base
 

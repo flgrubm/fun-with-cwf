@@ -1,8 +1,8 @@
 module FinSet-Pi-Contradiction where
 
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.NaturalTransformation
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.NaturalTransformation
 open import TarskiUniverse.Base
 open import TarskiUniverse.Instances.FinSets
 open import ACwF.Base
@@ -23,7 +23,7 @@ open import Cubical.Data.FinSet
 open import Cubical.Data.FinSet.Cardinality
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation
-open import Cubical.Categories.Functors.Constant
+open import CategoryTheory.Functors.Constant
 
 -- Construction of a category C such that finite-set-valued presheaves on it
 -- have no Π-structure. The result is
@@ -61,18 +61,18 @@ module _ where
   --  impossible is that there are uncountably many objects, so this C is not
   --  internal to the tarski universe.
   C : Category ℓ-zero ℓ-zero
-  C .Category.ob                              = Ob
-  C .Category.Hom[_,_]                        = Hom
-  C .Category.id {top}                        = tt
-  C .Category.id {bot x}                      = refl
-  C .Category._⋆_ {top}   {top}   {top}   f g = tt
-  C .Category._⋆_ {bot x} {top}   {top}   f g = tt
-  C .Category._⋆_ {bot x} {bot y} {top}   f g = tt
-  C .Category._⋆_ {bot x} {bot y} {bot z} f g = f ∙ g
-  C .Category.⋆IdL _                          = isPropHom _ _
-  C .Category.⋆IdR _                          = isPropHom _ _
-  C .Category.⋆Assoc _ _ _                    = isPropHom _ _
-  C .Category.isSetHom                        = isProp→isSet isPropHom
+  C .Category.str .CategoryStr.ob                              = Ob
+  C .Category.str .CategoryStr.Hom[_,_]                        = Hom
+  C .Category.str .CategoryStr.id {top}                        = tt
+  C .Category.str .CategoryStr.id {bot x}                      = refl
+  C .Category.str .CategoryStr._⋆_ {top}   {top}   {top}   f g = tt
+  C .Category.str .CategoryStr._⋆_ {bot x} {top}   {top}   f g = tt
+  C .Category.str .CategoryStr._⋆_ {bot x} {bot y} {top}   f g = tt
+  C .Category.str .CategoryStr._⋆_ {bot x} {bot y} {bot z} f g = f ∙ g
+  C .Category.isCat .isCategory.⋆IdL _                          = isPropHom _ _
+  C .Category.isCat .isCategory.⋆IdR _                          = isPropHom _ _
+  C .Category.isCat .isCategory.⋆Assoc _ _ _                    = isPropHom _ _
+  C .Category.isCat .isCategory.isSetHom                        = isProp→isSet isPropHom
 
   -- now take the presheaf CwF on it.
   CwF : Algebraic.CwF (PRESHEAFU C BareTarskiUniverseℕ) ℓ-zero ℓ-zero
@@ -94,13 +94,18 @@ module _ where
   module _ (Π-S : Π-Structure CwF) where
     open Π-Structure
     open Category
+    open CategoryStr
+    open isCategory
     open Functor
+    open FunctorStr
+    open isFunctor
     open NatTrans
+    open isNatTrans
     open Algebraic.CwF CwF
     open TarskiUniverse TarskiUniverseℕ
 
     CtxCat = PRESHEAFU C BareTarskiUniverseℕ
-    Ctx = Category.ob CtxCat
+    Ctx = CategoryStr.ob (Category.str CtxCat)
 
     -- Let's choose Γ, A, and B such that Π A B will lead to a contradiction.
     --
@@ -127,26 +132,26 @@ module _ where
     -- that Tm Γ (Π A B) ≃ Tm (Γ ▹ A) B, and as we have seen above, B has an
     -- infinite number of terms.
     Γ : Ctx
-    Γ .F-ob _ = 1
-    Γ .F-hom _ x = x
-    Γ .F-id = refl
-    Γ .F-seq _ _ = refl
+    Γ .fun .F-ob _ = 1
+    Γ .fun .F-hom _ x = x
+    Γ .isFun .F-id = refl
+    Γ .isFun .F-seq _ _ = refl
     A : Ty Γ
-    A .F-ob (top , _) = 1
-    A .F-ob (bot n , _) = 2
-    A .F-hom {top , _}   {top , _}   _ x = x
-    A .F-hom {top , _}   {bot _ , _} _ _ = inl tt
-    A .F-hom {bot _ , _} {top , _}   ()
-    A .F-hom {bot _ , _} {bot _ , _} _ x = x
-    A .F-id {top , _}                            = refl
-    A .F-id {bot _ , _}                          = refl
-    A .F-seq {top , _}   {top , _}   {top , _}   _ _ = refl
-    A .F-seq {top , _}   {top , _}   {bot _ , _} _ _ = refl
-    A .F-seq {top , _}   {bot _ , _} {top , _}   _ ()
-    A .F-seq {top , _}   {bot _ , _} {bot _ , _} _ _ = refl
-    A .F-seq {bot _ , _} {top , _}               ()
-    A .F-seq {bot _ , _} {bot _ , _} {top , _}   _ ()
-    A .F-seq {bot _ , _} {bot _ , _} {bot _ , _} _ _ = refl
+    A .fun .F-ob (top , _) = 1
+    A .fun .F-ob (bot n , _) = 2
+    A .fun .F-hom {top , _}   {top , _}   _ x = x
+    A .fun .F-hom {top , _}   {bot _ , _} _ _ = inl tt
+    A .fun .F-hom {bot _ , _} {top , _}   ()
+    A .fun .F-hom {bot _ , _} {bot _ , _} _ x = x
+    A .isFun .F-id {top , _}                            = refl
+    A .isFun .F-id {bot _ , _}                          = refl
+    A .isFun .F-seq {top , _}   {top , _}   {top , _}   _ _ = refl
+    A .isFun .F-seq {top , _}   {top , _}   {bot _ , _} _ _ = refl
+    A .isFun .F-seq {top , _}   {bot _ , _} {top , _}   _ ()
+    A .isFun .F-seq {top , _}   {bot _ , _} {bot _ , _} _ _ = refl
+    A .isFun .F-seq {bot _ , _} {top , _}               ()
+    A .isFun .F-seq {bot _ , _} {bot _ , _} {top , _}   _ ()
+    A .isFun .F-seq {bot _ , _} {bot _ , _} {bot _ , _} _ _ = refl
     B : Ty (Γ ▹ A)
     B = Constant _ _ 2
 
@@ -166,9 +171,9 @@ module _ where
             λpath : ∀ x → (N-ob t (top , inl tt) x) ≡ (N-ob s (top , inl tt) x)
             λpath (inl tt) = path
         goal (bot n , y) =
-          t .N-ob (bot n , y)                                   ≡⟨ t .N-hom (leg n y) ⟩
-          (λ u → T .F-hom (leg n y) (t .N-ob (top , inl tt) u)) ≡⟨ (λ i u → T .F-hom (leg n y) (goal (top , inl tt) i u)) ⟩
-          (λ u → T .F-hom (leg n y) (s .N-ob (top , inl tt) u)) ≡⟨ sym (s .N-hom (leg n y)) ⟩
+          t .N-ob (bot n , y)                                   ≡⟨ t .isNat .N-hom (leg n y) ⟩
+          (λ u → T .fun .F-hom (leg n y) (t .N-ob (top , inl tt) u)) ≡⟨ (λ i u → T .fun .F-hom (leg n y) (goal (top , inl tt) i u)) ⟩
+          (λ u → T .fun .F-hom (leg n y) (s .N-ob (top , inl tt) u)) ≡⟨ sym (s .isNat .N-hom (leg n y)) ⟩
           s .N-ob (bot n , y)                                   ∎
 
 
@@ -181,17 +186,17 @@ module _ where
     -- both Psh-UnitType and B are Constant, so this says: tn n is constant
     -- along morphisms.  The absurd cases are the point of the counterexample:
     -- nothing maps into a free point, since A ⟪ top ⟶ bot ⟫ is constantly inl tt.
-    tn n .N-hom {top , _}                {top , _}                _ = refl
-    tn n .N-hom {top , _}                {bot _ , inl tt}         _ = refl
-    tn n .N-hom {top , inl tt}           {bot _ , inr (inl tt)}   f =
+    tn n .isNat .N-hom {top , _}                {top , _}                _ = refl
+    tn n .isNat .N-hom {top , _}                {bot _ , inl tt}         _ = refl
+    tn n .isNat .N-hom {top , inl tt}           {bot _ , inr (inl tt)}   f =
       ⊥.rec (⊎Path.inl≢inr _ _ (f .snd))
-    tn n .N-hom {bot _ , _}              {top , _}                (() , _)
-    tn n .N-hom {bot _ , inl tt}         {bot _ , inl tt}         _ = refl
-    tn n .N-hom {bot _ , inl tt}         {bot _ , inr (inl tt)}   f =
+    tn n .isNat .N-hom {bot _ , _}              {top , _}                (() , _)
+    tn n .isNat .N-hom {bot _ , inl tt}         {bot _ , inl tt}         _ = refl
+    tn n .isNat .N-hom {bot _ , inl tt}         {bot _ , inr (inl tt)}   f =
       ⊥.rec (⊎Path.inl≢inr _ _ (f .snd))
-    tn n .N-hom {bot _ , inr (inl tt)}   {bot _ , inl tt}         f =
+    tn n .isNat .N-hom {bot _ , inr (inl tt)}   {bot _ , inl tt}         f =
       ⊥.rec (⊎Path.inl≢inr _ _ (sym (f .snd)))
-    tn n .N-hom {bot _ , inr (inl tt)}   {bot _ , inr (inl tt)}   f =
+    tn n .isNat .N-hom {bot _ , inr (inl tt)}   {bot _ , inr (inl tt)}   f =
       λ i _ → hit n (f .fst i)
 
     tn-injective : ∀ n m → tn n ≡ tn m → n ≡ m
@@ -208,7 +213,7 @@ module _ where
     embed₁ : ℕ ↪ Tm (Γ ▹ A) B
     embed₁ = tn , injEmbedding (isSetTm _ _) (tn-injective _ _)
 
-    embed₂ : Tm Γ (Π-S .ΠTy A B) ↪ El (Π-S .ΠTy A B .F-ob apex)
+    embed₂ : Tm Γ (Π-S .ΠTy A B) ↪ El (Π-S .ΠTy A B .fun .F-ob apex)
     embed₂ = (restrict _) , (injEmbedding (isSetEl _) (restrict-inj _ _ _))
 
     k-embed : Σ[ k ∈ ℕ ] ℕ ↪ Fin k

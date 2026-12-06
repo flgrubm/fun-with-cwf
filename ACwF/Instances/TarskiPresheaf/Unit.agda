@@ -6,9 +6,9 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt)
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.NaturalTransformation
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.NaturalTransformation
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
 open import Utils.TarskiPresheaf
@@ -17,8 +17,13 @@ open import ACwF.Unit
 open import ACwF.Instances.TarskiPresheaf.Base
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 open NatTrans
+open isNatTrans
 
 module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
   open TarskiUniverse Univ
@@ -30,7 +35,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
   Psh-Unit-structure .Unit-Structure.Unit[]Ty _                     = Functor≡ (λ _ → refl) (λ _ → refl)
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.fun _           = tt
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-ob _ _ = isContrElUnit .fst
-  Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .N-hom _  = refl
+  Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.inv _ .isNat .N-hom _  = refl
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.sec _           = refl
   Psh-Unit-structure .Unit-Structure.UnitTmIso .Iso.ret a           =
     makeNatTransPath (funExt λ _ → funExt λ x → isContrElUnit .snd (a .N-ob _ x))

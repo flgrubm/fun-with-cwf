@@ -7,10 +7,10 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.NaturalTransformation
-open import Cubical.Categories.Instances.Slice.Base
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.NaturalTransformation
+open import CategoryTheory.Instances.Slice.Base
 open import TarskiUniverse.Base
 open import TarskiUniverse.Properties
 open import Utils.TarskiPresheaf
@@ -22,8 +22,13 @@ open import ACwF.Instances.TarskiPresheaf.Base
 open import ACwF.Instances.TarskiPresheaf.Pi.Tm
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 open NatTrans
+open isNatTrans
 
 module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
   open TarskiUniverse Univ
@@ -50,29 +55,29 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
              (B : Functor (∫U (Γ ▹ A)) (UCat TU))
              (f : Tm (Γ ▹ A) B) (σ : Δ ⟶ Γ) where
       private
-        lamNatσData : (x : ∫U Δ .ob) (s : Fib (x .fst) .ob)
-            {a₀ : El (PPathσ A B σ x i0 .F-ob s)} {a₁ : El (PPathσ A B σ x i1 .F-ob s)}
-            (aP : PathP (λ i → El (PPathσ A B σ x i .F-ob s)) a₀ a₁)
-          → PathP (λ i → El ((B ∘F QPathσ A B σ x i) .F-ob (s , aP i)))
-                  (lamData A B f (∫U-hom σ .F-ob x) s a₀)
+        lamNatσData : (x : ∫U Δ .str .ob) (s : Fib (x .fst) .str .ob)
+            {a₀ : El (PPathσ A B σ x i0 .fun .F-ob s)} {a₁ : El (PPathσ A B σ x i1 .fun .F-ob s)}
+            (aP : PathP (λ i → El (PPathσ A B σ x i .fun .F-ob s)) a₀ a₁)
+          → PathP (λ i → El ((B ∘F QPathσ A B σ x i) .fun .F-ob (s , aP i)))
+                  (lamData A B f (∫U-hom σ .fun .F-ob x) s a₀)
                   (lamData (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm) x s a₁)
         lamNatσData x s {a₀} {a₁} aP = ElPathP TU c
           where
-            obP : Path (∫U (Γ ▹ A) .ob)
-                       (S-ob s , pairSigma {B = λ u → A .F-ob (S-ob s , u)}
+            obP : Path (∫U (Γ ▹ A) .str .ob)
+                       (S-ob s , pairSigma {B = λ u → A .fun .F-ob (S-ob s , u)}
                                    (κσ σ x s i0) a₀)
-                       (W₁σ A B σ x .F-ob (s , a₁))
-            obP = (λ i → S-ob s , pairSigma {B = λ u → A .F-ob (S-ob s , u)}
+                       (W₁σ A B σ x .fun .F-ob (s , a₁))
+            obP = (λ i → S-ob s , pairSigma {B = λ u → A .fun .F-ob (S-ob s , u)}
                                     (κσ σ x s i) (aP i))
                 ∙ W₁σ-ob A B σ x s a₁
-            c : PathP (λ i → El (B .F-ob (obP i)))
-                      (lamData A B f (∫U-hom σ .F-ob x) s a₀)
+            c : PathP (λ i → El (B .fun .F-ob (obP i)))
+                      (lamData A B f (∫U-hom σ .fun .F-ob x) s a₀)
                       (lamData (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm) x s a₁)
             c i = f .N-ob (obP i) (isContrElUnit .fst)
 
-        lamNatσ : (x : ∫U Δ .ob)
+        lamNatσ : (x : ∫U Δ .str .ob)
           → PathP (λ i → indexed-Π (x .fst) (PPathσ A B σ x i) (B ∘F QPathσ A B σ x i))
-                  (lamElt A B f (∫U-hom σ .F-ob x))
+                  (lamElt A B f (∫U-hom σ .fun .F-ob x))
                   (lamElt (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm) x)
         lamNatσ x = indexed-Π≡P (PPathσ A B σ x)
                       (congP (λ i W → B ∘F W) (QPathσ A B σ x))

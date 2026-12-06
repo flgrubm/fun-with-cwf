@@ -5,12 +5,12 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Unit
 open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
-open import Cubical.Categories.Functor
-open import Cubical.Categories.Instances.Functors
-open import Cubical.Categories.Functors.Constant
-open import Cubical.Categories.NaturalTransformation
-open import Cubical.Categories.Limits.Terminal
+open import CategoryTheory.Category
+open import CategoryTheory.Functor
+open import CategoryTheory.Instances.Functors
+open import CategoryTheory.Functors.Constant
+open import CategoryTheory.NaturalTransformation
+open import CategoryTheory.Limits.Terminal
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El)
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Unit
@@ -20,8 +20,13 @@ open import Utils.VCat
 open import ACwF.Base
 
 open Category
+open CategoryStr
+open isCategory
 open Functor
+open FunctorStr
+open isFunctor
 open NatTrans
+open isNatTrans
 
 -- this is needed to prevent Agda from reducing too much and getting stuck
 private opaque
@@ -44,15 +49,15 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   private abstract
     -- The empty context
     PSH-TerminalObject : PresheafV C ℓV
-    PSH-TerminalObject .F-ob x = unit⁰
-    PSH-TerminalObject .F-hom _ x = x
-    PSH-TerminalObject .F-id = refl
-    PSH-TerminalObject .F-seq _ _ = refl
+    PSH-TerminalObject .fun .F-ob x = unit⁰
+    PSH-TerminalObject .fun .F-hom _ x = x
+    PSH-TerminalObject .isFun .F-id = refl
+    PSH-TerminalObject .isFun .F-seq _ _ = refl
 
     PSH-Terminal : Terminal (PRESHEAFV C ℓV)
     PSH-Terminal .fst = PSH-TerminalObject
     PSH-Terminal .snd _ .fst .NatTrans.N-ob _ _ = isContrUnit* .fst
-    PSH-Terminal .snd _ .fst .NatTrans.N-hom _ = refl
+    PSH-Terminal .snd _ .fst .isNat .N-hom _ = refl
     PSH-Terminal .snd _ .snd η = makeNatTransPath (funExt (λ I → funExt λ x → isContrUnit* .snd (η .NatTrans.N-ob I x)))
 
   -- the unit type
@@ -69,8 +74,8 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
     -- Alternative unfolded notion of terms.
     Psh-Tm' : Type (ℓ-max (ℓ-max ℓob ℓhom) ℓV)
     Psh-Tm' = Σ
-      ((I : C .ob) → (ρ : El (Γ .F-ob I)) → El (A .F-ob (I , ρ)))
-      λ a → (I J : C .ob) → (f : C [ J , I ]) → (ρ : El (Γ .F-ob I)) → A .F-hom (f , refl) (a I ρ) ≡ a J (Γ .F-hom f ρ)
+      ((I : C .str .ob) → (ρ : El (Γ .fun .F-ob I)) → El (A .fun .F-ob (I , ρ)))
+      λ a → (I J : C .str .ob) → (f : C [ J , I ]) → (ρ : El (Γ .fun .F-ob I)) → A .fun .F-hom (f , refl) (a I ρ) ≡ a J (Γ .fun .F-hom f ρ)
     open import Cubical.Foundations.Equiv
     open import Cubical.Foundations.Isomorphism
     Psh-Tm'≃Psh-Tm : Psh-Tm' ≃ Psh-Tm
@@ -78,18 +83,18 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
       where
         goal : Iso Psh-Tm' Psh-Tm
         goal .Iso.fun x .N-ob (I , ρ) _ = x .fst I ρ
-        goal .Iso.fun x .N-hom {I , ρ} {Jo , ρ'} (f , p) = funExt λ _ →
-          J (λ ρ'' q → x .fst Jo ρ'' ≡ A .F-hom (f , q) (x .fst I ρ))
+        goal .Iso.fun x .isNat .N-hom {I , ρ} {Jo , ρ'} (f , p) = funExt λ _ →
+          J (λ ρ'' q → x .fst Jo ρ'' ≡ A .fun .F-hom (f , q) (x .fst I ρ))
             (sym (x .snd I Jo f ρ)) p
         goal .Iso.inv x .fst I ρ = x .N-ob (I , ρ) tt-opaque
-        goal .Iso.inv x .snd I J f ρ = sym (funExt⁻ (x .N-hom (f , refl)) tt-opaque)
+        goal .Iso.inv x .snd I J f ρ = sym (funExt⁻ (x .isNat .N-hom (f , refl)) tt-opaque)
         goal .Iso.sec b =
           makeNatTransPath (funExt λ (I , ρ) → funExt λ u →
             cong (b .N-ob (I , ρ)) (sym (unit⁰-opaque-contr u)))
         goal .Iso.ret a =
           ΣPathP (refl ,
             isProp→PathP
-              (λ _ → isPropΠ4 (λ I J f ρ → isSetEl⁰ (A .F-ob (J , Γ .F-hom f ρ)) _ _))
+              (λ _ → isPropΠ4 (λ I J f ρ → isSetEl⁰ (A .fun .F-ob (J , Γ .fun .F-hom f ρ)) _ _))
               _ _)
 
   private
@@ -98,8 +103,8 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
       → (σ : NatTrans Δ Γ)
       → Psh-Tm Γ A
       → Psh-Tm Δ (A ∘F ∫V-hom σ)
-    []Tm Γ Δ A σ M .N-ob x = M .N-ob (∫V-hom σ .F-ob x)
-    []Tm Γ Δ A σ M .N-hom f = (M .N-hom) _
+    []Tm Γ Δ A σ M .N-ob x = M .N-ob (∫V-hom σ .fun .F-ob x)
+    []Tm Γ Δ A σ M .isNat .N-hom f = (M .isNat .N-hom) _
 
   Psh-CwF : CwF (ℓ-max (ℓ-max ℓob ℓhom) (ℓ-suc ℓV)) (ℓ-max (ℓ-max ℓob ℓhom) ℓV)
   open CwF Psh-CwF
@@ -111,13 +116,13 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   Psh-CwF .CwF.[id]Ty {Γ} A =
     Functor≡
       (λ c → refl)
-      (λ f → cong (A .F-hom) (ΣPathP (refl , isSetEl⁰ (Γ .F-ob _) _ _ _ _)))
+      (λ f → cong (A .fun .F-hom) (ΣPathP (refl , isSetEl⁰ (Γ .fun .F-ob _) _ _ _ _)))
     -- alternative proof, more readable but with less definitional equalities
     -- A ∘F ∫V-hom (id (PRESHEAFV C ℓV)) ≡⟨ cong (λ F → A ∘F F) ∫V-id ⟩
     -- A ∘F Id                           ≡⟨ F-lUnit ⟩
     -- A                                 ∎
   Psh-CwF .CwF.[][]Ty {Γ = Γ} A σ' σ =
-    Functor≡ (λ c → refl) λ f → cong (A .F-hom) (ΣPathP (refl , isSetEl⁰ (Γ .F-ob _) _ _ _ _))
+    Functor≡ (λ c → refl) λ f → cong (A .fun .F-hom) (ΣPathP (refl , isSetEl⁰ (Γ .fun .F-ob _) _ _ _ _))
     -- alternative proof, more readable but with less definitional equalities
     -- cong (λ F → A ∘F F) ∫V-seq ∙ F-assoc
 
@@ -127,66 +132,66 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   Psh-CwF .CwF.[id]Tm M = [id]Ty _ , makeNatTransPathP refl ([id]Ty _) refl
   Psh-CwF .CwF.[][]Tm M σ' σ = [][]Ty _ σ' σ , makeNatTransPathP refl ([][]Ty _ σ' σ) refl
 
-  Psh-CwF .CwF._▹_ Γ A .F-ob I = Σ⁰ (Γ .F-ob I) (λ x → A .F-ob (I , x))
-  Psh-CwF .CwF._▹_ Γ A .F-hom {I} {J} f (x , y) = (Γ .F-hom f x) , A .F-hom (f , refl) y
+  Psh-CwF .CwF._▹_ Γ A .fun .F-ob I = Σ⁰ (Γ .fun .F-ob I) (λ x → A .fun .F-ob (I , x))
+  Psh-CwF .CwF._▹_ Γ A .fun .F-hom {I} {J} f (x , y) = (Γ .fun .F-hom f x) , A .fun .F-hom (f , refl) y
   -- the proofs of the functoriality of the extended context could perhaps be simplified?
-  Psh-CwF .CwF._▹_ Γ A .F-id {I} = funExt λ x → ΣPathP (funExt⁻ (Γ .F-id) (x .fst) , (goal x ▷ funExt⁻ (A .F-id) (x .snd)))
+  Psh-CwF .CwF._▹_ Γ A .isFun .F-id {I} = funExt λ x → ΣPathP (funExt⁻ (Γ .isFun .F-id) (x .fst) , (goal x ▷ funExt⁻ (A .isFun .F-id) (x .snd)))
     where
       goal : ∀ x →
-        PathP (λ i → El (A .F-ob (I , (Γ .F-id i (x .fst)))))
-          (A .F-hom (id C , refl) (x .snd))
-          (A .F-hom (∫V Γ .id) (x .snd))
+        PathP (λ i → El (A .fun .F-ob (I , (Γ .isFun .F-id i (x .fst)))))
+          (A .fun .F-hom (C .str .id , refl) (x .snd))
+          (A .fun .F-hom (∫V Γ .str .id) (x .snd))
       goal x =
-        funExt⁻ (F-hom-PathP A (id C , refl) (id C , _) refl (λ i → I , Γ .F-id i (x .fst)) refl) (x .snd)
-  Psh-CwF .CwF._▹_ Γ A .F-seq {I} {J} {K} f g = funExt λ x → ΣPathP ((funExt⁻ (Γ .F-seq f g) (x .fst)) , goal x)
+        funExt⁻ (F-hom-PathP A (C .str .id , refl) (C .str .id , _) refl (λ i → I , Γ .isFun .F-id i (x .fst)) refl) (x .snd)
+  Psh-CwF .CwF._▹_ Γ A .isFun .F-seq {I} {J} {K} f g = funExt λ x → ΣPathP ((funExt⁻ (Γ .isFun .F-seq f g) (x .fst)) , goal x)
     where
       goal : ∀ x →
-        PathP (λ i → El (A .F-ob (K , funExt⁻ (Γ .F-seq f g) (x .fst) i)))
-          (A .F-hom (g ⋆⟨ C ⟩ f , refl) (x .snd))
-          (A .F-hom (g , refl) (A .F-hom (f , refl) (x .snd)))
+        PathP (λ i → El (A .fun .F-ob (K , funExt⁻ (Γ .isFun .F-seq f g) (x .fst) i)))
+          (A .fun .F-hom (g ⋆⟨ C ⟩ f , refl) (x .snd))
+          (A .fun .F-hom (g , refl) (A .fun .F-hom (f , refl) (x .snd)))
       goal' : ∀ x →
-        PathP (λ i → El (A .F-ob (K , funExt⁻ (Γ .F-seq f g) (x .fst) i)))
-          (A .F-hom (g ⋆⟨ C ⟩ f , refl) (x .snd))
-          (A .F-hom ((f , refl) ⋆⟨ ∫V Γ ⟩ (g , refl)) (x .snd))
+        PathP (λ i → El (A .fun .F-ob (K , funExt⁻ (Γ .isFun .F-seq f g) (x .fst) i)))
+          (A .fun .F-hom (g ⋆⟨ C ⟩ f , refl) (x .snd))
+          (A .fun .F-hom ((f , refl) ⋆⟨ ∫V Γ ⟩ (g , refl)) (x .snd))
       goal' x =
         funExt⁻ (F-hom-PathP A (seq' C g f , refl)
-                  (seq' (∫V Γ) (f , refl) (g , refl)) refl (λ i → K , Γ .F-seq f g i (x .fst)) refl) (x .snd)
-      goal x = goal' x ▷ funExt⁻ (A .F-seq (f , refl) (g , refl)) (x .snd)
+                  (seq' (∫V Γ) (f , refl) (g , refl)) refl (λ i → K , Γ .isFun .F-seq f g i (x .fst)) refl) (x .snd)
+      goal x = goal' x ▷ funExt⁻ (A .isFun .F-seq (f , refl) (g , refl)) (x .snd)
 
   Psh-CwF .CwF.p .N-ob I x = x .fst
-  Psh-CwF .CwF.p .N-hom f = refl
+  Psh-CwF .CwF.p .isNat .N-hom f = refl
 
   Psh-CwF .CwF.q .N-ob x _ = x .snd .snd
-  Psh-CwF .CwF.q {Γ} {A} .N-hom {x} {y} (f , p) = funExt λ _ →
+  Psh-CwF .CwF.q {Γ} {A} .isNat .N-hom {x} {y} (f , p) = funExt λ _ →
       y .snd .snd                                                                            ≡⟨ sym (fromPathP (λ i → p i .snd)) ⟩
-      transport (λ i → El (A .F-ob (y .fst , p i .fst))) (A .F-hom (f , refl) (x .snd .snd)) ≡⟨ fromPathP
+      transport (λ i → El (A .fun .F-ob (y .fst , p i .fst))) (A .fun .F-hom (f , refl) (x .snd .snd)) ≡⟨ fromPathP
                                                                                                   (funExt⁻ (F-hom-PathP A (f , refl) (f , λ i → p i .fst) refl
                                                                                                     (ΣPathP (refl , λ i → p i .fst)) refl) (x .snd .snd)) ⟩
-      A .F-hom (f , λ i → p i .fst) (x .snd .snd)                                            ≡⟨ sym (funExt⁻
-                                                                                                      (F-hom-PathP A (∫V-hom (Psh-CwF .CwF.p {Γ} {A}) .F-hom (f , p))
+      A .fun .F-hom (f , λ i → p i .fst) (x .snd .snd)                                            ≡⟨ sym (funExt⁻
+                                                                                                      (F-hom-PathP A (∫V-hom (Psh-CwF .CwF.p {Γ} {A}) .fun .F-hom (f , p))
                                                                                                         (f , λ i → p i .fst) refl refl refl)
                                                                                                       (x .snd .snd)) ⟩
-      A .F-hom (∫V-hom (Psh-CwF .CwF.p {Γ} {A}) .F-hom (f , p)) (x .snd .snd)                ∎
+      A .fun .F-hom (∫V-hom (Psh-CwF .CwF.p {Γ} {A}) .fun .F-hom (f , p)) (x .snd .snd)                ∎
   Psh-CwF .CwF._⁺ σ .N-ob I x = (σ .N-ob I (x .fst)) , (x .snd)
-  Psh-CwF .CwF._⁺ {Γ} {Δ} {A} σ .N-hom {I} {J} f = funExt goal
+  Psh-CwF .CwF._⁺ {Γ} {Δ} {A} σ .isNat .N-hom {I} {J} f = funExt goal
     where
-      fst≡ : ∀ x → N-ob σ J (F-hom Δ f (x .fst)) ≡ F-hom Γ f (N-ob σ I (x .fst))
-      fst≡ x = funExt⁻ (σ .N-hom f) (x .fst)
+      fst≡ : ∀ x → N-ob σ J (Δ .fun .F-hom f (x .fst)) ≡ Γ .fun .F-hom f (N-ob σ I (x .fst))
+      fst≡ x = funExt⁻ (σ .isNat .N-hom f) (x .fst)
       snd≡ : ∀ x → PathP
-                    (λ i → El (A .F-ob (J , fst≡ x i)))
-                    (F-hom A (f , _) (x .snd))
-                    (A .F-hom (f , refl) (x .snd))
+                    (λ i → El (A .fun .F-ob (J , fst≡ x i)))
+                    (A .fun .F-hom (f , _) (x .snd))
+                    (A .fun .F-hom (f , refl) (x .snd))
       snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl) (x .snd)
-      goal : ∀ x → (N-ob σ J (F-hom Δ f (x .fst)) ,
-                     F-hom A (f , _) (x .snd))
+      goal : ∀ x → (N-ob σ J (Δ .fun .F-hom f (x .fst)) ,
+                     A .fun .F-hom (f , _) (x .snd))
                     ≡
-                    (F-hom Γ f (N-ob σ I (x .fst)) ,
-                     A .F-hom (f , refl) (x .snd))
+                    (Γ .fun .F-hom f (N-ob σ I (x .fst)) ,
+                     A .fun .F-hom (f , refl) (x .snd))
       goal x = ΣPathP (fst≡ x , snd≡ x)
 
   -- finally, all the properties are fairly trivial
   Psh-CwF .CwF.⟨_⟩ M .N-ob I x = x , M .N-ob (I , x) tt-opaque
-  Psh-CwF .CwF.⟨_⟩ {Γ} {A} M .N-hom {I} {J} f = funExt (λ x → ΣPathP (refl , funExt⁻ (M .N-hom _) tt-opaque))
+  Psh-CwF .CwF.⟨_⟩ {Γ} {A} M .isNat .N-hom {I} {J} f = funExt (λ x → ΣPathP (refl , funExt⁻ (M .isNat .N-hom _) tt-opaque))
   Psh-CwF .CwF.⟨⟩∘ M σ = makeNatTransPath refl
   Psh-CwF .CwF.p⁺∘⟨q⟩≡id = makeNatTransPath refl
   Psh-CwF .CwF.∘⁺ {Γ} {Δ} {Θ} {A} σ' σ =
@@ -204,15 +209,15 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
 
   -- pairing
   Psh-CwF .CwF.⟪_,_⟫ σ M .N-ob I x = σ .N-ob I x , M .N-ob (I , x) tt-opaque
-  Psh-CwF .CwF.⟪_,_⟫ {Γ} {Δ} {A} σ M .N-hom {I} {J} f = funExt λ x →
-    ΣPathP (fst≡ x , (funExt⁻ (M .N-hom (f , refl)) tt-opaque ◁ snd≡ x))
+  Psh-CwF .CwF.⟪_,_⟫ {Γ} {Δ} {A} σ M .isNat .N-hom {I} {J} f = funExt λ x →
+    ΣPathP (fst≡ x , (funExt⁻ (M .isNat .N-hom (f , refl)) tt-opaque ◁ snd≡ x))
     where
-      fst≡ : ∀ x → N-ob σ J (F-hom Δ f x) ≡ F-hom Γ f (N-ob σ I x)
-      fst≡ x = funExt⁻ (σ .N-hom f) x
+      fst≡ : ∀ x → N-ob σ J (Δ .fun .F-hom f x) ≡ Γ .fun .F-hom f (N-ob σ I x)
+      fst≡ x = funExt⁻ (σ .isNat .N-hom f) x
       snd≡ : ∀ x → PathP
-                    (λ i → El (A .F-ob (J , fst≡ x i)))
-                    (F-hom A (f , _) (M .N-ob (I , x) tt-opaque))
-                    (A .F-hom (f , refl) (M .N-ob (I , x) tt-opaque))
+                    (λ i → El (A .fun .F-ob (J , fst≡ x i)))
+                    (A .fun .F-hom (f , _) (M .N-ob (I , x) tt-opaque))
+                    (A .fun .F-hom (f , refl) (M .N-ob (I , x) tt-opaque))
       snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
                        (M .N-ob (I , x) tt-opaque)
   Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath refl
@@ -221,5 +226,5 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
     makeNatTransPathP refl _ (λ i x u → M .N-ob x (unit⁰-opaque-contr u (~ i)))
   Psh-CwF .CwF.⟪⟫∘ σ' σ M (e , pa') =
     makeNatTransPath (funExt λ I → funExt λ x → ΣPathP (refl ,
-      reElV {p = λ i → e (~ i) .F-ob (I , x)} {q = refl} (λ i → pa' (~ i) .N-ob (I , x) tt-opaque)))
+      reElV {p = λ i → e (~ i) .fun .F-ob (I , x)} {q = refl} (λ i → pa' (~ i) .N-ob (I , x) tt-opaque)))
   Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath refl

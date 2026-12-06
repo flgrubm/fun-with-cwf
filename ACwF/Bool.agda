@@ -5,7 +5,7 @@ open import Cubical.Foundations.Transport
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
 
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 
 open import Cubical.Data.Bool
 open import Cubical.Data.Sigma
@@ -17,7 +17,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
   open Algebraic C
   open CwF cwf
-  open Category C using (_∘_)
+  open CategoryStr (Category.str C) using (_∘_)
 
   private variable
     Δ Γ : Ctx

@@ -13,7 +13,7 @@ open import Cubical.Data.Empty as ⊥ using (⊥)
 open import Cubical.Data.Nat using (ℕ ; zero ; suc)
 open import Cubical.Data.Bool using (Bool ; true ; false)
 
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 
 open import ACwF.Base
 open import ACwF.Sigma
@@ -31,6 +31,8 @@ open import Agda.Builtin.Unit
 
 open Iso
 open Category
+open CategoryStr
+open isCategory
 
 module _ {ℓU ℓEl : Level} {U : Type ℓU} (Univ : TarskiUniverse ℓEl U) where
 

@@ -2,7 +2,7 @@ module ACwF.Eq where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 open import ACwF.Base
 
 module _ {ℓTy ℓTm ℓOb ℓHom : Level} {C : Category ℓOb ℓHom} (cwf : Algebraic.CwF C ℓTy ℓTm) where

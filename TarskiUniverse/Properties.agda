@@ -7,13 +7,15 @@ open import Cubical.Foundations.Equiv.Properties
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
-open import Cubical.Categories.Category
+open import CategoryTheory.Category
 
 open import TarskiUniverse.Base
 
 module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) where
 
   open Category
+  open CategoryStr
+  open isCategory
   open BareTarskiUniverse TU
 
   -- U is a set, so a path of elements may be reindexed onto any other path of
@@ -26,14 +28,14 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (TU : BareTarskiUniverse ℓEl U) 
   ElPathP {c} {c'} {e} {e'} {x} {y} path = subst (λ ϵ → PathP (λ i → El (ϵ i)) x y) (isSetU _ _ e e') path
 
   UCat : Category ℓU ℓEl
-  UCat .ob = U
-  UCat .Hom[_,_] Δ Γ = El Δ → El Γ
-  UCat .id x = x
-  UCat ._⋆_ f g x = g (f x)
-  UCat .⋆IdL _ = refl
-  UCat .⋆IdR _ = refl
-  UCat .⋆Assoc _ _ _ = refl
-  UCat .isSetHom {y = y} = isSet→ (isSetEl y)
+  UCat .str .ob = U
+  UCat .str .Hom[_,_] Δ Γ = El Δ → El Γ
+  UCat .str .id x = x
+  UCat .str ._⋆_ f g x = g (f x)
+  UCat .isCat .⋆IdL _ = refl
+  UCat .isCat .⋆IdR _ = refl
+  UCat .isCat .⋆Assoc _ _ _ = refl
+  UCat .isCat .isSetHom {y = y} = isSet→ (isSetEl y)
 
 private variable ℓ ℓ' : Level
 

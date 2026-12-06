@@ -1,24 +1,24 @@
--- A reflection solver for `𝒰 hasCodeFor X`.
+-- A reflection solver for `U hasCodeFor X`.
 --
 -- The five introduction rules of `SetUniverse.Properties` are syntax
 -- directed on the type `X`, so building a code by hand is pure drudgery.  The
 -- macro `solveCode` reads the goal, decomposes `X`, and emits the nested rule
 -- applications:
 --
---   Σ A B          ->  _hasCodeForΣ      (needs a `hasΣ 𝒰` hint)
---   (x : A) → B x  ->  _hasCodeForΠ      (needs a `hasΠ 𝒰` hint)
---   a ≡ b          ->  _hasCodeForEq     (needs a `hasEq 𝒰` hint)
---   Unit           ->  _hasCodeForUnit   (needs a `hasUnit 𝒰` hint)
+--   Σ A B          ->  _hasCodeForΣ      (needs a `hasΣ U` hint)
+--   (x : A) → B x  ->  _hasCodeForΠ      (needs a `hasΠ U` hint)
+--   a ≡ b          ->  _hasCodeForEq     (needs a `hasEq U` hint)
+--   Unit           ->  _hasCodeForUnit   (needs a `hasUnit U` hint)
 --   El a           ->  _hasCodeForEl
 --
 -- Recursion bottoms out at types that are not built from these -- `C .ob`,
 -- `C [ x , y ]` -- whose codes have to come from elsewhere.  Those, and the
 -- structure witnesses above, are passed to the macro as one `◂`-separated list:
 --
---   ∫-Coded .isSmallOb      = solveCode (hasΣ𝒰 ◂ coded .isSmallOb ◂ ε)
---   ∫-Coded .isSmallHom x y = solveCode (hasΣ𝒰 ◂ hasEq𝒰 ◂ coded .isSmallHom ◂ ε)
+--   ∫-Coded .isSmallOb      = solveCode (hasΣU ◂ coded .isSmallOb ◂ ε)
+--   ∫-Coded .isSmallHom x y = solveCode (hasΣU ◂ hasEqU ◂ coded .isSmallHom ◂ ε)
 --
--- A hint may be Π-shaped (`∀ x y → 𝒰 hasCodeFor (C [ x , y ])`); it is applied
+-- A hint may be Π-shaped (`∀ x y → U hasCodeFor (C [ x , y ])`); it is applied
 -- to metavariables and its conclusion unified with the goal, so it behaves like
 -- a one-step instance search.  Hints are tried *before* the structural rules,
 -- so a hint on an abstract atom is never defeated by that atom happening to
@@ -31,7 +31,7 @@
 -- are elaborated *before* it runs, so a hint that still has an unsolved
 -- metavariable in it -- typically the universe level of a level-polymorphic
 -- definition, which nothing in the hint list can determine -- blocks the macro.
--- Give such a hint its level explicitly (`hasΣU {ℓ}`).
+-- Give such a hint its level explicitly (`hasΣIR {ℓ}`).
 module SetUniverse.Solver where
 
 open import Cubical.Foundations.Prelude
@@ -134,13 +134,13 @@ private
   getGoal goal = go (matchDef (quote _hasCodeFor_) goal)
     where
       fail : R.TC (R.Term × R.Term)
-      fail = R.typeError ( R.strErr "solveCode: the goal is not of the form `𝒰 hasCodeFor X`:"
+      fail = R.typeError ( R.strErr "solveCode: the goal is not of the form `U hasCodeFor X`:"
                          ∷ R.termErr goal ∷ [])
       retry : Maybe (List R.Term) → R.TC (R.Term × R.Term)
-      retry (just (𝒰 ∷ X ∷ [])) = R.returnTC (𝒰 , X)
+      retry (just (U ∷ X ∷ [])) = R.returnTC (U , X)
       retry _ = fail
       go : Maybe (List R.Term) → R.TC (R.Term × R.Term)
-      go (just (𝒰 ∷ X ∷ [])) = R.returnTC (𝒰 , X)
+      go (just (U ∷ X ∷ [])) = R.returnTC (U , X)
       go _ = reduceKeep goal >>= λ g → retry (matchDef (quote _hasCodeFor_) g)
 
   --------------------------------------------------------------------------
@@ -156,26 +156,26 @@ private
   tryHintApply : ℕ → R.Term → R.Term → Maybe R.Term → R.TC R.Term
   tryHintConcl : R.Term → R.Term → R.Term → Maybe (List R.Term) → R.TC R.Term
 
-  tryHint zero    𝒰 X h = R.typeError (R.strErr "solveCode: hint takes too many arguments" ∷ [])
-  tryHint (suc n) 𝒰 X h = R.inferType h >>= reduceKeep >>= tryHintStep n 𝒰 X h
+  tryHint zero    U X h = R.typeError (R.strErr "solveCode: hint takes too many arguments" ∷ [])
+  tryHint (suc n) U X h = R.inferType h >>= reduceKeep >>= tryHintStep n U X h
 
-  tryHintStep n 𝒰 X h (R.pi (R.arg i dom) (R.abs _ _)) =
-    newMeta dom >>= λ m → tryHintApply n 𝒰 X (applyTerm h (R.arg i m))
-  tryHintStep n 𝒰 X h ty = tryHintConcl 𝒰 X h (matchDef (quote _hasCodeFor_) ty)
+  tryHintStep n U X h (R.pi (R.arg i dom) (R.abs _ _)) =
+    newMeta dom >>= λ m → tryHintApply n U X (applyTerm h (R.arg i m))
+  tryHintStep n U X h ty = tryHintConcl U X h (matchDef (quote _hasCodeFor_) ty)
 
-  tryHintApply n 𝒰 X (just h) = tryHint n 𝒰 X h
-  tryHintApply n 𝒰 X nothing  =
+  tryHintApply n U X (just h) = tryHint n U X h
+  tryHintApply n U X nothing  =
     R.typeError (R.strErr "solveCode: this hint cannot be applied to an argument" ∷ [])
 
-  tryHintConcl 𝒰 X h (just (𝒰' ∷ Y ∷ [])) =
-    R.noConstraints (R.unify 𝒰' 𝒰 >> R.unify Y X) >> R.returnTC h
-  tryHintConcl 𝒰 X h _ =
+  tryHintConcl U X h (just (U' ∷ Y ∷ [])) =
+    R.noConstraints (R.unify U' U >> R.unify Y X) >> R.returnTC h
+  tryHintConcl U X h _ =
     R.typeError (R.strErr "solveCode: this hint does not conclude in `hasCodeFor`" ∷ [])
 
   tryHints : R.Term → R.Term → List R.Term → R.TC (Maybe R.Term)
-  tryHints 𝒰 X [] = R.returnTC nothing
-  tryHints 𝒰 X (h ∷ tl) =
-    (tryHint 20 𝒰 X h >>= λ t → R.returnTC (just t)) <|> tryHints 𝒰 X tl
+  tryHints U X [] = R.returnTC nothing
+  tryHints U X (h ∷ tl) =
+    (tryHint 20 U X h >>= λ t → R.returnTC (just t)) <|> tryHints U X tl
 
   --------------------------------------------------------------------------
   -- The shape of the type being coded
@@ -233,8 +233,8 @@ private
   -- recognise it.  Unification recovers those cases: checking `_hasCodeForEl`
   -- against the goal succeeds exactly when `El ?a` can be made to match it.
   tryEl : R.Term → R.Term → R.Term → R.TC Bool
-  tryEl goal 𝒰 hole =
-    ( mkApp (quote _hasCodeForEl) (𝒰 ∷ [])
+  tryEl goal U hole =
+    ( mkApp (quote _hasCodeForEl) (U ∷ [])
       >>= λ t → R.noConstraints (R.checkType t goal)
       >>= λ t' → R.unify hole t'
       >> R.returnTC true )
@@ -257,27 +257,27 @@ private
   solve zero hs hole = R.typeError (R.strErr "solveCode: out of fuel" ∷ [])
   solve (suc fuel) hs hole =
     R.inferType hole >>= λ goal →
-    getGoal goal >>= λ 𝒰X →
-    tryHints (fst 𝒰X) (snd 𝒰X) (Hints.atoms hs) >>= λ where
+    getGoal goal >>= λ UX →
+    tryHints (fst UX) (snd UX) (Hints.atoms hs) >>= λ where
       (just t) → R.unify hole t
-      nothing  → solveGoal fuel hs goal (fst 𝒰X) (snd 𝒰X) hole
+      nothing  → solveGoal fuel hs goal (fst UX) (snd UX) hole
 
-  solveGoal fuel hs goal 𝒰 X hole = solveShape 1 fuel hs goal 𝒰 X hole (shapeOf X)
+  solveGoal fuel hs goal U X hole = solveShape 1 fuel hs goal U X hole (shapeOf X)
 
   -- The `red` counter is how many times we may still reduce `X` looking for a
   -- shape.  `R.reduce` gives a weak head normal form, so one is enough.
-  solveShape red fuel hs goal 𝒰 X hole isEl =
-    mkApp (quote _hasCodeForEl) (𝒰 ∷ []) >>= R.unify hole
-  solveShape red fuel hs goal 𝒰 X hole isSigma =
-    solveSigma fuel hs goal 𝒰 X hole (Hints.sigmaH hs)
-  solveShape red fuel hs goal 𝒰 X hole (isPi _ _) =
-    solvePi fuel hs goal 𝒰 X hole (Hints.piH hs)
-  solveShape red fuel hs goal 𝒰 X hole (isEq a b) =
-    solveEq fuel hs goal 𝒰 X a b hole (Hints.eqH hs)
-  solveShape red fuel hs goal 𝒰 X hole isUnit =
-    solveUnit goal 𝒰 X hole (Hints.unitH hs)
-  solveShape red fuel hs goal 𝒰 X hole isNone =
-    tryEl goal 𝒰 hole >>= λ where
+  solveShape red fuel hs goal U X hole isEl =
+    mkApp (quote _hasCodeForEl) (U ∷ []) >>= R.unify hole
+  solveShape red fuel hs goal U X hole isSigma =
+    solveSigma fuel hs goal U X hole (Hints.sigmaH hs)
+  solveShape red fuel hs goal U X hole (isPi _ _) =
+    solvePi fuel hs goal U X hole (Hints.piH hs)
+  solveShape red fuel hs goal U X hole (isEq a b) =
+    solveEq fuel hs goal U X a b hole (Hints.eqH hs)
+  solveShape red fuel hs goal U X hole isUnit =
+    solveUnit goal U X hole (Hints.unitH hs)
+  solveShape red fuel hs goal U X hole isNone =
+    tryEl goal U hole >>= λ where
       true  → R.returnTC tt
       false → retry red
     where
@@ -286,28 +286,28 @@ private
         R.typeError ( R.strErr "solveCode: no rule and no hint applies to "
                     ∷ R.termErr X ∷ R.strErr " in goal " ∷ R.termErr goal ∷ [])
       retry (suc k) =
-        reduceKeep X >>= λ X' → solveShape k fuel hs goal 𝒰 X' hole (shapeOf X')
+        reduceKeep X >>= λ X' → solveShape k fuel hs goal U X' hole (shapeOf X')
 
-  solveSigma fuel hs goal 𝒰 X hole (just sig) =
-    elabRule goal hole (quote _hasCodeForΣ) (𝒰 ∷ sig ∷ R.unknown ∷ R.unknown ∷ [])
+  solveSigma fuel hs goal U X hole (just sig) =
+    elabRule goal hole (quote _hasCodeForΣ) (U ∷ sig ∷ R.unknown ∷ R.unknown ∷ [])
       >>= solveTwo fuel hs
-  solveSigma fuel hs goal 𝒰 X hole nothing = missing "`hasΣ`" X
+  solveSigma fuel hs goal U X hole nothing = missing "`hasΣ`" X
 
-  solvePi fuel hs goal 𝒰 X hole (just piS) =
-    elabRule goal hole (quote _hasCodeForΠ) (𝒰 ∷ piS ∷ R.unknown ∷ R.unknown ∷ [])
+  solvePi fuel hs goal U X hole (just piS) =
+    elabRule goal hole (quote _hasCodeForΠ) (U ∷ piS ∷ R.unknown ∷ R.unknown ∷ [])
       >>= solveTwo fuel hs
-  solvePi fuel hs goal 𝒰 X hole nothing = missing "`hasΠ`" X
+  solvePi fuel hs goal U X hole nothing = missing "`hasΠ`" X
 
   -- Only the domain is recursive here: `A` is recovered from the sub-goal.
-  solveEq fuel hs goal 𝒰 X a b hole (just eq) =
-    elabRule goal hole (quote _hasCodeForEq) (𝒰 ∷ a ∷ b ∷ eq ∷ R.unknown ∷ []) >>= λ where
+  solveEq fuel hs goal U X a b hole (just eq) =
+    elabRule goal hole (quote _hasCodeForEq) (U ∷ a ∷ b ∷ eq ∷ R.unknown ∷ []) >>= λ where
       (_ ∷ _ ∷ _ ∷ _ ∷ cA ∷ []) → solve fuel hs cA
       _ → R.typeError (R.strErr "solveCode: malformed `_hasCodeForEq` application" ∷ [])
-  solveEq fuel hs goal 𝒰 X a b hole nothing = missing "`hasEq`" X
+  solveEq fuel hs goal U X a b hole nothing = missing "`hasEq`" X
 
-  solveUnit goal 𝒰 X hole (just u) =
-    mkApp (quote _hasCodeForUnit) (𝒰 ∷ u ∷ []) >>= R.unify hole
-  solveUnit goal 𝒰 X hole nothing = missing "`hasUnit`" X
+  solveUnit goal U X hole (just u) =
+    mkApp (quote _hasCodeForUnit) (U ∷ u ∷ []) >>= R.unify hole
+  solveUnit goal U X hole nothing = missing "`hasUnit`" X
 
   -- The two recursive arguments shared by the Σ and Π rules: a code for the
   -- domain, and a family of codes for the codomain.

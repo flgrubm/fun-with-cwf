@@ -11,7 +11,7 @@ open SetUniverse
 
 module _ (ℓ : Level) where
   Unit-SetUniverse : SetUniverse ℓ (Unit* {ℓ})
-  Unit-SetUniverse .isSetU = isSetUnit*
+  Unit-SetUniverse .isSetCode = isSetUnit*
   Unit-SetUniverse .El x = Unit*
   Unit-SetUniverse .isSetEl _ = isSetUnit*
 

@@ -22,7 +22,7 @@ module _ {ℓ : Level} where
   -- hasUnitV and hasΣV are stated over SetUniverseV
   private
     UnitΣUniverse : Type (ℓ-suc ℓ) → Type (ℓ-suc (ℓ-suc ℓ))
-    UnitΣUniverse X = Σ[ 𝒰 ∈ SetUniverse ℓ X ] hasUnit 𝒰 × hasΣ 𝒰
+    UnitΣUniverse X = Σ[ U ∈ SetUniverse ℓ X ] hasUnit U × hasΣ U
 
     V-UnitΣUniverse : UnitΣUniverse (V ℓ)
     V-UnitΣUniverse = subst⁻ UnitΣUniverse V≡V⁰ (SetUniverseV⁰ ℓ , hasUnitV⁰ ℓ , hasΣV⁰ ℓ)

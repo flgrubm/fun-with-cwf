@@ -26,31 +26,31 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰) where
-  open SetUniverse 𝒰
-  open hasUnit hasUnit𝒰
-  open hasΣ hasΣ𝒰
-  open Algebraic (PRESHEAFU C 𝒰)
-  open CwF (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {Code : Type ℓU} (U : SetUniverse ℓEl Code) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
+  open SetUniverse U
+  open hasUnit hasUnitU
+  open hasΣ hasΣU
+  open Algebraic (PRESHEAFU C U)
+  open CwF (Psh-CwF C U hasUnitU hasΣU)
 
   open [_]CodedCategory
-  module PiRestrict (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
+  module PiRestrict (hasΠU : hasΠ U) (hasEqU : hasEq U) (coded : [ U ]CodedCategory C) where
     -- Fib, Idx, κ, ι, κ▹, ∫ι and indexed-Π with this module's parameters
     -- already applied, and re-exported so that the files downstream of this one
     -- need a single open rather than one per layer.
-    open PiDefs C 𝒰 hasUnit𝒰 hasΣ𝒰 hasΠ𝒰 hasEq𝒰 coded public
+    open PiDefs C U hasUnitU hasΣU hasΠU hasEqU coded public
 
     -- Restricting an indexed Π along a functor of fibres is pure precomposition:
     -- ∫U-base J P sends (m , refl) to (J ⟪ m ⟫ , refl), which is exactly what the
     -- naturality clause needs, so no transport appears.
     Π-precomp : {I I' : C .ob}
-                (P : PresheafU (Fib I) 𝒰) (Q : Functor (∫U P) (UCat 𝒰))
+                (P : PresheafU (Fib I) U) (Q : Functor (∫U P) (UCat U))
                 (Jf : Functor (Fib I' ^op) (Fib I ^op))
               → indexed-Π I P Q → indexed-Π I' (P ∘F Jf) (Q ∘F ∫U-base Jf P)
     Π-precomp P Q Jf (w , nat) .fst s a = w (Jf .F-ob s) a
     Π-precomp P Q Jf (w , nat) .snd s t m a = nat (Jf .F-ob s) (Jf .F-ob t) (Jf .F-hom m) a
 
-    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat 𝒰)) (B : Functor (∫U (Γ ▹ A)) (UCat 𝒰)) where
+    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat U)) (B : Functor (∫U (Γ ▹ A)) (UCat U)) where
       -- Πtype and Πcode at this A and B, so they can be used unqualified below.
       open PiFam A B
 
@@ -98,7 +98,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               ◁ (λ i → WW i)
               ▷ Functor≡ (λ _ → refl) (λ _ → refl)
 
-        QPath : PathP (λ i → Functor (∫U (PPath i)) (UCat 𝒰))
+        QPath : PathP (λ i → Functor (∫U (PPath i)) (UCat U))
                       ((B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)) ∘F ∫U-base Jφ ((A ∘F κ Γ) ∘F ι x))
                       (B ∘F κ▹ Γ A ∘F ∫ι y (A ∘F κ Γ))
         QPath = sym F-assoc ◁ congP (λ i W → B ∘F W) WPath
@@ -110,7 +110,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
                        (Π-precomp _ _ Jφ u)
 
         -- β-rule for restrict, stated as a PathP over the coercion rather than a
-        -- subst: U is a set, so the use site can reindex it onto whichever path it
+        -- subst: Code is a set, so the use site can reindex it onto whichever path it
         -- finds convenient.  This is the only place the transport is ever computed.
         restrictβ : (u : Πtype x) (s : Fib (y .fst) .ob)
                     {a₀ : El ((((A ∘F κ Γ) ∘F ι x) ∘F Jφ) .F-ob s)}
@@ -140,16 +140,16 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         pullP s a = symP (transport-filler (λ i → El (PPath (~ i) .F-ob s)) a)
 
       -- ∑ (C .id) is the identity only up to ⋆IdR, so even at φ = id the
-      -- transport is real work.  restrictβ reduces it to a path in U, and U is a
+      -- transport is real work.  restrictβ reduces it to a path in Code, and Code is a
       -- set, so it can be reindexed onto the path coming from ⋆IdR itself.
       restrictId : {x : ∫U Γ .ob} (u : Πtype x) → restrict (∫U Γ .id) u ≡ u
       restrictId {x} u = indexed-Π≡ (x .fst) Px Qx (funExt λ s → funExt λ a → goal s a)
         where
           idx : ∫U Γ [ x , x ]
           idx = ∫U Γ .id
-          Px : PresheafU (Fib (x .fst)) 𝒰
+          Px : PresheafU (Fib (x .fst)) U
           Px = (A ∘F κ Γ) ∘F ι x
-          Qx : Functor (∫U Px) (UCat 𝒰)
+          Qx : Functor (∫U Px) (UCat U)
           Qx = B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)
           goal : (s : Fib (x .fst) .ob) (a : El (Px .F-ob s))
                → restrict idx u .fst s a ≡ u .fst s a
@@ -166,13 +166,13 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               e : Jφ idx .F-ob s ≡ s
               e = λ i → sliceob (C .⋆IdR (S-arr s) i)
               ap : PathP (λ i → El (Px .F-ob (e i))) a₀ a
-              ap = ElPathP 𝒰 aP
+              ap = ElPathP U aP
               c : PathP (λ i → El (Qx .F-ob (e i , ap i)))
                         (u .fst (Jφ idx .F-ob s) a₀) (u .fst s a)
               c i = u .fst (e i) (ap i)
               c' : PathP (λ i → El (QPath idx i .F-ob (s , aP i)))
                          (u .fst (Jφ idx .F-ob s) a₀) (u .fst s a)
-              c' = ElPathP 𝒰 c
+              c' = ElPathP U c
               -- both routes from `u .fst (Jφ idx .F-ob s) a₀` meet here
               mid : El (Qx .F-ob (s , a))
               mid = transport (λ i → El (QPath idx i .F-ob (s , aP i)))
@@ -180,7 +180,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
 
       -- ∑ is functorial only up to ⋆Assoc, so composing two restrictions is
       -- again a transport question.  Both sides are routed back to one common
-      -- starting element and compared there; U is a set, so the two routes may be
+      -- starting element and compared there; Code is a set, so the two routes may be
       -- reindexed onto a single path of codes.
       restrictSeq : {x y z : ∫U Γ .ob} (φ : ∫U Γ [ x , y ]) (ψ : ∫U Γ [ y , z ])
                     (u : Πtype x)
@@ -190,15 +190,15 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         where
           φψ : ∫U Γ [ x , z ]
           φψ = φ ⋆⟨ ∫U Γ ⟩ ψ
-          Px : PresheafU (Fib (x .fst)) 𝒰
+          Px : PresheafU (Fib (x .fst)) U
           Px = (A ∘F κ Γ) ∘F ι x
-          Py : PresheafU (Fib (y .fst)) 𝒰
+          Py : PresheafU (Fib (y .fst)) U
           Py = (A ∘F κ Γ) ∘F ι y
-          Pz : PresheafU (Fib (z .fst)) 𝒰
+          Pz : PresheafU (Fib (z .fst)) U
           Pz = (A ∘F κ Γ) ∘F ι z
-          Qx : Functor (∫U Px) (UCat 𝒰)
+          Qx : Functor (∫U Px) (UCat U)
           Qx = B ∘F κ▹ Γ A ∘F ∫ι x (A ∘F κ Γ)
-          Qz : Functor (∫U Pz) (UCat 𝒰)
+          Qz : Functor (∫U Pz) (UCat U)
           Qz = B ∘F κ▹ Γ A ∘F ∫ι z (A ∘F κ Γ)
           goal : (s : Fib (z .fst) .ob) (a : El (Pz .F-ob s))
                → restrict φψ u .fst s a ≡ restrict ψ (restrict φ u) .fst s a
@@ -226,7 +226,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               e : Jφ φ .F-ob t ≡ Jφ φψ .F-ob s
               e = λ i → sliceob (C .⋆Assoc (S-arr s) (ψ .fst) (φ .fst) i)
               dP : PathP (λ i → El (Px .F-ob (e i))) c₀ a₀
-              dP = ElPathP 𝒰 (compPathP' {B = El} (compPathP' {B = El} cP bP) (symP aP))
+              dP = ElPathP U (compPathP' {B = El} (compPathP' {B = El} cP bP) (symP aP))
               start : El (Qx .F-ob (Jφ φ .F-ob t , c₀))
               start = u .fst (Jφ φ .F-ob t) c₀
               cc : PathP (λ i → El (Qx .F-ob (e i , dP i)))
@@ -239,7 +239,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
               chainA = compPathP' {B = El} cc (restrictβ φψ u s aP)
               chainB : PathP (λ i → El (famA i))
                              start (restrict ψ (restrict φ u) .fst s a)
-              chainB = ElPathP 𝒰 (compPathP' {B = El}
+              chainB = ElPathP U (compPathP' {B = El}
                          (restrictβ φ u t cP)
                          (restrictβ ψ (restrict φ u) s bP))
               -- both routes out of `start` meet here

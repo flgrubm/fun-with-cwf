@@ -19,15 +19,15 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰)  where
-  open SetUniverse 𝒰
-  open hasUnit hasUnit𝒰
-  open hasΣ hasΣ𝒰
-  open Algebraic (PRESHEAFU C 𝒰)
-  open CwF (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {Code : Type ℓU} (U : SetUniverse ℓEl Code) (hasUnitU : hasUnit U) (hasΣU : hasΣ U)  where
+  open SetUniverse U
+  open hasUnit hasUnitU
+  open hasΣ hasΣU
+  open Algebraic (PRESHEAFU C U)
+  open CwF (Psh-CwF C U hasUnitU hasΣU)
 
-  module _ (hasEq𝒰 : hasEq 𝒰) where
-    open hasEq hasEq𝒰
+  module _ (hasEqU : hasEq U) where
+    open hasEq hasEqU
     private
       ttU = isContrElUnit .fst
       isPropElEq : ∀ A a b → isProp (El (Eq A a b))
@@ -42,7 +42,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     Psh-EqTy A a b .F-id      = funExt λ _ → isPropElEq _ _ _ _ _
     Psh-EqTy A a b .F-seq _ _ = funExt λ _ → isPropElEq _ _ _ _ _
 
-    Psh-Eq-structure : Eq-Structure (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
+    Psh-Eq-structure : Eq-Structure (Psh-CwF C U hasUnitU hasΣU)
     Psh-Eq-structure .Eq-Structure.EqTy                               = Psh-EqTy
     Psh-Eq-structure .Eq-Structure.Eq[]Ty _ _ _ _                     = Functor≡ (λ _ → refl) (λ _ → refl)
     Psh-Eq-structure .Eq-Structure.EqTmIso A a b .Iso.fun M           = makeNatTransPath (funExt λ ρ → funExt λ u →

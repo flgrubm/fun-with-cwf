@@ -22,11 +22,11 @@ open [_]CodedCategory
 open Category
 open Functor
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {Code : Type ℓU} (U : SetUniverse ℓEl Code) where
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) where
   PresheafU = Functor (C ^op) (UCat U)
   PRESHEAFU = FUNCTOR (C ^op) (UCat U)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {Code : Type ℓU} {U : SetUniverse ℓEl Code} where
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetUniverse ℓU ℓEl} where
   open SetUniverse U
   module Base (F : PresheafU C U) where
 
@@ -117,7 +117,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {Code : T
 -- component passes through unchanged, since (R ∘F J) ⟪ m ⟫ is R ⟪ J ⟪ m ⟫ ⟫.
 module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
          {C : Category ℓob ℓhom} {D : Category ℓob' ℓhom'}
-         {Code : Type ℓU} {U : SetUniverse ℓEl Code}
+         {U : SetUniverse ℓU ℓEl}
          (J : Functor (D ^op) (C ^op)) (R : PresheafU C U) where
 
   ∫U-base : Functor (∫U (R ∘F J)) (∫U R)
@@ -126,7 +126,7 @@ module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
   ∫U-base .F-id = ∫U-Hom-PathP R _ _ refl refl (J .F-id)
   ∫U-base .F-seq _ _ = ∫U-Hom-PathP R _ _ refl refl (J .F-seq _ _)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {Code : Type ℓU} {U : SetUniverse ℓEl Code} {Γ : PresheafU C U}
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetUniverse ℓU ℓEl} {Γ : PresheafU C U}
          (A : Functor (∫U Γ) (UCat U)) where
   open SetUniverse U
 
@@ -143,7 +143,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {Code : T
   F-id-PathP proof = F-hom-PathP (C .id , proof) _ refl refl refl ∙ A .F-id
 
 module _ {ℓob ℓhom ℓU ℓEl : Level}
-    {Code : Type ℓU} {U : SetUniverse ℓEl Code}
+    {U : SetUniverse ℓU ℓEl}
     {C : Category ℓob ℓhom} {Γ : PresheafU C U}
     (coded : [ U ]CodedCategory C)
     (hasΣU : hasΣ U)

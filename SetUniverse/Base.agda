@@ -13,17 +13,16 @@ open import Cubical.Data.Unit hiding (Unit)
 -- in HoTT", §6.1.  The type formers below are weak: El of a code is
 -- only isomorphic to the type it stands for, not definitionally equal.
 -- That Code and El are sets is what makes presheaves over U a CwF.
--- We parameterize by Code to make it easier to transport between equal
--- types.
-record SetUniverse {ℓU : Level} (ℓEl : Level) (Code : Type ℓU) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
+record SetUniverse (ℓU ℓEl : Level) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
   field
+    Code : Type ℓU
     isSetCode : isSet Code
 
     El : Code → Type ℓEl
     isSetEl : (Γ : Code) → isSet (El Γ)
 
 -- Structures on set universes
-module _ {ℓU ℓEl : Level} {Code : Type ℓU} (U : SetUniverse ℓEl Code) where
+module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
   open Iso
   open SetUniverse U
 

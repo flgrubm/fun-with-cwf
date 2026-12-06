@@ -12,8 +12,8 @@ open import Utils.InductiveRecursiveUniverse
 module _ {ℓ : Level} where
 
   SetUniverseIR : SetUniverse ℓ ℓ
-  SetUniverseIR .SetUniverse.Code      = U
-  SetUniverseIR .SetUniverse.isSetCode = isSetU
+  SetUniverseIR .SetUniverse.U         = U
+  SetUniverseIR .SetUniverse.isSetU    = isSetU
   SetUniverseIR .SetUniverse.El        = El
   SetUniverseIR .SetUniverse.isSetEl   = isSetElU
 

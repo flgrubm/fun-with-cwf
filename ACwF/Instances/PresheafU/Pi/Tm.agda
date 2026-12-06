@@ -25,19 +25,19 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
   open [_]CodedCategory
-  module PiTm (hasΠU : hasΠ U) (hasEqU : hasEq U) (coded : [ U ]CodedCategory C) where
+  module PiTm (hasΠSU : hasΠ SU) (hasEqSU : hasEq SU) (coded : [ SU ]CodedCategory C) where
     -- Definitions, Restrict and Nat, re-exported.
-    open PiNat C U hasUnitU hasΣU hasΠU hasEqU coded public
+    open PiNat C SU hasUnitSU hasΣSU hasΠSU hasEqSU coded public
 
-    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat U)) (B : Functor (∫U (Γ ▹ A)) (UCat U)) where
+    module _ {Γ : Ctx} (A : Functor (∫U Γ) (UCat SU)) (B : Functor (∫U (Γ ▹ A)) (UCat SU)) where
       open PiFam A B
 
       -- λ-abstraction, data clause.  The fibre of ΠTy over x at a slice object s
@@ -72,11 +72,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
       lamRestrict f {x} {y} φ =
         indexed-Π≡ (y .fst) Py Qy (funExt λ s → funExt λ a → goal s a)
         where
-          Px : PresheafU (Fib (x .fst)) U
+          Px : PresheafU (Fib (x .fst)) SU
           Px = (A ∘F κ Γ) ∘F ι x
-          Py : PresheafU (Fib (y .fst)) U
+          Py : PresheafU (Fib (y .fst)) SU
           Py = (A ∘F κ Γ) ∘F ι y
-          Qy : Functor (∫U Py) (UCat U)
+          Qy : Functor (∫U Py) (UCat SU)
           Qy = B ∘F κ▹ Γ A ∘F ∫ι y (A ∘F κ Γ)
           goal : (s : Fib (y .fst) .ob) (a : El (Py .F-ob s))
                → restrict A B φ (lamElt f x) .fst s a ≡ lamData f y s a
@@ -97,7 +97,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
               c i = f .N-ob (S-ob s , pairSigma (γ A B φ s i) (aP i)) (isContrElUnit .fst)
               c' : PathP (λ i → El (QPath A B φ i .F-ob (s , aP i)))
                          (lamData f x (Jφ A B φ .F-ob s) a₀) (lamData f y s a)
-              c' = ElPathP U c
+              c' = ElPathP SU c
               -- both routes out of `lamData f x (Jφ .F-ob s) a₀` meet here
               mid : El (Qy .F-ob (s , a))
               mid = transport (λ i → El (QPath A B φ i .F-ob (s , aP i)))
@@ -170,7 +170,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
         -- (FuNat — Fu at the target *is* a restrict of Fu at the source), the
         -- indexed-Πnat clause of Fu itself (q1), and restrictβ (q2), mirrored back
         -- to appRaw by q3.  Both routes out of `B ⟪ M₀ ⟫ (appRaw z)` are made to
-        -- meet, exactly as in restrictSeq (Restrict.agda); Code being a set, the
+        -- meet, exactly as in restrictSeq (Restrict.agda); U being a set, the
         -- code-paths never have to be shown equal, only the values over them.
         module _ {z z' : ∫U (Γ ▹ A) .ob} (m : ∫U (Γ ▹ A) [ z , z' ]) where
           private
@@ -184,7 +184,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
             ψ : ∫U Γ [ zx z , zx z' ]
             ψ = g , qbase
 
-            Px : PresheafU (Fib (z .fst)) U
+            Px : PresheafU (Fib (z .fst)) SU
             Px = (A ∘F κ Γ) ∘F ι {Γ} (zx z)
 
             -- the identity slice at each end...
@@ -205,7 +205,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
             -- half below (Tob onward), which only ever needs zaAgree's type.
             zaAgree : PathP (λ i → El (PPath A B ψ i .F-ob s'))
                             (Px .F-hom m' (za z)) (za z')
-            zaAgree = ElPathP U (compPathP' {B = λ u → El (A .F-ob (z' .fst , u))}
+            zaAgree = ElPathP SU (compPathP' {B = λ u → El (A .F-ob (z' .fst , u))}
                         (compPathP' {B = λ u → El (A .F-ob (z' .fst , u))} u1 u2)
                         (symP (zaP z')))
               where
@@ -278,7 +278,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
             -- the two routes out of B ⟪ M₀ ⟫ (appRaw z)
             viaFu : PathP (λ i → El (B .F-ob (Tpath i)))
                           (B .F-hom M₀ (appRaw z)) (appData z')
-            viaFu = ElPathP U (compPathP' {B = El} (q1 ◁ q2 ▷ q3) (appβ z'))
+            viaFu = ElPathP SU (compPathP' {B = El} (q1 ◁ q2 ▷ q3) (appβ z'))
 
             viaM : PathP (λ i → El (B .F-ob (Tpath i)))
                          (B .F-hom M₀ (appRaw z)) (B .F-hom m (appData z))
@@ -323,7 +323,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
 
             -- a₀ ↝ za w ↝ sndSigma (w .snd) ↝ a, all inside El (A ⟅ S-ob s , – ⟆)
             aa : PathP (λ i → El (((A ∘F κ Γ) ∘F ι {Γ} x) .F-ob (et i))) a₀ a
-            aa = ElPathP U (compPathP' {B = Elᴬ}
+            aa = ElPathP SU (compPathP' {B = Elᴬ}
                    (compPathP' {B = Elᴬ} aP (zaP w)) (sndPairSigma _ _))
 
             cc : PathP (λ i → El ((B ∘F κ▹ Γ A ∘F ∫ι {Γ} x (A ∘F κ Γ))
@@ -344,7 +344,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
             r2 = restrictβ A B ψs (Fu x) s₁ aP
 
             chain : PathP (λ i → El (B .F-ob (zpath w i))) (appRaw w) (Fu x .fst s a)
-            chain = ElPathP U (compPathP' {B = El} (r1 ◁ symP r2) cc)
+            chain = ElPathP SU (compPathP' {B = El} (r1 ◁ symP r2) cc)
 
           lamAppData : appData w ≡ Fu x .fst s a
           lamAppData = sym (fromPathP (appβ w)) ∙ fromPathP chain

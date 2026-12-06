@@ -22,13 +22,13 @@ open [_]CodedCategory
 open Category
 open Functor
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) where
-  PresheafU = Functor (C ^op) (UCat U)
-  PRESHEAFU = FUNCTOR (C ^op) (UCat U)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) where
+  PresheafU = Functor (C ^op) (UCat SU)
+  PRESHEAFU = FUNCTOR (C ^op) (UCat SU)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetUniverse ℓU ℓEl} where
-  open SetUniverse U
-  module Base (F : PresheafU C U) where
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {SU : SetUniverse ℓU ℓEl} where
+  open SetUniverse SU
+  module Base (F : PresheafU C SU) where
 
     private
       ∫ob : Type (ℓ-max ℓob ℓEl)
@@ -80,7 +80,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetU
     -- built by ∫U-hom are then compared on their arguments, and not by
     -- unfolding this composite on both sides.
     opaque
-      ∫U-hom-witness : {Γ Δ : PresheafU C U} (η : NatTrans Δ Γ) {I J : C .ob} (f : C [ J , I ])
+      ∫U-hom-witness : {Γ Δ : PresheafU C SU} (η : NatTrans Δ Γ) {I J : C .ob} (f : C [ J , I ])
                        {x : El (Δ ⟅ I ⟆)} {y : El (Δ ⟅ J ⟆)}
                      → (Δ ⟪ f ⟫) x ≡ y
                      → (Γ ⟪ f ⟫) (NatTrans.N-ob η I x) ≡ NatTrans.N-ob η J y
@@ -92,19 +92,19 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetU
               η .NatTrans.N-ob J y
             ∎
 
-    ∫U-hom : {Γ Δ : PresheafU C U} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
+    ∫U-hom : {Γ Δ : PresheafU C SU} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
     ∫U-hom {Γ} {Δ} η .F-ob (I , x) = I , η . NatTrans.N-ob I x
     ∫U-hom {Γ} {Δ} η .F-hom {I , x} {J , y} (f , p) = f , ∫U-hom-witness η f p
     ∫U-hom {Γ} {Δ} η .F-id {c , _} = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
     ∫U-hom {Γ} {Δ} η .F-seq {z = c , _} f g = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
 
-    ∫U-id : {Γ : PresheafU C U} → ∫U-hom (idTrans Γ) ≡ Id
+    ∫U-id : {Γ : PresheafU C SU} → ∫U-hom (idTrans Γ) ≡ Id
     ∫U-id {Γ} = Functor≡
       (λ _ → refl)
       (λ {_} {c'} (f , p) → ΣPathP (refl , isSetEl (Γ .F-ob (c' .fst)) _ _ _ _))
 
-    ∫U-seq : {Γ Δ Ε : PresheafU C U} {f : NatTrans Γ Δ} {g : NatTrans Δ Ε}
-      → ∫U-hom (f ⋆⟨ PRESHEAFU C U ⟩ g) ≡ (∫U-hom g) ∘F (∫U-hom f)
+    ∫U-seq : {Γ Δ Ε : PresheafU C SU} {f : NatTrans Γ Δ} {g : NatTrans Δ Ε}
+      → ∫U-hom (f ⋆⟨ PRESHEAFU C SU ⟩ g) ≡ (∫U-hom g) ∘F (∫U-hom f)
     ∫U-seq {_} {_} {Ε}= Functor≡
       (λ _ → refl)
       (λ {_} {c'} (f , p) → ΣPathP (refl , isSetEl (Ε .F-ob (c' .fst)) _ _ _ _))
@@ -117,8 +117,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetU
 -- component passes through unchanged, since (R ∘F J) ⟪ m ⟫ is R ⟪ J ⟪ m ⟫ ⟫.
 module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
          {C : Category ℓob ℓhom} {D : Category ℓob' ℓhom'}
-         {U : SetUniverse ℓU ℓEl}
-         (J : Functor (D ^op) (C ^op)) (R : PresheafU C U) where
+         {SU : SetUniverse ℓU ℓEl}
+         (J : Functor (D ^op) (C ^op)) (R : PresheafU C SU) where
 
   ∫U-base : Functor (∫U (R ∘F J)) (∫U R)
   ∫U-base .F-ob (d , v) = J .F-ob d , v
@@ -126,9 +126,9 @@ module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
   ∫U-base .F-id = ∫U-Hom-PathP R _ _ refl refl (J .F-id)
   ∫U-base .F-seq _ _ = ∫U-Hom-PathP R _ _ refl refl (J .F-seq _ _)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetUniverse ℓU ℓEl} {Γ : PresheafU C U}
-         (A : Functor (∫U Γ) (UCat U)) where
-  open SetUniverse U
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {SU : SetUniverse ℓU ℓEl} {Γ : PresheafU C SU}
+         (A : Functor (∫U Γ) (UCat SU)) where
+  open SetUniverse SU
 
   -- A.F-hom depends only on the C-morphism, not the proof in ∫V Γ
   F-hom-PathP : {x x' y y' : (∫U Γ) .ob}
@@ -143,15 +143,15 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : SetU
   F-id-PathP proof = F-hom-PathP (C .id , proof) _ refl refl refl ∙ A .F-id
 
 module _ {ℓob ℓhom ℓU ℓEl : Level}
-    {U : SetUniverse ℓU ℓEl}
-    {C : Category ℓob ℓhom} {Γ : PresheafU C U}
-    (coded : [ U ]CodedCategory C)
-    (hasΣU : hasΣ U)
-    (hasEqU : hasEq U)
+    {SU : SetUniverse ℓU ℓEl}
+    {C : Category ℓob ℓhom} {Γ : PresheafU C SU}
+    (coded : [ SU ]CodedCategory C)
+    (hasΣSU : hasΣ SU)
+    (hasEqSU : hasEq SU)
     where
 
-    ∫-Coded : [ U ]CodedCategory (∫U Γ)
+    ∫-Coded : [ SU ]CodedCategory (∫U Γ)
     ∫-Coded .[_]CodedCategory.isSmallOb =
-      solveCode (hasΣU ◂ coded .isSmallOb ◂ ε)
+      solveCode (hasΣSU ◂ coded .isSmallOb ◂ ε)
     ∫-Coded .[_]CodedCategory.isSmallHom x y =
-      solveCode (hasΣU ◂ hasEqU ◂ coded .isSmallHom ◂ ε)
+      solveCode (hasΣSU ◂ hasEqSU ◂ coded .isSmallHom ◂ ε)

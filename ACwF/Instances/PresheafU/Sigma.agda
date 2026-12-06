@@ -20,12 +20,12 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
   -- The CwF of presheaves has a Σ-structure. It is defined pointwise using the
   -- universe's Sig:
@@ -38,7 +38,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
   -- very ugly, if not unreadable. A lot of them is just threading pairSigma and
   -- fstPairSigma deep into the terms. V-valued presheaves would not have this
   -- problem as these are definitional.
-  Psh-Σ-structure : Σ-Structure (Psh-CwF C U hasUnitU hasΣU)
+  Psh-Σ-structure : Σ-Structure (Psh-CwF C SU hasUnitSU hasΣSU)
   Psh-Σ-structure .Σ-Structure.ΣTy A B .F-ob (I , ρ) = Sigma (A .F-ob (I , ρ)) (λ x → B .F-ob (I , pairSigma ρ x))
   Psh-Σ-structure .Σ-Structure.ΣTy {Γ = Γ} A B .F-hom {x = X} {y = Y} (f , p) x =
     pairSigma (A .F-hom (f , p) (fstSigma x)) (B .F-hom (f , eqproof) (sndSigma x))
@@ -168,5 +168,5 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
                     (o .fst , (_⁺ {A = A} σ) .N-ob (o .fst) (pairSigma (o .snd) v))
         bobj v = ΣPathP (refl , cong₂ pairSigma (cong (σ .N-ob (o .fst)) (sym (fstPairSigma _ _))) (symP (sndPairSigma _ _)))
         sndPath : PathP (λ j → El (B .F-ob (bobj av j))) (bσ .N-ob o u) (b' .N-ob o u)
-        sndPath = ElPathP U cand
+        sndPath = ElPathP SU cand
       in congP (λ j z → pairSigma {B = λ v → B .F-ob (bobj v j)} av z) sndPath i)

@@ -14,8 +14,8 @@ open SetUniverse
 
 module _ where
   SetUniverseℕ : SetUniverse ℓ-zero ℓ-zero
-  SetUniverseℕ .Code      = ℕ
-  SetUniverseℕ .isSetCode = isSetℕ
+  SetUniverseℕ .U      = ℕ
+  SetUniverseℕ .isSetU = isSetℕ
   SetUniverseℕ .El n      = Fin n
   SetUniverseℕ .isSetEl n = isSetFin {k = n}
 

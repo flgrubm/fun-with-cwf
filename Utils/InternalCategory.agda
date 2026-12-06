@@ -29,12 +29,12 @@ private
 -- category equivalence. Even if C is univalent, we can't recover an equality
 -- because of different universe levels.
 
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
-  open SetUniverse U
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
+  open SetUniverse SU
   record InternalCategory : Type (ℓ-max ℓU ℓEl) where
     field
-      obᵢ : Code
-      Hom[_,_]ᵢ : El obᵢ → El obᵢ → Code
+      obᵢ : U
+      Hom[_,_]ᵢ : El obᵢ → El obᵢ → U
       idᵢ : ∀ {x} → El (Hom[ x , x ]ᵢ)
       _⋆ᵢ_ : ∀ {x y z} → El (Hom[ x , y ]ᵢ) → El (Hom[ y , z ]ᵢ) → El (Hom[ x , z ]ᵢ)
 
@@ -56,19 +56,19 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) where
   open InternalCategory
 
 module _
-  {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl)
+  {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl)
   {ℓob ℓhom : Level} (C : Category ℓob ℓhom)
   where
-  open SetUniverse U
+  open SetUniverse SU
   record [_]CodedCategory : Type (ℓ-max (ℓ-max (ℓ-max ℓU ℓEl) ℓob) ℓhom) where
     field
-      isSmallOb : U hasCodeFor (C .ob)
-      isSmallHom : ∀ x y → U hasCodeFor (C [ x , y ])
-    obᵢ : Code
+      isSmallOb : SU hasCodeFor (C .ob)
+      isSmallHom : ∀ x y → SU hasCodeFor (C [ x , y ])
+    obᵢ : U
     obᵢ = isSmallOb .fst
     obᵢ→ob : El obᵢ → C .ob
     obᵢ→ob = isSmallOb .snd .fst
-    homᵢ : ∀ x y → Code
+    homᵢ : ∀ x y → U
     homᵢ x y = isSmallHom (obᵢ→ob x) (obᵢ→ob y) .fst
     hom→homᵢ : ∀ {x} {y} → C [ obᵢ→ob x , obᵢ→ob y ] → El (homᵢ x y)
     hom→homᵢ f = invEquiv (isSmallHom _ _ .snd) .fst f
@@ -79,23 +79,23 @@ module _
     homEquiv = isSmallHom (obᵢ→ob _) (obᵢ→ob _) .snd
 
 module _
-  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
-  (C : InternalCategory U)
+  {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl}
+  (C : InternalCategory SU)
   where
   open InternalCategory
-  Internal→Coded : [ U ]CodedCategory (InternalCategory.→Category C)
+  Internal→Coded : [ SU ]CodedCategory (InternalCategory.→Category C)
   Internal→Coded .[_]CodedCategory.isSmallOb = C .obᵢ , idEquiv _
   Internal→Coded .[_]CodedCategory.isSmallHom x y = (C .Hom[_,_]ᵢ x y) , idEquiv _
 
 module _
-  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
-  {ℓob ℓhom : Level} {C : Category ℓob ℓhom} (coded : [ U ]CodedCategory C)
+  {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl}
+  {ℓob ℓhom : Level} {C : Category ℓob ℓhom} (coded : [ SU ]CodedCategory C)
   where
 
-  open SetUniverse U
+  open SetUniverse SU
   open [_]CodedCategory coded
 
-  Coded→Internal : InternalCategory U
+  Coded→Internal : InternalCategory SU
   Coded→Internal .InternalCategory.obᵢ = obᵢ
   Coded→Internal .InternalCategory.Hom[_,_]ᵢ = homᵢ
   Coded→Internal .InternalCategory.idᵢ = hom→homᵢ (C .id)
@@ -131,11 +131,11 @@ module _
     (isSmallOb .snd .snd)
 
 module _
-  {ℓU ℓEl : Level} {U : SetUniverse ℓU ℓEl}
-  (C : InternalCategory U)
+  {ℓU ℓEl : Level} {SU : SetUniverse ℓU ℓEl}
+  (C : InternalCategory SU)
   where
 
-  open SetUniverse U
+  open SetUniverse SU
   open InternalCategory
 
   Internal→Coded→Internal : Coded→Internal (Internal→Coded C) ≡ C

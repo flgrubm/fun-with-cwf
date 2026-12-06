@@ -32,22 +32,22 @@ open import Agda.Builtin.Unit
 open Iso
 open Category
 
-module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
+module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
 
   open Algebraic
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
 
   module _ where
     open CwF
 
-    UCwF : CwF (UCat U) (ℓ-max ℓU ℓEl) ℓEl
+    UCwF : CwF (UCat SU) (ℓ-max ℓU ℓEl) ℓEl
     UCwF .⟨⟩ .fst          = Unit
     UCwF .⟨⟩ .snd _ .fst _ = isContrElUnit .fst
     UCwF .⟨⟩ .snd Γ .snd σ = funExt (λ x → isContrElUnit .snd (σ x))
-    UCwF .Ty Γ             = El Γ → Code
-    UCwF .isSetTy Γ        = isSet→ isSetCode
+    UCwF .Ty Γ             = El Γ → U
+    UCwF .isSetTy Γ        = isSet→ isSetU
     UCwF ._[_]Ty A σ x     = A (σ x)
     UCwF .[id]Ty _         = refl
     UCwF .[][]Ty _ _ _     = refl
@@ -73,7 +73,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
     UCwF .p⟪⟫ σ a          = funExt λ x → fstPairSigma _ _
     UCwF .q⟪⟫ {A = A} σ a  = (funExt λ x → cong A (fstPairSigma _ _)) , (funExt λ x → sndPairSigma _ _)
     UCwF .⟪⟫∘ σ' σ a (e , pa') i x =
-      pairSigma (σ (σ' x)) (ElPathP U {e = λ j → e j x} {e' = refl} (λ j → pa' j x) (~ i))
+      pairSigma (σ (σ' x)) (ElPathP SU {e = λ j → e j x} {e' = refl} (λ j → pa' j x) (~ i))
     UCwF .⟪p,q⟫ A          = funExt λ x → ηSigma _
 
   module U-Σ
@@ -83,7 +83,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
     open CwF UCwF
 
     private
-      Σ[]TyU : {Γ Δ : Code} (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : El Δ → El Γ)
+      Σ[]TyU : {Γ Δ : U} (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : El Δ → El Γ)
              → (λ x → Sigma (A (σ x)) λ y → B (pairSigma (σ x) y))
              ≡ (λ x → Sigma (A (σ x)) λ y → (B [ σ ⁺ ]Ty) (pairSigma x y))
       Σ[]TyU A B σ =
@@ -100,17 +100,17 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
     U-Σ-Structure .Σ-Structure.pair[]Tm {A = A} {B} a b σ (_ , pb') =
       Σ[]TyU A B σ ,
       funExt λ x → congP (λ _ z → uncurry pairSigma (a (σ x) , z))
-                         (ElPathP U {e' = cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma x (a (σ x)))))
+                         (ElPathP SU {e' = cong B (cong₂ pairSigma (cong σ (sym (fstPairSigma x (a (σ x)))))
                                                                    (symP (sndPairSigma x (a (σ x)))))}
                                      (funExt⁻ pb' x))
 
-  module U-Π (hasΠU : hasΠ U) where
-    open hasΠ hasΠU
+  module U-Π (hasΠSU : hasΠ SU) where
+    open hasΠ hasΠSU
     open Algebraic
     open CwF UCwF
 
     private
-      Π[]TyU : {Γ Δ : Code} (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : El Δ → El Γ)
+      Π[]TyU : {Γ Δ : U} (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : El Δ → El Γ)
              → (λ x → Pi (A (σ x)) λ y → B (pairSigma (σ x) y))
              ≡ (λ x → Pi (A (σ x)) λ y → (B [ σ ⁺ ]Ty) (pairSigma x y))
       Π[]TyU A B σ =
@@ -133,8 +133,8 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
         (λ y → M (pairSigma (σ (fstPairSigma x y (~ i)))
                             (sndPairSigma {B = A [ σ ]Ty} x y (~ i))))
 
-  module U-Eq (hasEqU : hasEq U) where
-    open hasEq hasEqU
+  module U-Eq (hasEqSU : hasEq SU) where
+    open hasEq hasEqSU
     open Algebraic
     open CwF UCwF
 
@@ -147,8 +147,8 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
       a ≡ b                                  ∎Iso
     U-Eq-Structure .Eq-Structure.eqIntro[]Tm _ _ = refl , refl
 
-  module U-⊥ (has⊥U : has⊥ U) where
-    open has⊥ has⊥U
+  module U-⊥ (has⊥SU : has⊥ SU) where
+    open has⊥ has⊥SU
     U-⊥-Structure : ⊥-Structure UCwF
     U-⊥-Structure .⊥-Structure.⊥Ty _            = Empty
     U-⊥-Structure .⊥-Structure.⊥[]Ty _          = refl
@@ -168,51 +168,51 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
     U-Unit-Structure .Unit-Structure.UnitTmIso .ret a i x = isContrElUnit .snd (a x) i
     U-Unit-Structure .Unit-Structure.unit[]Tm _           = refl , refl
 
-  module U-Nat (hasℕU : hasℕ U) where
-    open hasℕ hasℕU
+  module U-Nat (hasℕSU : hasℕ SU) where
+    open hasℕ hasℕSU
     open Algebraic
     open CwF UCwF
 
     private
-      NTy : {Γ : Code} → El Γ → Code
+      NTy : {Γ : U} → El Γ → U
       NTy _ = Nat
 
       -- the code of the pair (γ , k)
-      c : {Γ : Code} → El Γ → ℕ → El (Sigma Γ NTy)
+      c : {Γ : U} → El Γ → ℕ → El (Sigma Γ NTy)
       c γ k = pairSigma γ (NatIso .inv k)
 
       -- (γ , n) ↦ (γ , suc n)
-      sucS : {Γ : Code} → El (Sigma Γ NTy) → El (Sigma Γ NTy)
+      sucS : {Γ : U} → El (Sigma Γ NTy) → El (Sigma Γ NTy)
       sucS s = c (fstSigma s) (suc (NatIso .fun (sndSigma s)))
 
       infixr 30 _∙El_
-      _∙El_ : {X Y Z : Code} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
+      _∙El_ : {X Y Z : U} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
             → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
             → PathP (λ i → El ((p ∙ q) i)) x z
       _∙El_ = compPathP' {B = El}
 
       -- every element of `Γ ▹ Nat` is a pair, determined by its components
-      c-surj : {Γ : Code} (s : El (Sigma Γ NTy)) → c (fstSigma s) (NatIso .fun (sndSigma s)) ≡ s
+      c-surj : {Γ : U} (s : El (Sigma Γ NTy)) → c (fstSigma s) (NatIso .fun (sndSigma s)) ≡ s
       c-surj s = cong (pairSigma (fstSigma s)) (NatIso .ret (sndSigma s)) ∙ ηSigma s
 
-      c-fst : {Γ : Code} (γ : El Γ) (k : ℕ) → fstSigma (c γ k) ≡ γ
+      c-fst : {Γ : U} (γ : El Γ) (k : ℕ) → fstSigma (c γ k) ≡ γ
       c-fst γ k = fstPairSigma γ _
 
-      c-snd : {Γ : Code} (γ : El Γ) (k : ℕ) → NatIso .fun (sndSigma (c γ k)) ≡ k
+      c-snd : {Γ : U} (γ : El Γ) (k : ℕ) → NatIso .fun (sndSigma (c γ k)) ≡ k
       c-snd γ k = cong (NatIso .fun) (sndPairSigma {B = NTy} γ (NatIso .inv k)) ∙ NatIso .sec k
 
       -- extending a function defined at `c γ k` to all of `Γ ▹ Nat`
-      module _ {Γ : Code} (P : El (Sigma Γ NTy) → Code) (f : (γ : El Γ) (k : ℕ) → El (P (c γ k))) where
+      module _ {Γ : U} (P : El (Sigma Γ NTy) → U) (f : (γ : El Γ) (k : ℕ) → El (P (c γ k))) where
 
         extNat : (s : El (Sigma Γ NTy)) → El (P s)
-        extNat = extIso hasΣU NatIso P f
+        extNat = extIso hasΣSU NatIso P f
 
         extNat-c : (γ : El Γ) (k : ℕ) {s : El (Sigma Γ NTy)} (π : c γ k ≡ s)
                  → PathP (λ i → El (P (π i))) (f γ k) (extNat s)
-        extNat-c = extIso-c hasΣU NatIso P f
+        extNat-c = extIso-c hasΣSU NatIso P f
 
       -- the eliminator, by recursion on ℕ at pairs
-      module _ {Γ : Code} (A : El (Sigma Γ NTy) → Code)
+      module _ {Γ : U} (A : El (Sigma Γ NTy) → U)
                (Az : (γ : El Γ) → El (A (c γ zero)))
                (As : (w : El (Sigma (Sigma Γ NTy) A)) → El (A (sucS (fstSigma w)))) where
 
@@ -238,7 +238,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
                 → PathP (λ i → El (elimβ-sTy n γ i))
                         (As (pairSigma (pairSigma γ (n γ)) (elim (pairSigma γ (n γ)))))
                         (elim (sucS (pairSigma γ (n γ))))
-        elimβ-s n γ = ElPathP U (symP P2 ∙El P3 ∙El P4)
+        elimβ-s n γ = ElPathP SU (symP P2 ∙El P3 ∙El P4)
           where
             k : ℕ
             k = NatIso .fun (n γ)
@@ -266,7 +266,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
 
       -- stability of the eliminator under `σ ⁺Nat`, given the substituted cases
       -- related to the original ones over any paths of codes
-      module _ {Γ Δ : Code} (A : El (Sigma Γ NTy) → Code)
+      module _ {Γ Δ : U} (A : El (Sigma Γ NTy) → U)
                (Az : (γ : El Γ) → El (A (c γ zero)))
                (As : (w : El (Sigma (Sigma Γ NTy) A)) → El (A (sucS (fstSigma w))))
                (σ : El Δ → El Γ) where
@@ -274,7 +274,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
         σ⁺ : El (Sigma Δ NTy) → El (Sigma Γ NTy)
         σ⁺ x = pairSigma (σ (fstSigma x)) (sndSigma x)
 
-        A' : El (Sigma Δ NTy) → Code
+        A' : El (Sigma Δ NTy) → U
         A' x = A (σ⁺ x)
 
         elim[] : (Az' : (δ : El Δ) → El (A' (c δ zero)))
@@ -289,7 +289,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
                  (s : El (Sigma Δ NTy))
                → elim A Az As (σ⁺ s) ≡ elim A' Az' As' s
         elim[] Az' As' Z hz S hs s =
-          ElPathP U (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
+          ElPathP SU (symP P5 ∙El R (fstSigma s) (NatIso .fun (sndSigma s)) ∙El P6)
           where
             ρ : (δ : El Δ) (k : ℕ) → c (σ δ) k ≡ σ⁺ (c δ k)
             ρ δ k = cong₂ (pairSigma {B = NTy}) (cong σ (sym (c-fst δ k)))
@@ -297,8 +297,8 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
 
             R : (δ : El Δ) (k : ℕ)
               → PathP (λ i → El (A (ρ δ k i))) (rec A Az As (σ δ) k) (rec A' Az' As' δ k)
-            R δ zero    = ElPathP U (hz δ)
-            R δ (suc k) = ElPathP U (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
+            R δ zero    = ElPathP SU (hz δ)
+            R δ (suc k) = ElPathP SU (symP F1 ∙El Q1 ∙El Q2 ∙El hs w' ∙El F2)
               where
                 w' : El (Sigma (Sigma Δ NTy) A')
                 w' = pairSigma (c δ k) (rec A' Az' As' δ k)
@@ -348,27 +348,27 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
     U-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ {Az'} (ez , pz) {As'} (es , ps) =
       funExt (elim[] A Az As σ Az' As' (λ δ i → ez i δ) (λ δ i → pz i δ) (λ w i → es i w) (λ w i → ps i w))
 
-  module U-Bool (hasBoolU : hasBool U) where
-    open hasBool hasBoolU
+  module U-Bool (hasBoolSU : hasBool SU) where
+    open hasBool hasBoolSU
     open Algebraic
     open CwF UCwF
 
     private
-      BTy : {Γ : Code} → El Γ → Code
+      BTy : {Γ : U} → El Γ → U
       BTy _ = Boo
 
       -- the code of the pair (γ , b)
-      cB : {Γ : Code} → El Γ → Bool → El (Sigma Γ BTy)
+      cB : {Γ : U} → El Γ → Bool → El (Sigma Γ BTy)
       cB γ b = pairSigma γ (BooIso .inv b)
 
       infixr 30 _∙El_
-      _∙El_ : {X Y Z : Code} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
+      _∙El_ : {X Y Z : U} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
             → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
             → PathP (λ i → El ((p ∙ q) i)) x z
       _∙El_ = compPathP' {B = El}
 
       -- the eliminator: by cases at `cB γ b`, extended along `BooIso` and `ηSigma`
-      module _ {Γ : Code} (A : El (Sigma Γ BTy) → Code)
+      module _ {Γ : U} (A : El (Sigma Γ BTy) → U)
                (t : (γ : El Γ) → El (A (cB γ true)))
                (f : (γ : El Γ) → El (A (cB γ false))) where
 
@@ -377,19 +377,19 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
         cases γ false = f γ
 
         elimB : (s : El (Sigma Γ BTy)) → El (A s)
-        elimB = extIso hasΣU BooIso A cases
+        elimB = extIso hasΣSU BooIso A cases
 
         elimB-c : (γ : El Γ) (b : Bool) {s : El (Sigma Γ BTy)} (π : cB γ b ≡ s)
                 → PathP (λ i → El (A (π i))) (cases γ b) (elimB s)
-        elimB-c = extIso-c hasΣU BooIso A cases
+        elimB-c = extIso-c hasΣSU BooIso A cases
 
       -- the motive substituted along `σ ⁺Bool`
-      subB : {Γ Δ : Code} (A : El (Sigma Γ BTy) → Code) (σ : El Δ → El Γ) → El (Sigma Δ BTy) → Code
+      subB : {Γ Δ : U} (A : El (Sigma Γ BTy) → U) (σ : El Δ → El Γ) → El (Sigma Δ BTy) → U
       subB A σ s = A (pairSigma (σ (fstSigma s)) (sndSigma s))
 
       -- stability of the eliminator under `σ ⁺Bool`, given the substituted
       -- cases related to the original ones over any paths of codes
-      module _ {Γ Δ : Code} (A : El (Sigma Γ BTy) → Code)
+      module _ {Γ Δ : U} (A : El (Sigma Γ BTy) → U)
                (t : (γ : El Γ) → El (A (cB γ true)))
                (f : (γ : El Γ) → El (A (cB γ false)))
                (σ : El Δ → El Γ)
@@ -405,7 +405,7 @@ module _ {ℓU ℓEl : Level} (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U
 
         elimB[] : (s : El (Sigma Δ BTy))
                 → elimB A t f (pairSigma (σ (fstSigma s)) (sndSigma s)) ≡ elimB A' t' f' s
-        elimB[] s = ElPathP U {e' = refl} (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
+        elimB[] s = ElPathP SU {e' = refl} (symP (elimB-c A t f (σ δ) b ρ) ∙El cs b ∙El elimB-c A' t' f' δ b π)
           where
             δ : El Δ
             δ = fstSigma s

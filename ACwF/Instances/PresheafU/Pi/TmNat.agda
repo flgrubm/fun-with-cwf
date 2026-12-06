@@ -25,17 +25,17 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetUniverse ℓU ℓEl) (hasUnitU : hasUnit U) (hasΣU : hasΣ U) where
-  open SetUniverse U
-  open hasUnit hasUnitU
-  open hasΣ hasΣU
-  open Algebraic (PRESHEAFU C U)
-  open CwF (Psh-CwF C U hasUnitU hasΣU)
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
+  open SetUniverse SU
+  open hasUnit hasUnitSU
+  open hasΣ hasΣSU
+  open Algebraic (PRESHEAFU C SU)
+  open CwF (Psh-CwF C SU hasUnitSU hasΣSU)
 
   open [_]CodedCategory
-  module PiTmNat (hasΠU : hasΠ U) (hasEqU : hasEq U) (coded : [ U ]CodedCategory C) where
+  module PiTmNat (hasΠSU : hasΠ SU) (hasEqSU : hasEq SU) (coded : [ SU ]CodedCategory C) where
     -- Definitions, Restrict, Nat and Tm, re-exported: Pi.agda opens only this.
-    open PiTm C U hasUnitU hasΣU hasΠU hasEqU coded public
+    open PiTm C SU hasUnitSU hasΣSU hasΠSU hasEqSU coded public
 
     -- lam[]Tm: lam commutes with substitution.  Split off from Tm.agda for
     -- the same reason Tm.agda is split off from Nat.agda: so that an edit to it
@@ -48,8 +48,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
     -- which like lamRestrict is just f .N-ob run along a path of
     -- ∫U (Γ ▹ A)-objects: here κσ's naturality square, glued to W₁σ-ob's
     -- pairSigma repackaging.
-    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat U))
-             (B : Functor (∫U (Γ ▹ A)) (UCat U))
+    module _ {Γ Δ : Ctx} (A : Functor (∫U Γ) (UCat SU))
+             (B : Functor (∫U (Γ ▹ A)) (UCat SU))
              (f : Tm (Γ ▹ A) B) (σ : Δ ⟶ Γ) where
       private
         lamNatσData : (x : ∫U Δ .ob) (s : Fib (x .fst) .ob)
@@ -58,7 +58,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (U : SetU
           → PathP (λ i → El ((B ∘F QPathσ A B σ x i) .F-ob (s , aP i)))
                   (lamData A B f (∫U-hom σ .F-ob x) s a₀)
                   (lamData (A [ σ ]Ty) (B [ σ ⁺ ]Ty) (f [ σ ⁺ ]Tm) x s a₁)
-        lamNatσData x s {a₀} {a₁} aP = ElPathP U c
+        lamNatσData x s {a₀} {a₁} aP = ElPathP SU c
           where
             obP : Path (∫U (Γ ▹ A) .ob)
                        (S-ob s , pairSigma {B = λ u → A .F-ob (S-ob s , u)}

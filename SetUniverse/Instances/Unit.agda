@@ -25,7 +25,7 @@ module _ (ℓ : Level) where
 
   hasUnitUnit : hasUnit Unit-SetUniverse
   hasUnitUnit .hasUnit.Unit = tt*
-  hasUnitUnit .hasUnit.isContrElUnit = isContrUnit*
+  hasUnitUnit .hasUnit.UnitIso = idIso
 
 
   hasΠUnit : hasΠ Unit-SetUniverse

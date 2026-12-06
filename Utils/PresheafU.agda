@@ -22,12 +22,12 @@ open [_]CodedCategory
 open Category
 open Functor
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U) where
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) where
   PresheafU = Functor (C ^op) (UCat 𝒰)
   PRESHEAFU = FUNCTOR (C ^op) (UCat 𝒰)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} where
-  open BareSetUniverse 𝒰
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : SetUniverse ℓEl U} where
+  open SetUniverse 𝒰
   module Base (F : PresheafU C 𝒰) where
 
     private
@@ -117,7 +117,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
 -- component passes through unchanged, since (R ∘F J) ⟪ m ⟫ is R ⟪ J ⟪ m ⟫ ⟫.
 module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
          {C : Category ℓob ℓhom} {D : Category ℓob' ℓhom'}
-         {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U}
+         {U : Type ℓU} {𝒰 : SetUniverse ℓEl U}
          (J : Functor (D ^op) (C ^op)) (R : PresheafU C 𝒰) where
 
   ∫U-base : Functor (∫U (R ∘F J)) (∫U R)
@@ -126,9 +126,9 @@ module _ {ℓob ℓhom ℓob' ℓhom' ℓU ℓEl : Level}
   ∫U-base .F-id = ∫U-Hom-PathP R _ _ refl refl (J .F-id)
   ∫U-base .F-seq _ _ = ∫U-Hom-PathP R _ _ refl refl (J .F-seq _ _)
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U} {Γ : PresheafU C 𝒰}
+module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type ℓU} {𝒰 : SetUniverse ℓEl U} {Γ : PresheafU C 𝒰}
          (A : Functor (∫U Γ) (UCat 𝒰)) where
-  open BareSetUniverse 𝒰
+  open SetUniverse 𝒰
 
   -- A.F-hom depends only on the C-morphism, not the proof in ∫V Γ
   F-hom-PathP : {x x' y y' : (∫U Γ) .ob}
@@ -143,7 +143,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
   F-id-PathP proof = F-hom-PathP (C .id , proof) _ refl refl refl ∙ A .F-id
 
 module _ {ℓob ℓhom ℓU ℓEl : Level}
-    {U : Type ℓU} {𝒰 : BareSetUniverse ℓEl U}
+    {U : Type ℓU} {𝒰 : SetUniverse ℓEl U}
     {C : Category ℓob ℓhom} {Γ : PresheafU C 𝒰}
     (coded : [ 𝒰 ]CodedCategory C)
     (hasΣ𝒰 : hasΣ 𝒰)

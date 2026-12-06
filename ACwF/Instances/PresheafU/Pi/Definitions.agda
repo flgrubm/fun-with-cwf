@@ -24,10 +24,12 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
-  open SetUniverse Univ
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰) where
+  open SetUniverse 𝒰
+  open hasUnit hasUnit𝒰
+  open hasΣ hasΣ𝒰
   open Algebraic (PRESHEAFU C 𝒰)
-  open CwF (Psh-CwF C Univ)
+  open CwF (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
 
   open [_]CodedCategory
   module PiDefs (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where

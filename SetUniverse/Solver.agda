@@ -117,7 +117,7 @@ private
 
   reduceKeep : R.Term → R.TC R.Term
   reduceKeep t =
-    R.withReduceDefs (false , (quote _hasCodeFor_ ∷ quote BareSetUniverse.El ∷ []))
+    R.withReduceDefs (false , (quote _hasCodeFor_ ∷ quote SetUniverse.El ∷ []))
                      (R.reduce t)
 
   classify : Hints → R.Term → R.TC Hints
@@ -191,7 +191,7 @@ private
   shapeOf : R.Term → Shape
   shapeOf (R.pi a b) = isPi a b
   shapeOf (R.def f args) =
-    if primQNameEquality f (quote BareSetUniverse.El) then isEl    else
+    if primQNameEquality f (quote SetUniverse.El) then isEl    else
     if primQNameEquality f (quote Σ)                     then isSigma else
     if primQNameEquality f (quote Σ-syntax)              then isSigma else
     if primQNameEquality f (quote Unit)                  then isUnit  else
@@ -257,10 +257,10 @@ private
   solve zero hs hole = R.typeError (R.strErr "solveCode: out of fuel" ∷ [])
   solve (suc fuel) hs hole =
     R.inferType hole >>= λ goal →
-    getGoal goal >>= λ TUX →
-    tryHints (fst TUX) (snd TUX) (Hints.atoms hs) >>= λ where
+    getGoal goal >>= λ 𝒰X →
+    tryHints (fst 𝒰X) (snd 𝒰X) (Hints.atoms hs) >>= λ where
       (just t) → R.unify hole t
-      nothing  → solveGoal fuel hs goal (fst TUX) (snd TUX) hole
+      nothing  → solveGoal fuel hs goal (fst 𝒰X) (snd 𝒰X) hole
 
   solveGoal fuel hs goal 𝒰 X hole = solveShape 1 fuel hs goal 𝒰 X hole (shapeOf X)
 

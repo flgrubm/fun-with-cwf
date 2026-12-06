@@ -25,15 +25,17 @@ open Category
 open Functor
 open NatTrans
 
-module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (Univ : SetUniverse ℓEl U) where
-  open SetUniverse Univ
+module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type ℓU} (𝒰 : SetUniverse ℓEl U) (hasUnit𝒰 : hasUnit 𝒰) (hasΣ𝒰 : hasΣ 𝒰) where
+  open SetUniverse 𝒰
+  open hasUnit hasUnit𝒰
+  open hasΣ hasΣ𝒰
   open Algebraic (PRESHEAFU C 𝒰)
-  open CwF (Psh-CwF C Univ)
+  open CwF (Psh-CwF C 𝒰 hasUnit𝒰 hasΣ𝒰)
 
   open [_]CodedCategory
   module PiTmNat (hasΠ𝒰 : hasΠ 𝒰) (hasEq𝒰 : hasEq 𝒰) (coded : [ 𝒰 ]CodedCategory C) where
     -- Definitions, Restrict, Nat and Tm, re-exported: Pi.agda opens only this.
-    open PiTm C Univ hasΠ𝒰 hasEq𝒰 coded public
+    open PiTm C 𝒰 hasUnit𝒰 hasΣ𝒰 hasΠ𝒰 hasEq𝒰 coded public
 
     -- lam[]Tm: lam commutes with substitution.  Split off from Tm.agda for
     -- the same reason Tm.agda is split off from Nat.agda: so that an edit to it

@@ -19,8 +19,8 @@ private
 
 module _ {ℓ : Level} where
   private
-    𝒰 = BareSetUniverseU {ℓ}
-  open BareSetUniverse 𝒰
+    𝒰 = SetUniverseU {ℓ}
+  open SetUniverse 𝒰
 
   -- Unit
   _ : 𝒰 hasCodeFor Unit
@@ -52,7 +52,7 @@ module _ {ℓ : Level} where
 
 -- Atom hints.  `X` is opaque, so the only way in is the hint `hX`; the Σ case
 -- additionally uses it *underneath* a binder, which is what exercises `raise`.
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U)
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U)
          (hasΣ𝒰 : hasΣ 𝒰) (hasEq𝒰 : hasEq 𝒰)
          {ℓX : Level} {X : Type ℓX} (hX : 𝒰 hasCodeFor X)
          where
@@ -70,7 +70,7 @@ module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U)
   _ = solveCode (hasΣ𝒰 ◂ hasEq𝒰 ◂ hX ◂ ε)
 
 -- A Π-shaped hint, instantiated against a concrete instance of its conclusion.
-module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : BareSetUniverse ℓEl U)
+module _ {ℓU ℓEl : Level} {U : Type ℓU} (𝒰 : SetUniverse ℓEl U)
          (hasΣ𝒰 : hasΣ 𝒰)
          {ℓX : Level} {X : Type ℓX} {P : X → X → Type ℓX}
          (hX : 𝒰 hasCodeFor X) (hP : ∀ x y → 𝒰 hasCodeFor (P x y))

@@ -20,8 +20,8 @@ module _ (ℓ : Level) where
   SetUniverseV .SetUniverse.isSetEl   = isSetEl⁰
 
   hasUnitV : hasUnit SetUniverseV
-  hasUnitV .hasUnit.Unit          = unit⁰
-  hasUnitV .hasUnit.isContrElUnit = subst isContr (sym El⁰unit⁰IsUnit*) isContrUnit*
+  hasUnitV .hasUnit.Unit    = unit⁰
+  hasUnitV .hasUnit.UnitIso = idIso
 
   hasΣV : hasΣ SetUniverseV
   hasΣV .hasΣ.Sigma        = Σ⁰

@@ -26,8 +26,8 @@ module _ {ℓ : Level} where
   hasΠIR .hasΠ.PiIso A B    = idIso
 
   hasUnitIR : hasUnit SetUniverseIR
-  hasUnitIR .hasUnit.Unit          = UnitC
-  hasUnitIR .hasUnit.isContrElUnit = isContrUnit*
+  hasUnitIR .hasUnit.Unit    = UnitC
+  hasUnitIR .hasUnit.UnitIso = idIso
 
   hasEqIR : hasEq SetUniverseIR
   hasEqIR .hasEq.Eq          = EqC

@@ -20,8 +20,8 @@ module _ where
   SetUniverseℕ .isSetEl n = isSetFin {k = n}
 
   hasUnitℕ : hasUnit SetUniverseℕ
-  hasUnitℕ .hasUnit.Unit          = 1
-  hasUnitℕ .hasUnit.isContrElUnit = isContrSumFin1
+  hasUnitℕ .hasUnit.Unit    = 1
+  hasUnitℕ .hasUnit.UnitIso = isContr→Iso isContrSumFin1 isContrUnit*
 
   hasΣℕ : hasΣ SetUniverseℕ
   hasΣℕ .hasΣ.Sigma _      = totalSum

@@ -3,6 +3,7 @@ module SetUniverse.Base where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Function
+open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit hiding (Unit)
@@ -28,8 +29,11 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
   record hasUnit : Type (ℓ-max ℓU ℓEl) where
     field
-      Unit : U
-      isContrElUnit : isContr (El Unit)
+      Unit    : U
+      UnitIso : Iso (El Unit) (Unit* {ℓEl})
+
+    isContrElUnit : isContr (El Unit)
+    isContrElUnit = isOfHLevelRetractFromIso 0 UnitIso isContrUnit*
 
     ElUnit≡Unit* : El Unit ≡ Unit*
     ElUnit≡Unit* = isContr→≡Unit* isContrElUnit

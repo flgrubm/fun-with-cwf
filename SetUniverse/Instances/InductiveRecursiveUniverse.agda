@@ -18,18 +18,18 @@ module _ {ℓ : Level} where
   SetUniverseIR .SetUniverse.isSetEl   = isSetElU
 
   hasΣIR : hasΣ SetUniverseIR
-  hasΣIR .hasΣ.Sigma             = Sig
+  hasΣIR .hasΣ.SigmaU            = Sig
   hasΣIR .hasΣ.SigmaIso A B      = idIso
 
   hasΠIR : hasΠ SetUniverseIR
-  hasΠIR .hasΠ.Pi           = Pi
+  hasΠIR .hasΠ.PiU          = Pi
   hasΠIR .hasΠ.PiIso A B    = idIso
 
   hasUnitIR : hasUnit SetUniverseIR
-  hasUnitIR .hasUnit.Unit    = UnitC
+  hasUnitIR .hasUnit.UnitU   = UnitC
   hasUnitIR .hasUnit.UnitIso = idIso
 
   hasEqIR : hasEq SetUniverseIR
-  hasEqIR .hasEq.Eq          = EqC
+  hasEqIR .hasEq.EqU         = EqC
   hasEqIR .hasEq.EqIso A a b = idIso
 

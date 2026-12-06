@@ -26,7 +26,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
   private abstract
     -- The empty context
     PSH-TerminalObject : PresheafU C SU
-    PSH-TerminalObject .F-ob x = Unit
+    PSH-TerminalObject .F-ob x = UnitU
     PSH-TerminalObject .F-hom _ x = x
     PSH-TerminalObject .F-id = refl
     PSH-TerminalObject .F-seq _ _ = refl
@@ -39,7 +39,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
 
   -- the unit type
   Psh-UnitType : {Γ : PresheafU C SU} → Functor (∫U Γ) (UCat SU)
-  Psh-UnitType = Constant _ _ Unit
+  Psh-UnitType = Constant _ _ UnitU
 
   -- elements of A (terms) can be seen as natural transformations from the unit type to A
   private module _ (Γ : PresheafU C SU) (A : Functor (∫U Γ) (UCat SU)) where
@@ -77,7 +77,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
   Psh-CwF .CwF.[id]Tm M = [id]Ty _ , makeNatTransPathP refl ([id]Ty _) refl
   Psh-CwF .CwF.[][]Tm M σ' σ = [][]Ty _ σ' σ , makeNatTransPathP refl ([][]Ty _ σ' σ) refl
 
-  Psh-CwF .CwF._▹_ Γ A .F-ob I = Sigma (Γ .F-ob I) (λ x → A .F-ob (I , x))
+  Psh-CwF .CwF._▹_ Γ A .F-ob I = SigmaU (Γ .F-ob I) (λ x → A .F-ob (I , x))
   Psh-CwF .CwF._▹_ Γ A .F-hom {I} {J} f x = pairSigma (Γ .F-hom f (fstSigma x)) (A .F-hom (f , refl) (sndSigma x))
   Psh-CwF .CwF._▹_ Γ A .F-id {I} = funExt λ x →
     cong₂ pairSigma

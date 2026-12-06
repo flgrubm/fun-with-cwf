@@ -39,7 +39,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
   -- fstPairSigma deep into the terms. V-valued presheaves would not have this
   -- problem as these are definitional.
   Psh-Σ-structure : Σ-Structure (Psh-CwF C SU hasUnitSU hasΣSU)
-  Psh-Σ-structure .Σ-Structure.ΣTy A B .F-ob (I , ρ) = Sigma (A .F-ob (I , ρ)) (λ x → B .F-ob (I , pairSigma ρ x))
+  Psh-Σ-structure .Σ-Structure.ΣTy A B .F-ob (I , ρ) = SigmaU (A .F-ob (I , ρ)) (λ x → B .F-ob (I , pairSigma ρ x))
   Psh-Σ-structure .Σ-Structure.ΣTy {Γ = Γ} A B .F-hom {x = X} {y = Y} (f , p) x =
     pairSigma (A .F-hom (f , p) (fstSigma x)) (B .F-hom (f , eqproof) (sndSigma x))
     where
@@ -90,7 +90,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
           (funExt⁻ (F-hom-PathP A (m₀ , refl) (m₀ , mp) refl (ΣPathP (refl , mp)) refl) s))
 
   Psh-Σ-structure .Σ-Structure.Σ[]Ty {Γ = Γ} {Δ = Δ} A B σ = Functor≡
-    (λ c → cong₂ Sigma refl (funExt λ v → cong (B .F-ob) (BObj c v)))
+    (λ c → cong₂ SigmaU refl (funExt λ v → cong (B .F-ob) (BObj c v)))
     (λ {c} {c'} f → funExtDep (λ {s₀} {s₁} p →
       congP₂ (λ i a b → pairSigma {B = λ v → B .F-ob (BObj c' v i)} a b)
         (cong (A .F-hom (∫U-hom σ .F-hom f)) (congP (λ i → fstSigma {B = λ v → B .F-ob (BObj c v i)}) p))

@@ -1,4 +1,4 @@
-.PHONY: all clean profile
+.PHONY: all clean
 
 all:
 	agda --build-library
@@ -6,6 +6,3 @@ all:
 clean:
 	rm -rf _build
 	find . -name '*.agdai' -delete
-
-profile: clean
-	agda --build-library --profile=modules 2>&1 | tee profile.log

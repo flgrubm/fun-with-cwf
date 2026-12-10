@@ -36,9 +36,8 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
     open PiTm C Univ hasPiTU hasEqTU coded public
 
     -- lam[]Tm: lam commutes with substitution.  Split off from Tm.agda for
-    -- the same reason Tm.agda is split off from Nat.agda — it is by far the most
-    -- expensive declaration in the Π construction, and as part of Tm.agda every
-    -- edit to it paid for app, lam and both round trips as well.
+    -- the same reason Tm.agda is split off from Nat.agda: so that an edit to it
+    -- does not pay for app, lam and both round trips as well.
     --
     -- Like the block at the end of Nat.agda it sits outside the Γ,A,B-fixed
     -- layer, so that lamData can be instantiated at both Γ,A,B and Δ,Aσ,Bσ.  The
@@ -82,23 +81,11 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) {U : Type
         -- Π[]Ty's own path, named so that the type and the body of
         -- lam[]Tm-at below refer to one elaboration of it rather than two.
         --
-        -- This single declaration is ~2m35 of this file's ~2m41, and the cost is
-        -- the *signature*, not the proof.  Measured, everything else fixed: the
-        -- proof alone 6s; plus the PathP type with Functor≡ written inline and a
-        -- hole for the body 10s; plus this name given a signature, >2m30.  A
-        -- signature forces Functor≡'s F and G to be *checked* against written-out
-        -- functors, and `(ΠTy A B) [ σ ]Ty ⟅ c ⟆ ≡ Πcode … .fst` is dischargeable
-        -- only by unfolding ΠTy through indexed-Πcode — the whole macro-generated
-        -- term — once per c under a binder.  Left inline in a type the same
-        -- endpoints are metas *solved* by unification instead, where
-        -- --lossy-unification skips F-id/F-seq and it costs seconds.
-        --
-        -- Both ways out are blocked: dropping the signature leaves F and G
-        -- unsolved, and so does passing `_` for makeNatTransPathP's q, so the
-        -- conversion must be paid somewhere.  Paying it once here rather than
-        -- once in the type and again in the body took this file from ~4m45 to
-        -- ~2m41.  A real fix would have to keep ΠTy's F-ob from mentioning
-        -- indexed-Πcode at all.
+        -- Its signature makes Agda check `(ΠTy A B) [ σ ]Ty ⟅ c ⟆ ≡ Πcode … .fst`
+        -- for Functor≡'s F and G.  That used to unfold ΠTy through the whole
+        -- macro-generated code and took minutes.  The code is now opaque
+        -- (rawΠcode in Definitions.agda), so the two sides are compared on their
+        -- arguments and this is cheap.
         Π[]Tyσ : (ΠTy A B) [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)
         Π[]Tyσ = Functor≡ (Π[]Ty-ob A B σ) (Π[]Ty-hom A B σ)
 

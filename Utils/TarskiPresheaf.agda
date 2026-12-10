@@ -75,18 +75,26 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} {C : Category ℓob ℓhom} {U : Type
   open Base public
 
   module Properties where
-    ∫U-hom : {Γ Δ : PresheafU C TU} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
-    ∫U-hom {Γ} {Δ} η .F-ob (I , x) = I , η . NatTrans.N-ob I x
-    ∫U-hom {Γ} {Δ} η .F-hom {I , x} {J , y} (f , p) = f , proof
-      where
-        proof : (Γ ⟪ f ⟫) (NatTrans.N-ob η I x) ≡ NatTrans.N-ob η J y
-        proof =
+    -- The witness of ∫U-hom's action on morphisms.  It is an equation in a set,
+    -- so nothing depends on what it is, and it is opaque: two morphisms of ∫U Γ
+    -- built by ∫U-hom are then compared on their arguments, and not by
+    -- unfolding this composite on both sides.
+    opaque
+      ∫U-hom-witness : {Γ Δ : PresheafU C TU} (η : NatTrans Δ Γ) {I J : C .ob} (f : C [ J , I ])
+                       {x : El (Δ ⟅ I ⟆)} {y : El (Δ ⟅ J ⟆)}
+                     → (Δ ⟪ f ⟫) x ≡ y
+                     → (Γ ⟪ f ⟫) (NatTrans.N-ob η I x) ≡ NatTrans.N-ob η J y
+      ∫U-hom-witness {Γ} {Δ} η {I} {J} f {x} {y} p =
               (Γ ⟪ f ⟫) (NatTrans.N-ob η I x)
             ≡⟨ funExt⁻ (sym (η .NatTrans.N-hom f)) x ⟩
               η .NatTrans.N-ob J (Δ .F-hom f x)
-            ≡⟨ cong _ p ⟩
+            ≡⟨ cong (η .NatTrans.N-ob J) p ⟩
               η .NatTrans.N-ob J y
             ∎
+
+    ∫U-hom : {Γ Δ : PresheafU C TU} → NatTrans Δ Γ → Functor (∫U Δ) (∫U Γ)
+    ∫U-hom {Γ} {Δ} η .F-ob (I , x) = I , η . NatTrans.N-ob I x
+    ∫U-hom {Γ} {Δ} η .F-hom {I , x} {J , y} (f , p) = f , ∫U-hom-witness η f p
     ∫U-hom {Γ} {Δ} η .F-id {c , _} = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
     ∫U-hom {Γ} {Δ} η .F-seq {z = c , _} f g = ΣPathP ( refl , isSetEl (Γ ⟅ c ⟆) _ _ _ _)
 

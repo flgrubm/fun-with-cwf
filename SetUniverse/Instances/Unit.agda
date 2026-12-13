@@ -27,7 +27,6 @@ module _ (ℓ : Level) where
   hasUnitUnit .hasUnit.UnitU = tt*
   hasUnitUnit .hasUnit.UnitIso = idIso
 
-
   hasΠUnit : hasΠ Unit-SetUniverse
   hasΠUnit .hasΠ.PiU A B = tt*
   hasΠUnit .hasΠ.PiIso _ _ .Iso.fun _ _ = tt*

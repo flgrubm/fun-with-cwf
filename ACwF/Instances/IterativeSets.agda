@@ -17,6 +17,7 @@ open import ACwF.Base
 open import ACwF.Sigma
 open import ACwF.Pi
 open import ACwF.Eq
+open import ACwF.Id
 open import ACwF.Nat
 open import ACwF.Unit
 open import ACwF.Bool
@@ -110,6 +111,22 @@ module _ {ℓHom : Level} where
   V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
   V-Eq-Structure .EqTmIso _ _ _          = funExtIso
   V-Eq-Structure .eqIntro[]Tm _ _        = refl , refl
+
+  open Id-Structure
+
+  -- elements of `Id⁰` are paths, so `reflId` is `refl` and the eliminator is `J`
+  V-Id-Structure : Id-Structure {ℓHom = ℓHom} VCwF
+  V-Id-Structure .IdTy A a b x                            = Id⁰ (A x) (a x) (b x)
+  V-Id-Structure .Id[]Ty _ _ _ _                          = refl
+  V-Id-Structure .reflId _ _                              = refl
+  V-Id-Structure .reflId[]Tm _ _                          = refl , refl
+  V-Id-Structure .reflId' _ _                             = refl
+  V-Id-Structure .reflId≡reflId' _                        = refl , refl
+  V-Id-Structure .qId _ _                                 = q
+  V-Id-Structure .qId≡q _ _                               = refl , refl
+  V-Id-Structure .Id-elim a P d ((x , y) , e)             = J (λ y e → El (P ((x , y) , e))) (d x) e
+  V-Id-Structure .Id-elimβ a P d                          = funExt λ x → JRefl (λ y e → El (P ((x , y) , e))) (d x)
+  V-Id-Structure .Id-elim[]Tm a P d σ dd' i ((x , y) , e) = J (λ y e → El (P ((σ x , y) , e))) (≡Tm→≡ dd' i x) e
 
   V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰

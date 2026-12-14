@@ -2,7 +2,7 @@ module ACwF.Models where
 
 open import Cubical.Foundations.Prelude
 
-open import Cubical.Data.Unit using (Unit)
+open import Cubical.Data.Unit using (Unit; tt)
 import Cubical.Data.Empty as Empty
 
 open import Cubical.Categories.Category
@@ -34,82 +34,45 @@ HasEq tt₀  = Empty.⊥
 HasEq itt₀ = Empty.⊥
 HasEq ett₀ = Unit
 
-module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
+-- A model of the theory `t` over the category `C`: a CwF with Π, Σ, ⊥, Unit,
+-- Bool and Nat, and no universes, with identity types if `t` has them and
+-- equality types (identity types with equality reflection) if `t` has them
+record Model {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (t : Theory) (ℓTy ℓTm : Level)
+       : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))) where
 
-  open Algebraic C
+  no-eta-equality
 
-  -- The core: a model of type theory with Π, Σ, ⊥, Unit, Bool and Nat, but
-  -- no equality type and no universes
-  record TT₀ (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
-
-    no-eta-equality
-
-    field
-      cwf   : CwF ℓTy ℓTm
-      Πs    : Π-Structure cwf
-      Σs    : Σ-Structure cwf
-      ⊥s    : ⊥-Structure cwf
-      Units : Unit-Structure cwf
-      Bools : Bool-Structure cwf
-      Nats  : Nat-Structure cwf
-
-    open CwF cwf public
-    open Π-Structure Πs public
-    open Σ-Structure Σs public
-    open ⊥-Structure ⊥s public
-    open Unit-Structure Units public
-    open Bool-Structure Bools public
-    open Nat-Structure Nats public
-
-  -- Intensional type theory without universes: the core with identity types
-  record ITT₀ (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
-
-    no-eta-equality
-
-    field
-      core : TT₀ ℓTy ℓTm
-
-    open TT₀ core public
-
-    field
-      Ids : Id-Structure cwf
-
-    open Id-Structure Ids public
-
-  -- Extensional type theory without universes: the core with equality types
-  -- (identity types with equality reflection)
-  record ETT₀ (ℓTy ℓTm : Level) : Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm)))) where
-
-    no-eta-equality
-
-    field
-      core : TT₀ ℓTy ℓTm
-
-    open TT₀ core public
-
-    field
-      Eqs : Eq-Structure cwf
-
-    open Eq-Structure Eqs public
-
+  field
+    cwf   : Algebraic.CwF C ℓTy ℓTm
+    Units : Unit-Structure cwf
+    Πs    : Π-Structure cwf
+    ⊥s    : ⊥-Structure cwf
+    Bools : Bool-Structure cwf
+    Nats  : Nat-Structure cwf
+    Σs    : Σ-Structure cwf
+    Eqs   : HasEq t → Eq-Structure cwf
+    Ids   : HasId t → Id-Structure cwf
 
 -- TODO: define ITT₁ and ETT₁ with one universe closed under the type formers
 
 -- TODO (maybe): define ITT and ETT with a hierarchy of universes closed under type formers
 
+module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓTm : Level) where
+
+  -- The core, intensional and extensional type theory
+  TT₀ ITT₀ ETT₀ : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm)))
+  TT₀  = Model C tt₀ ℓTy ℓTm
+  ITT₀ = Model C itt₀ ℓTy ℓTm
+  ETT₀ = Model C ett₀ ℓTy ℓTm
+
   -- Every model of extensional type theory is a model of intensional type theory
-  ETT₀→ITT₀ : {ℓTy ℓTm : Level} → ETT₀ ℓTy ℓTm → ITT₀ ℓTy ℓTm
-  ETT₀→ITT₀ M .ITT₀.core = M .ETT₀.core
-  ETT₀→ITT₀ M .ITT₀.Ids  = Eq→Id (M .ETT₀.Eqs)
-
-  -- The models of a theory
-  Model : Theory → (ℓTy ℓTm : Level) → Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))))
-  Model tt₀  = TT₀
-  Model itt₀ = ITT₀
-  Model ett₀ = ETT₀
-
-  -- every model has an underlying model of the core
-  Model→TT₀ : (t : Theory) {ℓTy ℓTm : Level} → Model t ℓTy ℓTm → TT₀ ℓTy ℓTm
-  Model→TT₀ tt₀  M = M
-  Model→TT₀ itt₀ M = M .ITT₀.core
-  Model→TT₀ ett₀ M = M .ETT₀.core
+  ETT₀→ITT₀ : ETT₀ → ITT₀
+  ETT₀→ITT₀ M .Model.cwf   = M .Model.cwf
+  ETT₀→ITT₀ M .Model.Units = M .Model.Units
+  ETT₀→ITT₀ M .Model.Πs    = M .Model.Πs
+  ETT₀→ITT₀ M .Model.⊥s    = M .Model.⊥s
+  ETT₀→ITT₀ M .Model.Bools = M .Model.Bools
+  ETT₀→ITT₀ M .Model.Nats  = M .Model.Nats
+  ETT₀→ITT₀ M .Model.Σs    = M .Model.Σs
+  ETT₀→ITT₀ M .Model.Eqs ()
+  ETT₀→ITT₀ M .Model.Ids _ = Eq→Id (M .Model.Eqs tt)

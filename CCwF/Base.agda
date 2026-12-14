@@ -32,6 +32,8 @@ module Categorical {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   record CwF (ℓTy ℓTm : Level) :
              Type (ℓ-suc (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy  ℓTm)))) where
+    no-eta-equality
+
     field
       emptyContext : Terminal C
 

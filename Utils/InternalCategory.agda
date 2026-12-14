@@ -32,6 +32,8 @@ private
 module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   open SetUniverse SU
   record InternalCategory : Type (ℓ-max ℓU ℓEl) where
+    no-eta-equality
+
     field
       obᵢ : U
       Hom[_,_]ᵢ : El obᵢ → El obᵢ → U

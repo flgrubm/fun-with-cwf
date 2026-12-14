@@ -21,6 +21,7 @@ open import ACwF.Nat
 open import ACwF.Unit
 open import ACwF.Bool
 open import ACwF.Empty
+open import ACwF.Models
 
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El ; isSetEl⁰ to isSetEl)
 open import Utils.VCat
@@ -271,3 +272,23 @@ module _ {ℓHom : Level} where
   -- the types of the cases agree strictly, so `pz` and `ps` are plain paths
   V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
     funExt (Velim[] A Az As σ) ∙ cong₂ (Velim (A' A Az As σ)) (≡Tm→≡ pz) (≡Tm→≡ ps)
+
+-- | The V⁰ families model as a model of type theory without universes
+
+module _ {ℓ : Level} where
+
+  V-TT : TT (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-TT .TT.cwf   = VCwF
+  V-TT .TT.Πs    = V-Π-Structure
+  V-TT .TT.Σs    = V-Σ-Structure
+  V-TT .TT.⊥s    = V-⊥-Structure
+  V-TT .TT.Units = V-Unit-Structure
+  V-TT .TT.Bools = V-Bool-Structure
+  V-TT .TT.Nats  = V-Nat-Structure
+
+  V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-ETT₀ .ETT₀.core = V-TT
+  V-ETT₀ .ETT₀.Eqs  = V-Eq-Structure
+
+  V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-ITT₀ = ETT₀→ITT₀ (VCat ℓ) V-ETT₀

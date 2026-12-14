@@ -3,6 +3,7 @@ module Utils.SetUniverseQuotient where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Transport using (subst⁻)
 open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁)
@@ -43,6 +44,12 @@ module Fibrewise {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (ΣSU : has�
     -- a dependent path along a loop is a path
     over≡ : {x : El X} {u v : El (F x)} → Over F u v → u ≡ v
     over≡ o = over o refl
+
+  module _ {X Y : U} {F : El X → U} (σ : El Y → El X) where
+
+    -- an Over in the family `F ∘ σ` is one in `F`
+    liftO : {y y' : El Y} {u : El (F (σ y))} {v : El (F (σ y'))} → Over (λ y → F (σ y)) u v → Over F u v
+    liftO (overPath e h) = overPath (cong σ e) h
 
   module _ {X : U} {F : El X → U} where
 
@@ -314,12 +321,6 @@ module Fibrewise {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (ΣSU : has�
               x = fstSigma w
               c = classQuot {R = rel x} (sndSigma w)
 
-        -- the η-law: a section is the eliminator of its restriction to classes
-        elim-η : (t : (s : El (SigmaU X Q)) → El (P s)) (resp : Respects (λ w → t (cls w)))
-               → ---------------------------------------------------------------
-                 elim (λ w → t (cls w)) resp ≡ t
-        elim-η t resp = cls-ext (elim (λ w → t (cls w)) resp) t (elim-β (λ w → t (cls w)) resp)
-
     -- | The relation is a code `R` over two variables: the context
     -- `X ▹ A ▹ A [ p ] ▹ R` with its projections to the first and to the
     -- second variable, whose classes agree.
@@ -353,3 +354,71 @@ module Fibrewise {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (ΣSU : has�
           e₂ : sndVar z ≡ pairSigma x b
           e₂ =  cong (λ w → pairSigma {B = A} (fstSigma (fstSigma w)) (sndSigma w)) (fstPairSigma {B = R} _ r)
               ∙ cong (λ t → pairSigma {B = A} (t .fst) (t .snd .snd)) (unpair²-pair² A (x , a , b))
+
+      -- the classes of two related variables, as a dependent path of classes
+      sound-over : (z : El RelCtx)
+                 → ---------------------------------------------------------------------
+                   Over Q (classQuot (sndSigma (fstVar z))) (classQuot (sndSigma (sndVar z)))
+      sound-over z =
+          symO (sndPairO Q _ _)
+        ∙O overPath (cong fstSigma c) (congP (λ _ → sndSigma) c)
+        ∙O sndPairO Q _ _
+        where c = cls-sound z
+
+    -- | Naturality of the fibrewise quotient along a map `σ` of bases, between a
+    -- relation `rel` on `A` and a relation `rel'` on `A [ σ ]` that agree
+    -- pointwise: quotients, classes and the eliminator.
+    module QuotNat {X Y : U} (σ : El Y → El X) (A : El X → U)
+                   (rel : (x : El X) → El (A x) → El (A x) → U)
+                   (rel' : (y : El Y) → El (A (σ y)) → El (A (σ y)) → U)
+                   (relEq : (y : El Y) (a b : El (A (σ y))) → rel (σ y) a b ≡ rel' y a b) where
+      module Q  = QuotFibres A rel
+      module Q' = QuotFibres (λ y → A (σ y)) rel'
+
+      -- the two quotients of `A (σ y)` agree
+      Qeq : (y : El Y) → Q.Q (σ y) ≡ Q'.Q y
+      Qeq y = cong (Quot (A (σ y))) (funExt λ a → funExt λ b → relEq y a b)
+
+      -- weakening along `σ`, of a variable of `A` and of a variable of the quotient
+      wkA : El (SigmaU Y (λ y → A (σ y))) → El (SigmaU X A)
+      wkA w = pairSigma (σ (fstSigma w)) (sndSigma w)
+
+      wkQ : El (SigmaU Y Q'.Q) → El (SigmaU X Q.Q)
+      wkQ s = pairSigma (σ (fstSigma s)) (subst⁻ El (Qeq (fstSigma s)) (sndSigma s))
+
+      -- a class for `rel'` is carried by `Qeq` to the class for `rel`
+      classQuot-Qeq : (y : El Y) (b : El (A (σ y)))
+                    → subst⁻ El (Qeq y) (classQuot {R = rel' y} b) ≡ classQuot {R = rel (σ y)} b
+      classQuot-Qeq y b = fromPathP (symP (λ i → classQuot {R = λ a b' → relEq y a b' i} b))
+
+      -- weakening commutes with taking classes
+      cls-nat : (w : El (SigmaU Y (λ y → A (σ y)))) → wkQ (Q'.cls w) ≡ Q.cls (wkA w)
+      cls-nat w = pairO Q.Q snd-over
+        where
+          x = fstSigma w
+          b = sndSigma w
+
+          snd-over : Over Q.Q (subst⁻ El (Qeq (fstSigma (Q'.cls w))) (sndSigma (Q'.cls w)))
+                              (classQuot (sndSigma (wkA w)))
+          snd-over =
+              liftO σ (mapO {F = Q'.Q} {G = λ y → Q.Q (σ y)} (λ y u → subst⁻ El (Qeq y) u)
+                          (sndPairO Q'.Q x (classQuot b)))
+            ∙O overPath refl (classQuot-Qeq x b)
+            ∙O mapO {F = A} {G = Q.Q} (λ x' → classQuot {R = rel x'}) (symO (sndPairO A (σ x) b))
+
+      -- the eliminator is natural: given cases `m` and `m'` that agree along weakening
+      elim-nat : (P : El (SigmaU X Q.Q) → U)
+                 (m : (w : El (SigmaU X A)) → El (P (Q.cls w))) (r : Q.Respects P m)
+                 (m' : (w : El (SigmaU Y (λ y → A (σ y)))) → El (P (wkQ (Q'.cls w))))
+                 (r' : Q'.Respects (λ s → P (wkQ s)) m')
+                 (pm : (w : El (SigmaU Y (λ y → A (σ y)))) → Over P (m (wkA w)) (m' w))
+               → -------------------------------------------------------------------------
+                 (s : El (SigmaU Y Q'.Q))
+               → Q.elim P m r (wkQ s) ≡ Q'.elim (λ s → P (wkQ s)) m' r' s
+      elim-nat P m r m' r' pm = funExt⁻ (Q'.cls-ext (λ s → P (wkQ s))
+        (λ s → Q.elim P m r (wkQ s)) (Q'.elim (λ s → P (wkQ s)) m' r')
+        (λ w → over≡ P
+          (  congO P {f = λ s → s} (Q.elim P m r) (cls-nat w)
+          ∙O overPath refl (Q.elim-β P m r (wkA w))
+          ∙O pm w
+          ∙O overPath refl (sym (Q'.elim-β (λ s → P (wkQ s)) m' r' w)))))

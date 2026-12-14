@@ -422,3 +422,23 @@ module Fibrewise {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (ΣSU : has�
           ∙O overPath refl (Q.elim-β P m r (wkA w))
           ∙O pm w
           ∙O overPath refl (sym (Q'.elim-β (λ s → P (wkQ s)) m' r' w)))))
+
+      -- `elim-nat` along a weakening `ω` that agrees pointwise with `wkQ`
+      elim-nat-ω : (ω : El (SigmaU Y Q'.Q) → El (SigmaU X Q.Q))
+                   (ωeq : (s : El (SigmaU Y Q'.Q)) → wkQ s ≡ ω s)
+                   (P : El (SigmaU X Q.Q) → U)
+                   (m : (w : El (SigmaU X A)) → El (P (Q.cls w))) (r : Q.Respects P m)
+                   (m' : (w : El (SigmaU Y (λ y → A (σ y)))) → El (P (ω (Q'.cls w))))
+                   (r' : Q'.Respects (λ s → P (ω s)) m')
+                   (pm : (w : El (SigmaU Y (λ y → A (σ y)))) → Over P (m (wkA w)) (m' w))
+                 → -------------------------------------------------------------------------
+                   (s : El (SigmaU Y Q'.Q))
+                 → Q.elim P m r (ω s) ≡ Q'.elim (λ s → P (ω s)) m' r' s
+      elim-nat-ω ω ωeq P m r m' r' pm = J
+        (λ ω' _ → (m' : (w : El (SigmaU Y (λ y → A (σ y)))) → El (P (ω' (Q'.cls w))))
+                  (r' : Q'.Respects (λ s → P (ω' s)) m')
+                  (pm : (w : El (SigmaU Y (λ y → A (σ y)))) → Over P (m (wkA w)) (m' w))
+                → (s : El (SigmaU Y Q'.Q))
+                → Q.elim P m r (ω' s) ≡ Q'.elim (λ s → P (ω' s)) m' r' s)
+        (elim-nat P m r)
+        (funExt ωeq) m' r' pm

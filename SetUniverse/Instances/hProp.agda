@@ -11,6 +11,7 @@ open import Cubical.Data.Unit
 open import Cubical.Data.Bool
 open import Cubical.Data.Nat
 open import Cubical.Relation.Nullary
+open import Cubical.HITs.SetQuotients as SQ using (_/_ ; [_] ; squash/)
 
 open import SetUniverse.Base
 
@@ -22,6 +23,7 @@ open hasℕ
 open hasΣ
 open hasΠ
 open hasEq
+open hasQuotient
 
 
 module _ (ℓ : Level) where
@@ -51,6 +53,15 @@ module _ (ℓ : Level) where
   hasEq-hProp : hasEq hProp-SetUniverse
   hasEq-hProp .EqU A x y   = (x ≡ y) , (isProp→isSet (snd A) x y)
   hasEq-hProp .EqIso A x y = idIso
+
+  -- a quotient of a proposition is that proposition
+  hasQuotient-hProp : hasQuotient hProp-SetUniverse
+  hasQuotient-hProp .Quot A R    = A
+  hasQuotient-hProp .QuotIso A R = iso
+    [_]
+    (SQ.rec (isProp→isSet (A .snd)) (λ a → a) (λ a b _ → A .snd a b))
+    (SQ.elimProp (λ _ → squash/ _ _) (λ a → refl))
+    (λ a → A .snd _ _)
 
   ¬hasBool-hProp : ¬ hasBool hProp-SetUniverse
   ¬hasBool-hProp h = true≢false (isOfHLevelRetractFromIso 1 (invIso (h .BoolIso)) (h .BoolU .snd) _ _)

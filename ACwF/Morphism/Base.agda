@@ -19,6 +19,8 @@ open Algebraic.CwF
 
 module _ {ℓOb ℓHom ℓOb' ℓHom'} (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
   record CwFMorphism {ℓTy ℓTm ℓTy' ℓTm'} (X : CwF C ℓTy ℓTm) (Y : CwF D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓTy' ℓTm'))))))) where
+    no-eta-equality
+
     field
       ctxMorph : Functor C D
       tyMorph : {Γ : C .ob} → X .Ty Γ → Y .Ty (ctxMorph .F-ob Γ)

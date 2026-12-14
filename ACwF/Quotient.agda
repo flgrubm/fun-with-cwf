@@ -1,88 +1,99 @@
 module ACwF.Quotient where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv
-open import Cubical.Data.Sigma
+open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Transport
 
 open import Cubical.Categories.Category
 
 open import ACwF.Base
+open import ACwF.Eq
 
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : Algebraic.CwF C ℓTy ℓTm) where
 
   open Algebraic C
   open CwF cwf
-  open Category C using (_∘_)
+  open Category C using (_∘_ ; ⋆Assoc)
 
   private variable
     Δ Γ : Ctx
 
-  -- | Quotient types.  A relation on `A : Ty Γ` is a type `R` over two
-  -- variables of type `A`; `QTy A R` is the quotient.  Its terms are
-  -- introduced as classes (`classTm`, and generically `classSub`), related
-  -- terms have equal classes (`classSubSound`), and a term over a variable of
-  -- the quotient is the same as a term over a variable of `A` that respects
-  -- `R` (`isEquivQuotCases`: dependent elimination with its β- and η-laws,
-  -- in the style of Angiuli–Gratzer, Structure 6.3.2 for booleans).
-  --
-  -- The naturality of the eliminator is not a field: it is the inverse of
-  -- `QuotCases`, which is precomposition with `classSub` and hence natural.
+  -- Quotient types.  A relation on `A : Ty Γ` is a type `R` over two
+  -- variables of type `A`.
   record Quot-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+    no-eta-equality
+
     field
       QTy : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
           → -----------------------------------------
             Ty Γ
 
-      -- The weakening of σ past two variables of type `A`.  It is `(σ ⁺) ⁺`
-      -- moved along `[p][⁺]Ty` (that is `⁺²≡`), and so derivable, but a field
-      -- (Fording) so that a model can give one that computes; the relation of
-      -- a substituted quotient is then `R [ σ ⁺² ]Ty`, without transport.
-      _⁺² : {A : Ty Γ} (σ : Δ ⟶ Γ)
-          → --------------------------------------------------------
-            Δ ▹ A [ σ ]Ty ▹ A [ σ ]Ty [ p ]Ty ⟶ Γ ▹ A ▹ A [ p ]Ty
+    -- The second variable, retyped for weakening past two variables of type A (Forded)
+    field
+      q² : {A : Ty Γ} (σ : Δ ⟶ Γ)
+         → ------------------------------------------------------------------
+           Tm (Δ ▹ A [ σ ]Ty ▹ A [ σ ]Ty [ p ]Ty) (A [ p ]Ty [ σ ⁺ ∘ p ]Ty)
 
-      ⁺²≡ : {A : Ty Γ} (σ : Δ ⟶ Γ)
-          → --------------------------------------------------------------------
-            PathP (λ i → Δ ▹ A [ σ ]Ty ▹ [p][⁺]Ty A σ i ⟶ Γ ▹ A ▹ A [ p ]Ty)
-                  ((σ ⁺) ⁺) (σ ⁺²)
+      q²≡q : {A : Ty Γ} (σ : Δ ⟶ Γ)
+           → ------------------------
+             q² {A = A} σ ≡Tm q
 
-      QTyNat : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : Δ ⟶ Γ)
-             → ----------------------------------------------------
-               QTy A R [ σ ]Ty ≡ QTy (A [ σ ]Ty) (R [ σ ⁺² ]Ty)
+    -- Weakening past two variables of type A
+    _⁺² : {A : Ty Γ} (σ : Δ ⟶ Γ)
+        → ---------------------------------------------------------
+          Δ ▹ A [ σ ]Ty ▹ A [ σ ]Ty [ p ]Ty ⟶ Γ ▹ A ▹ A [ p ]Ty
+    σ ⁺² = ⟪ σ ⁺ ∘ p , q² σ ⟫
 
-      -- | Introduction: the class of a term ...
-      classTm : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-              → Tm Γ A
-              → ----------------
-                Tm Γ (QTy A R)
+    field
+      Q[]Ty : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : Δ ⟶ Γ)
+            → ------------------------------------------------------
+              QTy A R [ σ ]Ty ≡ QTy (A [ σ ]Ty) (R [ σ ⁺² ]Ty)
 
-      classTmNat : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (a : Tm Γ A) (σ : Δ ⟶ Γ)
+      -- The class of a term
+      Qclass : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (a : Tm Γ A)
+             → ------------------------------------------------------
+               Tm Γ (QTy A R)
+
+      Qclass[]Tm : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (a : Tm Γ A) (σ : Δ ⟶ Γ)
                  → -----------------------------------------------------------------
-                   PathP (λ i → Tm Δ (QTyNat A R σ i))
-                         (classTm a [ σ ]Tm) (classTm (a [ σ ]Tm))
+                   Qclass {R = R} a [ σ ]Tm ≡Tm Qclass {R = R [ σ ⁺² ]Ty} (a [ σ ]Tm)
 
-      -- ... and generically, the substitution `(γ , a) ↦ (γ , [ a ])`.  It is
-      -- determined by the next two fields, but is a field (Fording) so that a
-      -- model can supply one that computes.
-      classSub : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-               → -------------------------
-                 Γ ▹ A ⟶ Γ ▹ QTy A R
+    -- The variable, retyped for weakening into Δ ▹ QTy … (Forded)
+    field
+      qQ : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (σ : Δ ⟶ Γ)
+         → ---------------------------------------------------------------------
+           Tm (Δ ▹ QTy (A [ σ ]Ty) (R [ σ ⁺² ]Ty)) (QTy A R [ σ ∘ p ]Ty)
 
-      p∘classSub : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-                 → -----------------------------------
-                   p ∘ classSub {A = A} {R = R} ≡ p
+      qQ≡q : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (σ : Δ ⟶ Γ)
+           → ----------------------------------------------------
+             qQ {R = R} σ ≡Tm q
 
-    -- the type of the variable, after `classSub`
-    classSubTy : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
-               → ----------------------------------------------------------------
-                 QTy A R [ p ]Ty [ classSub {A = A} {R = R} ]Ty ≡ QTy (A [ p ]Ty) (R [ p ⁺² ]Ty)
-    classSubTy A R =
-        sym ([][]Ty (QTy A R) classSub p)
-      ∙ cong (QTy A R [_]Ty) p∘classSub
-      ∙ QTyNat A R p
+    -- Weakening into Δ ▹ QTy …
+    _⁺Q : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (σ : Δ ⟶ Γ)
+        → ------------------------------------------------------------
+          Δ ▹ QTy (A [ σ ]Ty) (R [ σ ⁺² ]Ty) ⟶ Γ ▹ QTy A R
+    σ ⁺Q = ⟪ σ ∘ p , qQ σ ⟫
 
-    -- | The context of two variables of type `A` related by `R`, and its
-    -- projections to the first and to the second variable.
+    -- The class of the variable, retyped for the substitution `classSub` (Forded)
+    field
+      qClass : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+             → ---------------------------------------
+               Tm (Γ ▹ A) (QTy A R [ p ]Ty)
+
+      qClass≡ : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+              → ----------------------------------------------------------
+                qClass A R ≡Tm Qclass {R = R [ p ⁺² ]Ty} q
+
+    -- The class of the variable as a substitution, (γ , a) ↦ (γ , [ a ])
+    classSub : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+             → ---------------------------------------
+               Γ ▹ A ⟶ Γ ▹ QTy A R
+    classSub A R = ⟪ p , qClass A R ⟫
+
+    -- Two variables of type A related by R, and the projections to the first
+    -- and to the second
     RelCtx : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) → Ctx
     RelCtx A R = _ ▹ A ▹ A [ p ]Ty ▹ R
 
@@ -90,70 +101,139 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
     fstVar A R = p {A = A [ p ]Ty} ∘ p {A = R}
 
     sndVar : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) → RelCtx A R ⟶ Γ ▹ A
-    sndVar A R = (p {A = A}) ⁺ ∘ p {A = R}
+    sndVar A R = p {A = A} ⁺ ∘ p {A = R}
 
     field
-      q[classSub] : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-                  → ------------------------------------------------------------------
-                    PathP (λ i → Tm (Γ ▹ A) (classSubTy A R i)) (q [ classSub ]Tm) (classTm q)
+      -- Related variables have equal classes
+      Qsound : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+             → ----------------------------------------------------
+               qClass A R [ fstVar A R ]Tm ≡Tm qClass A R [ sndVar A R ]Tm
 
-      -- | Related elements have equal classes.
-      classSubSound : {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-                    → ---------------------------------------------------------
-                      classSub {A = A} {R = R} ∘ fstVar A R ≡ classSub ∘ sndVar A R
-
-    -- | Elimination.  A term `m` over a variable of `A` respects `R` if its
-    -- instances at two related variables agree.
-    respectsTy : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-               → ---------------------------------------------------------------------
-                 P [ classSub {A = A} {R = R} ]Ty [ fstVar A R ]Ty ≡ P [ classSub ]Ty [ sndVar A R ]Ty
-    respectsTy A R P =
-        sym ([][]Ty P (fstVar A R) classSub)
-      ∙ cong (P [_]Ty) classSubSound
-      ∙ [][]Ty P (sndVar A R) classSub
-
+    -- `m` respects `R`: its instances at two related variables agree
     respects : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-             → Tm (Γ ▹ A) (P [ classSub {A = A} {R = R} ]Ty)
-             → -----------------------------
-               Type ℓTm
-    respects A R P m =
-      PathP (λ i → Tm (RelCtx A R) (respectsTy A R P i)) (m [ fstVar A R ]Tm) (m [ sndVar A R ]Tm)
-
-    -- the cases of a term over a variable of the quotient: its instance at
-    -- the class of a variable of `A`, which respects `R` because of
-    -- `classSubSound`
-    QuotCases : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-              → Tm (Γ ▹ QTy A R) P
-              → ------------------------------------------------
-                Σ[ m ∈ Tm (Γ ▹ A) (P [ classSub {A = A} {R = R} ]Ty) ] respects A R P m
-    QuotCases A R P t =
-        t [ classSub ]Tm
-      ,     symP ([][]Tm t (fstVar A R) classSub)
-        ∙Tm (λ i → t [ classSubSound i ]Tm)
-        ∙Tm [][]Tm t (sndVar A R) classSub
+               (m : Tm (Γ ▹ A) (P [ classSub A R ]Ty))
+             → --------------------------------------------------------------
+               Type (ℓ-max ℓTy ℓTm)
+    respects A R P m = m [ fstVar A R ]Tm ≡Tm m [ sndVar A R ]Tm
 
     field
-      isEquivQuotCases : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-                       → -----------------------------------------------------------
-                         isEquiv (QuotCases A R P)
+      Quot-elim : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
+                  (m : Tm (Γ ▹ A) (P [ classSub A R ]Ty))
+                → respects A R P m
+                → -------------------------------------------------------------
+                  Tm (Γ ▹ QTy A R) P
 
-    -- | The eliminator with its β- and η-laws.
+      Quot-elimβ : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
+                   (m : Tm (Γ ▹ A) (P [ classSub A R ]Ty)) (r : respects A R P m)
+                 → -------------------------------------------------------------
+                   Quot-elim A R P m r [ classSub A R ]Tm ≡ m
 
-    quotElim : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-               (m : Tm (Γ ▹ A) (P [ classSub {A = A} {R = R} ]Ty))
-             → respects A R P m
-             → --------------------
-               Tm (Γ ▹ QTy A R) P
-    quotElim A R P m r = invEq (_ , isEquivQuotCases A R P) (m , r)
+      Quot-elim[]Tm : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
+                      (m : Tm (Γ ▹ A) (P [ classSub A R ]Ty)) (r : respects A R P m)
+                      (σ : Δ ⟶ Γ)
+                      -- the case
+                      {m' : Tm (Δ ▹ A [ σ ]Ty)
+                               (P [ σ ⁺Q ]Ty [ classSub (A [ σ ]Ty) (R [ σ ⁺² ]Ty) ]Ty)}
+                      (pm : m [ σ ⁺ ]Tm ≡Tm m')
+                      (r' : respects (A [ σ ]Ty) (R [ σ ⁺² ]Ty) (P [ σ ⁺Q ]Ty) m')
+                    → -----------------------------------------------------------------------
+                      Quot-elim A R P m r [ σ ⁺Q ]Tm
+                      ≡ Quot-elim (A [ σ ]Ty) (R [ σ ⁺² ]Ty) (P [ σ ⁺Q ]Ty) m' r'
 
-    quotElim-β : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-                 (m : Tm (Γ ▹ A) (P [ classSub {A = A} {R = R} ]Ty)) (r : respects A R P m)
-               → ------------------------------------------------------------
-                 quotElim A R P m r [ classSub {A = A} {R = R} ]Tm ≡ m
-    quotElim-β A R P m r = cong fst (secEq (_ , isEquivQuotCases A R P) (m , r))
+    -- | Consequences of the fields
 
-    quotElim-η : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
-                 (t : Tm (Γ ▹ QTy A R) P)
-               → -------------------------------------------------------------
-                 quotElim A R P (QuotCases A R P t .fst) (QuotCases A R P t .snd) ≡ t
-    quotElim-η A R P t = retEq (_ , isEquivQuotCases A R P) t
+    p∘classSub : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+               → ----------------------------------------
+                 p ∘ classSub A R ≡ p
+    p∘classSub A R = p⟪⟫ p (qClass A R)
+
+    q[classSub] : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+                → -----------------------------------------------
+                  q [ classSub A R ]Tm ≡Tm qClass A R
+    q[classSub] A R = q⟪⟫ p (qClass A R)
+
+    -- the two projections of a related pair have the same base
+    p∘fstVar≡p∘sndVar : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+                      → ------------------------------------------
+                        p ∘ fstVar A R ≡ p ∘ sndVar A R
+    p∘fstVar≡p∘sndVar A R =
+        ⋆Assoc (p {A = R}) (p {A = A [ p ]Ty}) (p {A = A})
+      ∙ cong (_∘ p {A = R}) (sym (p∘⁺ (p {A = A})))
+      ∙ sym (⋆Assoc (p {A = R}) (p {A = A} ⁺) (p {A = A}))
+
+    -- the classes of related variables agree, as substitutions
+    classSubSound : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+                  → ----------------------------------------------------
+                    classSub A R ∘ fstVar A R ≡ classSub A R ∘ sndVar A R
+    classSubSound A R = ⟪⟫-ext
+      (   ⋆Assoc (fstVar A R) (classSub A R) p
+        ∙ cong (_∘ fstVar A R) (p∘classSub A R)
+        ∙ p∘fstVar≡p∘sndVar A R
+        ∙ cong (_∘ sndVar A R) (sym (p∘classSub A R))
+        ∙ sym (⋆Assoc (sndVar A R) (classSub A R) p))
+      (   [][]Tm q (fstVar A R) (classSub A R)
+      ∙Tm cong[]Tm (q[classSub] A R) refl
+      ∙Tm Qsound A R
+      ∙Tm symTm (cong[]Tm (q[classSub] A R) refl)
+      ∙Tm symTm ([][]Tm q (sndVar A R) (classSub A R)))
+
+    -- the instance of `t` at a class respects `R`
+    respects-class : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
+                     (t : Tm (Γ ▹ QTy A R) P)
+                   → -----------------------------------------------------------------
+                     respects A R P (t [ classSub A R ]Tm)
+    respects-class A R P t =
+        symTm ([][]Tm t (fstVar A R) (classSub A R))
+      ∙Tm cong[]Tm reflTm (classSubSound A R)
+      ∙Tm [][]Tm t (sndVar A R) (classSub A R)
+
+  -- Eta for the eliminator
+  record Quot-Strong (Q : Quot-Structure) : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+    no-eta-equality
+
+    open Quot-Structure Q
+
+    field
+      Quot-elimη : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ QTy A R))
+                   (t : Tm (Γ ▹ QTy A R) P)
+                 → -----------------------------------------------------------------
+                   Quot-elim A R P (t [ classSub A R ]Tm) (respects-class A R P t) ≡ t
+
+  Quot-Eq+Weak→Strong : Eq-Structure cwf → (Q : Quot-Structure) → Quot-Strong Q
+  Quot-Eq+Weak→Strong E Q .Quot-Strong.Quot-elimη A R P t =
+    eqElim (Quot-elim A R (EqTy P a' t) m'' r'')
+    where
+      open Quot-Structure Q
+      open Eq-Structure E
+
+      a' : Tm (_ ▹ QTy A R) P
+      a' = Quot-elim A R P (t [ classSub A R ]Tm) (respects-class A R P t)
+
+      -- the elimination of the motive "a' equals t" is by reflection on the β-law
+      m'' : Tm (_ ▹ A) (EqTy P a' t [ classSub A R ]Ty)
+      m'' = subst⁻ (Tm _) (Eq[]Ty P a' t (classSub A R))
+                   (eqIntro (Quot-elimβ A R P (t [ classSub A R ]Tm) (respects-class A R P t)))
+
+      -- all terms of an equality type are equal
+      isPropTmEq : {B : Ty Γ} {a b : Tm Γ B} → isProp (Tm Γ (EqTy B a b))
+      isPropTmEq {Γ = Γ} {B} {a} {b} =
+        isOfHLevelRetractFromIso 1 (EqTmIso B a b) (isSetTm Γ B a b)
+
+      isPropTm-EqTy : {T B : Ty Γ} {a b : Tm Γ B} → T ≡ EqTy B a b → isProp (Tm Γ T)
+      isPropTm-EqTy {Γ = Γ} e = subst (λ T → isProp (Tm Γ T)) (sym e) isPropTmEq
+
+      isPropTm[][]-EqTy : {B : Ty Γ} {a b : Tm Γ B} {Θ Δ' : Ctx} (σ : Δ' ⟶ Γ) (τ : Θ ⟶ Δ')
+                        → isProp (Tm Θ (EqTy B a b [ σ ]Ty [ τ ]Ty))
+      isPropTm[][]-EqTy σ τ =
+        isPropTm-EqTy (cong (_[ τ ]Ty) (Eq[]Ty _ _ _ σ) ∙ Eq[]Ty _ _ _ τ)
+
+      -- the motive's instances at related variables lie in equal types
+      T≡ : EqTy P a' t [ classSub A R ]Ty [ fstVar A R ]Ty
+         ≡ EqTy P a' t [ classSub A R ]Ty [ sndVar A R ]Ty
+      T≡ = sym ([][]Ty _ (fstVar A R) (classSub A R))
+         ∙ cong (EqTy P a' t [_]Ty) (classSubSound A R)
+         ∙ [][]Ty _ (sndVar A R) (classSub A R)
+
+      r'' : respects A R (EqTy P a' t) m''
+      r'' = T≡ , toPathP (isPropTm[][]-EqTy (classSub A R) (sndVar A R) _ _)

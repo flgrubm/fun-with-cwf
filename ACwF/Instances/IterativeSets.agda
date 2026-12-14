@@ -4,7 +4,6 @@ module ACwF.Instances.IterativeSets  where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Foundations.Equiv using (isEquiv)
 
 open import Cubical.Functions.FunExtEquiv
 
@@ -195,76 +194,63 @@ V-ITT₀ = V-Model itt₀
 V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
 V-ETT₀ = V-Model ett₀
 
-module _ {ℓHom : Level} where
+open Quot-Structure
 
-  -- | Quotients of families: pointwise `_/⁰_`, which decodes to the set
-  -- quotient on the nose.  `σ ⁺²` is `(σ ⁺) ⁺`, so `⁺²≡` and `QTyNat` are
-  -- `refl`; elimination is set-quotient elimination in the fibre.
-  private
-    V-QTy : {Γ : V} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
-          → -------------------------------------------------
-            Ty Γ
-    V-QTy A R x = A x /⁰ (λ a b → El (R ((x , a) , b)))
+-- Quotients of families are pointwise `_/⁰_`, which decodes to the set
+-- quotient on the nose; elimination is set-quotient elimination in the fibre.
+private
+  V-QTy : {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+        → -------------------------------------------------
+          Ty Γ
+  V-QTy A R x = A x /⁰ (λ a b → El (R ((x , a) , b)))
 
-    V-classSub : {Γ : V} {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-               → ---------------------------------------------
-                 El (Γ ▹ A) → El (Γ ▹ V-QTy A R)
-    V-classSub (x , a) = x , [ a ]
+  -- codes form a set, so a dependent path in `El` can be moved onto any
+  -- other path of codes with the same endpoints
+  reElV : {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
+        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
+  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
 
-    -- related elements have equal classes
-    V-classSubSound : {Γ : V} {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)}
-                    → ----------------------------------------------------------------------
-                      (λ (z : El (Γ ▹ A ▹ A [ p ]Ty ▹ R)) → V-classSub {R = R} (fst (fst z)))
-                    ≡ (λ z → V-classSub {R = R} (fst (fst (fst z)) , snd (fst z)))
-    V-classSubSound = funExt λ (((x , a) , b) , r) → cong (x ,_) (eq/ a b r)
+  -- the projections of a related pair to its first and second variable
+  V-fst V-snd : {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) → El (Γ ▹ A ▹ A [ p ]Ty ▹ R) → El (Γ ▹ A)
+  V-fst _ _ (((x , a) , _) , _) = x , a
+  V-snd _ _ (((x , _) , b) , _) = x , b
 
-    module _ {Γ : V} {A : Ty Γ} {R : Ty (Γ ▹ A ▹ A [ p ]Ty)} (P : Ty (Γ ▹ V-QTy A R)) where
+  module _ {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ V-QTy A R))
+           (m : Tm (Γ ▹ A) (P [ ⟪ p , (λ (x , a) → [ a ]) ⟫ ]Ty)) where
 
-      -- `m` respects `R` pointwise: its values at related elements lie over `eq/`
-      V-Respects : Tm (Γ ▹ A) (P [ V-classSub ]Ty) → Type ℓHom
-      V-Respects m = (x : El Γ) (a b : El (A x)) (r : El (R ((x , a) , b)))
-                   → PathP (λ i → El (P (x , eq/ a b r i))) (m (x , a)) (m (x , b))
+    -- `m` respects `R` pointwise: its values at related elements lie over `eq/`
+    V-respects : (r : m [ V-fst A R ]Tm ≡Tm m [ V-snd A R ]Tm)
+                 (x : El Γ) (a b : El (A x)) (rel : El (R ((x , a) , b)))
+               → PathP (λ i → El (P (x , eq/ a b rel i))) (m (x , a)) (m (x , b))
+    V-respects (e , h) x a b rel =
+      reElV {p = λ i → e i (((x , a) , b) , rel)} {q = λ i → P (x , eq/ a b rel i)}
+            (λ i → h i (((x , a) , b) , rel))
 
-      -- the eliminator, by set-quotient elimination in the fibre
-      V-quotElim : (m : Tm (Γ ▹ A) (P [ V-classSub ]Ty)) → V-Respects m
-                 → --------------------------------------------------
-                   Tm (Γ ▹ V-QTy A R) P
-      V-quotElim m r (x , u) = SQ.elim (λ u → isSetEl (P (x , u))) (λ a → m (x , a)) (r x) u
+    V-elim : (r : m [ V-fst A R ]Tm ≡Tm m [ V-snd A R ]Tm)
+           → -------------------------------------------------------------------------------
+             Tm (Γ ▹ V-QTy A R) P
+    V-elim r (x , u) = SQ.elim (λ u → isSetEl (P (x , u))) (λ a → m (x , a)) (V-respects r x) u
 
-      -- A map `f` that sends `t` to `t [ V-classSub ]Tm` together with a proof
-      -- of some propositional condition `Resp` that implies `V-Respects` is an
-      -- equivalence: its inverse is `V-quotElim`.
-      V-isEquivQuotCases : (Resp : Tm (Γ ▹ A) (P [ V-classSub ]Ty) → Type ℓHom)
-                           (isPropResp : (m : Tm (Γ ▹ A) (P [ V-classSub ]Ty)) → isProp (Resp m))
-                           (pointwise : (m : Tm (Γ ▹ A) (P [ V-classSub ]Ty)) → Resp m → V-Respects m)
-                           (f : Tm (Γ ▹ V-QTy A R) P → Σ (Tm (Γ ▹ A) (P [ V-classSub ]Ty)) Resp)
-                         → ((t : Tm (Γ ▹ V-QTy A R) P) → f t .fst ≡ t [ V-classSub ]Tm)
-                         → ------------------------------------------------------------
-                           isEquiv f
-      V-isEquivQuotCases Resp isPropResp pointwise f f≡ = isoToIsEquiv quotCasesIso
-        where
-          quotCasesIso : Iso _ _
-          quotCasesIso .Iso.fun          = f
-          quotCasesIso .Iso.inv (m , r)  = V-quotElim m (pointwise m r)
-          quotCasesIso .Iso.sec (m , r)  = Σ≡Prop isPropResp (f≡ _)
-          quotCasesIso .Iso.ret t        = funExt λ (x , u) →
-            SQ.elimProp {P = λ u → V-quotElim (f t .fst) (pointwise _ (f t .snd)) (x , u) ≡ t (x , u)}
-                        (λ u → isSetEl (P (x , u)) _ _) (λ a i → f≡ t i (x , a)) u
-
-  V-Quot-Structure : Quot-Structure VCwF
-  V-Quot-Structure .Quot-Structure.QTy                     = V-QTy
-  V-Quot-Structure .Quot-Structure._⁺² σ                   = (σ ⁺) ⁺
-  V-Quot-Structure .Quot-Structure.⁺²≡ σ                   = refl
-  V-Quot-Structure .Quot-Structure.QTyNat A R σ            = refl
-  V-Quot-Structure .Quot-Structure.classTm a x             = [ a x ]
-  V-Quot-Structure .Quot-Structure.classTmNat a σ          = refl
-  V-Quot-Structure .Quot-Structure.classSub                = V-classSub
-  V-Quot-Structure .Quot-Structure.p∘classSub              = refl
-  -- the two sides agree on the nose; `classSubTy` is a composite of `refl`s
-  V-Quot-Structure .Quot-Structure.q[classSub]             = reindex {e = refl} refl
-  V-Quot-Structure .Quot-Structure.classSubSound           = V-classSubSound
-  -- `respects` at `(((x , a) , b) , r)` is a path over `eq/ a b r`
-  V-Quot-Structure .Quot-Structure.isEquivQuotCases A R P  =
-    V-isEquivQuotCases P _ (λ _ → isOfHLevelPathP' 1 (isSetTm _ _) _ _)
-      (λ m r x a b rel i → reindex {e' = λ i z → P (V-classSubSound i z)} r i (((x , a) , b) , rel))
-      _ (λ _ → refl)
+V-Quot-Structure : Quot-Structure (VCwF {ℓ})
+V-Quot-Structure .QTy                       = V-QTy
+V-Quot-Structure .q² _                      = q
+V-Quot-Structure .q²≡q _                    = reflTm
+V-Quot-Structure .Q[]Ty _ _ _               = refl
+V-Quot-Structure .Qclass a x                = [ a x ]
+V-Quot-Structure .Qclass[]Tm _ _            = reflTm
+V-Quot-Structure .qQ _                      = q
+V-Quot-Structure .qQ≡q _                    = reflTm
+V-Quot-Structure .qClass _ _ z            = [ snd z ]
+V-Quot-Structure .qClass≡ _ _               = reflTm
+V-Quot-Structure .Qsound _ _                = refl , funExt λ (((x , a) , b) , rel) → eq/ a b rel
+V-Quot-Structure .Quot-elim                 = V-elim
+V-Quot-Structure .Quot-elimβ _ _ _ _ _      = refl
+V-Quot-Structure .Quot-elim[]Tm A R P m r σ {m'} pm r' =
+  funExt λ (δ , u) →
+    SQ.elimProp {P = λ u → V-elim A R P m r (σ δ , u) ≡ V-elim A' R' P' m' r' (δ , u)}
+                (λ u → isSetEl (P (σ δ , u)) _ _)
+                (λ a → funExt⁻ (≡Tm→≡ pm) (δ , a)) u
+  where
+    A' = λ δ → A (σ δ)
+    R' = λ (((δ , a) , b)) → R ((σ δ , a) , b)
+    P' = λ (δ , u) → P (σ δ , u)

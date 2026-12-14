@@ -37,33 +37,6 @@ module NatSingle {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} 
   suc≡ : suc⁺ {G} ≡ sucS
   suc≡ = M.⟪⟫≡⁺∘⟨⟩ M.p Nsuc
 
-  -- the successor commutes with weakening
-  suc⁺-nat : (σ : C [ G' , G ]) → suc⁺ C.∘ σ ⁺Nat ≡ σ ⁺Nat C.∘ suc⁺
-  suc⁺-nat σ =
-    M.⟪⟫-ext ( C.⋆Assoc (σ ⁺Nat) suc⁺ M.p
-             ∙ cong (C._∘ σ ⁺Nat) (M.p⟪⟫ M.p Nsuc)
-             ∙ M.p⟪⟫ (σ C.∘ M.p) (qNat σ)
-             ∙ sym ( C.⋆Assoc suc⁺ (σ ⁺Nat) M.p
-                   ∙ cong (C._∘ suc⁺) (M.p⟪⟫ (σ C.∘ M.p) (qNat σ))
-                   ∙ sym (C.⋆Assoc suc⁺ M.p σ)
-                   ∙ cong (σ C.∘_) (M.p⟪⟫ M.p Nsuc)))
-             (       M.[][]Tm M.q (σ ⁺Nat) suc⁺
-               M.∙Tm M.cong[]Tm (M.q⟪⟫ M.p Nsuc) refl
-               M.∙Tm Nsuc[]Tm σ
-               M.∙Tm M.symTm (       M.[][]Tm M.q suc⁺ (σ ⁺Nat)
-                               M.∙Tm M.cong[]Tm (M.q⟪⟫ (σ C.∘ M.p) (qNat σ)) refl
-                               M.∙Tm M.cong[]Tm (qNat≡q σ) refl
-                               M.∙Tm M.q⟪⟫ M.p Nsuc))
-
-  sucσ-nat : (σ : C [ G' , G ]) (A : M.Ty (G M.▹ NatTy))
-           → sucσ {A = A} C.∘ (σ ⁺Nat) M.⁺ ≡ σ ⁺Nat C.∘ sucσ {A = A M.[ σ ⁺Nat ]Ty}
-  sucσ-nat σ A =
-      sym (C.⋆Assoc ((σ ⁺Nat) M.⁺) M.p suc⁺)
-    ∙ cong (suc⁺ C.∘_) (M.p∘⁺ (σ ⁺Nat))
-    ∙ C.⋆Assoc (M.p {A = A M.[ σ ⁺Nat ]Ty}) (σ ⁺Nat) suc⁺
-    ∙ cong (C._∘ M.p {A = A M.[ σ ⁺Nat ]Ty}) (suc⁺-nat σ)
-    ∙ sym (C.⋆Assoc (M.p {A = A M.[ σ ⁺Nat ]Ty}) suc⁺ (σ ⁺Nat))
-
   -- the successor case, retyped
   -- (opaque, so that comparing two eliminators does not unfold the proof of
   -- `suc≡`)

@@ -93,39 +93,7 @@ module Core (t : Theory) {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb 
         K .Morphism.Idmor   = GI
 
     corePath : ⟦⟧-TT₀ ≡ G
-    corePath i .TT₀-Morphism.cwfMor  = cwfPath i
-    corePath i .TT₀-Morphism.Πmor    =
-      isProp→PathP {B = λ i → Π-Morphism (cwfPath i) SynΠ N.Πs}
-                   (λ i → isPropΠ-Morphism (cwfPath i) SynΠ N.Πs)
-                   (⟦⟧-TT₀ .TT₀-Morphism.Πmor) G.Πmor i
-    corePath i .TT₀-Morphism.Σmor    =
-      isProp→PathP {B = λ i → Σ-Morphism (cwfPath i) SynΣ N.Σs}
-                   (λ i → isPropΣ-Morphism (cwfPath i) SynΣ N.Σs)
-                   (⟦⟧-TT₀ .TT₀-Morphism.Σmor) G.Σmor i
-    corePath i .TT₀-Morphism.⊥mor    =
-      isProp→PathP {B = λ i → ⊥-Morphism (cwfPath i) Syn⊥ N.⊥s}
-                   (λ i → isProp⊥-Morphism (cwfPath i) Syn⊥ N.⊥s)
-                   (⟦⟧-TT₀ .TT₀-Morphism.⊥mor) G.⊥mor i
-    corePath i .TT₀-Morphism.Unitmor =
-      isProp→PathP {B = λ i → Unit-Morphism (cwfPath i) SynUnit N.Units}
-                   (λ i → isPropUnit-Morphism (cwfPath i) SynUnit N.Units)
-                   (⟦⟧-TT₀ .TT₀-Morphism.Unitmor) G.Unitmor i
-    corePath i .TT₀-Morphism.Boolmor =
-      isProp→PathP {B = λ i → Bool-Morphism (cwfPath i) SynBool N.Bools}
-                   (λ i → isPropBool-Morphism (cwfPath i) SynBool N.Bools)
-                   (⟦⟧-TT₀ .TT₀-Morphism.Boolmor) G.Boolmor i
-    corePath i .TT₀-Morphism.Natmor  =
-      isProp→PathP {B = λ i → Nat-Morphism (cwfPath i) SynNat N.Nats}
-                   (λ i → isPropNat-Morphism (cwfPath i) SynNat N.Nats)
-                   (⟦⟧-TT₀ .TT₀-Morphism.Natmor) G.Natmor i
-
-    EqsPath : (w : HasEq t)
-            → PathP (λ i → Eq-Morphism (cwfPath i) (SynEq w) (NE w)) (⟦⟧-Eqs w) (GE w)
-    EqsPath w = isProp→PathP (λ i → isPropEq-Morphism (cwfPath i) (SynEq w) (NE w)) _ _
-
-    IdsPath : (w : HasId t)
-            → PathP (λ i → Id-Morphism (cwfPath i) (SynId w) (NI w)) (⟦⟧-Ids w) (GI w)
-    IdsPath w = isProp→PathP (λ i → isPropId-Morphism (cwfPath i) (SynId w) (NI w)) _ _
+    corePath = TT₀-Morphism≡ cwfPath
 
 -- | The syntactic models
 
@@ -167,10 +135,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} where
     SynITT₀-initial : isContr (ITT₀-Morphism SynITT₀ N)
     SynITT₀-initial .fst .ITT₀-Morphism.coreMor = K.⟦⟧-TT₀
     SynITT₀-initial .fst .ITT₀-Morphism.Idmor   = K.⟦⟧-Ids tt
-    SynITT₀-initial .snd G i .ITT₀-Morphism.coreMor =
-      K.corePath (G .ITT₀-Morphism.coreMor) (λ ()) (λ _ → G .ITT₀-Morphism.Idmor) i
-    SynITT₀-initial .snd G i .ITT₀-Morphism.Idmor   =
-      K.IdsPath (G .ITT₀-Morphism.coreMor) (λ ()) (λ _ → G .ITT₀-Morphism.Idmor) tt i
+    SynITT₀-initial .snd G =
+      ITT₀-Morphism≡ (K.corePath (G .ITT₀-Morphism.coreMor) (λ ()) (λ _ → G .ITT₀-Morphism.Idmor))
 
   -- extensional type theory
   module _ (N : ETT₀ C ℓTy ℓTm) where
@@ -182,10 +148,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} where
     SynETT₀-initial : isContr (ETT₀-Morphism SynETT₀ N)
     SynETT₀-initial .fst .ETT₀-Morphism.coreMor = K.⟦⟧-TT₀
     SynETT₀-initial .fst .ETT₀-Morphism.Eqmor   = K.⟦⟧-Eqs tt
-    SynETT₀-initial .snd G i .ETT₀-Morphism.coreMor =
-      K.corePath (G .ETT₀-Morphism.coreMor) (λ _ → G .ETT₀-Morphism.Eqmor) (λ ()) i
-    SynETT₀-initial .snd G i .ETT₀-Morphism.Eqmor   =
-      K.EqsPath (G .ETT₀-Morphism.coreMor) (λ _ → G .ETT₀-Morphism.Eqmor) (λ ()) tt i
+    SynETT₀-initial .snd G =
+      ETT₀-Morphism≡ (K.corePath (G .ETT₀-Morphism.coreMor) (λ _ → G .ETT₀-Morphism.Eqmor) (λ ()))
 
   -- The syntactic model of each theory is its initial model
   Syn-initial : (t : Theory) (N : Model C t ℓTy ℓTm) → isContr (Model-Morphism t (Syn t) N)

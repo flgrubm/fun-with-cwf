@@ -11,20 +11,11 @@ open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
-open import Cubical.Categories.Functor.Properties using (isSetFunctor)
 
 open import ACwF.Base
 open import ACwF.Models
 open import ACwF.Morphism.Base
 open import ACwF.Morphism.Path
-open import ACwF.Morphism.Pi
-open import ACwF.Morphism.Sigma
-open import ACwF.Morphism.Empty
-open import ACwF.Morphism.Unit
-open import ACwF.Morphism.Bool
-open import ACwF.Morphism.Nat
-open import ACwF.Morphism.Id
-open import ACwF.Morphism.Eq
 open import ACwF.Morphism.Models
 open import ACwF.Morphism.Compose
 

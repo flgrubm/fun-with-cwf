@@ -194,104 +194,68 @@ V-ITT₀ = V-Model itt₀
 V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
 V-ETT₀ = V-Model ett₀
 
-module _ {ℓHom : Level} where
+-- `El (W⁰ A B)` is `W`, so the constructor is `sup-W` and the eliminator is
+-- structural recursion on the tree.
+private
+  open module VCatOps {ℓ : Level} = Category (VCat ℓ) using (_∘_)
+  open module VΠOps {ℓ : Level} = Π-Structure (V-Π-Structure {ℓ}) using () renaming (ΠTy to ΠTyV)
 
-  open Algebraic
-  open CwF {ℓHom = ℓHom} VCwF
+  WTyV : {Γ : V {ℓ}} (A : Ty Γ) (B : Ty (Γ ▹ A))
+       → -------------------------------------
+         Ty Γ
+  WTyV A B x = W⁰ (A x) (λ a → B (x , a))
 
-  -- | W-types.  `El (W⁰ A B)` *is* `W`, so the constructor is `sup-W`, the
-  -- subtree at a branch is application of the subtree function, and the
-  -- eliminator is structural recursion on the tree.  The paths `SubtreesTyNat`
-  -- and `branchTy`, along which the record states `supSubNat` and
-  -- `q[branchSub]`, are composites of `refl`s here: these two laws hold over
-  -- `refl` and are moved onto those paths by `reindex⟶` / `reindex`.
-  module _ where
-    open Π-Structure (V-Π-Structure {ℓHom = ℓHom})
+  NodeV : {Γ : V {ℓ}} (A : Ty Γ) (B : Ty (Γ ▹ A))
+        → -------------------------------------
+          V
+  NodeV A B = _ ▹ A ▹ ΠTyV B (WTyV A B [ p ∘ p ]Ty)
 
-    WTyV : {Γ : V} (A : Ty Γ) (B : Ty (Γ ▹ A))
-         → -------------------------------------
-           Ty Γ
-    WTyV A B x = W⁰ (A x) (λ a → B (x , a))
+  module _ {Γ : V {ℓ}} {A : Ty Γ} {B : Ty (Γ ▹ A)} where
 
-    -- the type of subtree functions of a node whose label is the variable of `Γ ▹ A`
-    SubtreesTyV : {Γ : V} (A : Ty Γ) (B : Ty (Γ ▹ A))
-                → -------------------------------------
-             Ty (Γ ▹ A)
-    SubtreesTyV A B = ΠTy B (WTyV A B [ p ]Ty [ p ]Ty)
+    supSubV : El (NodeV A B) → El (Γ ▹ WTyV A B)
+    supSubV ((x , a) , f) = x , sup-W a f
 
-    -- a node: a label with its subtree function
-    NodeV : {Γ : V} (A : Ty Γ) (B : Ty (Γ ▹ A))
-          → -------------------------------------
-            V
-    NodeV A B = _ ▹ A ▹ SubtreesTyV A B
+    branchSubV : El (NodeV A B ▹ B [ p ]Ty) → El (Γ ▹ WTyV A B)
+    branchSubV (((x , _) , f) , b) = x , f b
 
-    module _ {Γ : V} {A : Ty Γ} {B : Ty (Γ ▹ A)} where
+    MethodTyV : (P : Ty (Γ ▹ WTyV A B))
+              → ---------------------------
+                Ty (NodeV A B)
+    MethodTyV P = ΠTyV (ΠTyV (B [ p ]Ty) (P [ branchSubV ]Ty)) (P [ supSubV ]Ty [ p ]Ty)
 
-      supSubV : El (NodeV A B) → El (Γ ▹ WTyV A B)
-      supSubV ((x , a) , f) = x , sup-W a f
+    -- structural recursion on the tree
+    elimV : (P : Ty (Γ ▹ WTyV A B)) (m : Tm (NodeV A B) (MethodTyV P))
+            (x : El Γ) (w : El (WTyV A B x))
+          → ----------------------------------------------------------
+            El (P (x , w))
+    elimV P m x (sup-W a f) = m ((x , a) , f) (λ b → elimV P m x (f b))
 
-      branchSubV : El (NodeV A B ▹ B [ p ]Ty) → El (Γ ▹ WTyV A B)
-      branchSubV (((x , _) , f) , b) = x , f b
+  -- the eliminator commutes with substitution, given related methods
+  elimV[] : {Γ Δ : V {ℓ}} {A : Ty Γ} {B : Ty (Γ ▹ A)} (P : Ty (Γ ▹ WTyV A B))
+            (m : Tm (NodeV A B) (MethodTyV P)) (σ : El Δ → El Γ)
+            {m' : Tm (NodeV (A [ σ ]Ty) (B [ σ ⁺ ]Ty)) (MethodTyV (P [ σ ⁺ ]Ty))}
+            (pm : m [ (λ ((x , a) , f) → (σ x , a) , f) ]Tm ≡ m')
+            (x : El Δ) (w : El (WTyV A B (σ x)))
+          → -------------------------------------------------------------------
+            elimV P m (σ x) w ≡ elimV (P [ σ ⁺ ]Ty) m' x w
+  elimV[] P m σ pm x (sup-W a f) =
+    cong₂ (λ g ih → g ih) (funExt⁻ pm ((x , a) , f))
+          (funExt λ b → elimV[] P m σ pm x (f b))
 
-      -- the type of the induction hypotheses at a node
-      IHTyV : (P : Ty (Γ ▹ WTyV A B))
-            → --------------------------
-              Ty (NodeV A B)
-      IHTyV P = ΠTy (B [ p ]Ty) (P [ branchSubV ]Ty)
+open W-Structure
 
-      -- the induction hypotheses provided by a term of the motive
-      ihV : {P : Ty (Γ ▹ WTyV A B)}
-          → Tm (Γ ▹ WTyV A B) P
-          → --------------------------
-            Tm (NodeV A B) (IHTyV P)
-      ihV s = ΠTmIso _ _ .Iso.inv (s [ branchSubV ]Tm)
-
-      -- the subtree at a branch is the subtree function applied, over `refl`
-      q[branchSubV] : {f' : Tm (NodeV A B) (ΠTy (B [ p {A = SubtreesTyV A B} ]Ty)
-                                                (WTyV A B [ p ]Ty [ p {A = B} ]Ty [ p {A = SubtreesTyV A B} ⁺ ]Ty))}
-                    → q {A = SubtreesTyV A B} ≡ f'
-                    → ------------------------------------------------------------
-                      q [ branchSubV ]Tm ≡ ΠTmIso _ _ .Iso.fun f'
-      q[branchSubV] e = cong (ΠTmIso _ _ .Iso.fun) e
-
-      module _ (P : Ty (Γ ▹ WTyV A B)) (m : Tm (NodeV A B ▹ IHTyV P) (P [ supSubV ]Ty [ p ]Ty)) where
-
-        -- the eliminator, by structural recursion on the tree
-        elimV : (x : El Γ) (w : El (WTyV A B x))
-              → ----------------------------------
-                El (P (x , w))
-        elimV x (sup-W a f) = m (((x , a) , f) , λ b → elimV x (f b))
-
-        -- `s` is `m` at every node: the record's `isWElim`, whose path `stepTy` is `refl` here
-        isWElimV : Tm (Γ ▹ WTyV A B) P → Type ℓHom
-        isWElimV s = s [ supSubV ]Tm ≡ m [ ⟨ ihV s ⟩ ]Tm
-
-        -- any eliminator is `elimV`, by induction on the tree
-        elimV-η : (s : Tm (Γ ▹ WTyV A B) P) → isWElimV s
-                → (x : El Γ) (w : El (WTyV A B x))
-                → ----------------------------------
-                  elimV x w ≡ s (x , w)
-        elimV-η s h x (sup-W a f) =
-            cong (λ ih → m (((x , a) , f) , ih)) (funExt λ b → elimV-η s h x (f b))
-          ∙ sym (funExt⁻ h ((x , a) , f))
-
-        -- `elimV` is the unique eliminator; β holds by definition
-        isContrWElimV : isContr (Σ[ s ∈ Tm (Γ ▹ WTyV A B) P ] isWElimV s)
-        isContrWElimV .fst = (λ (x , w) → elimV x w) , refl
-        isContrWElimV .snd (s , h) =
-          Σ≡Prop (λ _ → isSetTm _ _ _ _) (funExt λ (x , w) → elimV-η s h x w)
-
-    open W-Structure
-
-    V-W-Structure : W-Structure VCwF V-Π-Structure
-    V-W-Structure .WTy                  = WTyV
-    V-W-Structure .WTyNat _ _ _         = refl
-    V-W-Structure .wkW σ                = σ ⁺
-    V-W-Structure .wkW≡ _               = refl
-    V-W-Structure .supSub               = supSubV
-    V-W-Structure .p∘supSub             = refl
-    V-W-Structure .supSubNat _          = reindex⟶ {e = refl} refl
-    V-W-Structure .branchSub            = branchSubV
-    V-W-Structure .p∘branchSub          = refl
-    V-W-Structure .q[branchSub] e       = reindex {e = refl} (q[branchSubV] e)
-    V-W-Structure .isContrWElim _ _ P m = isContrWElimV P m
+V-W-Structure : W-Structure (VCwF {ℓ}) V-Π-Structure
+V-W-Structure .WTy                = WTyV
+V-W-Structure .W[]Ty _ _ _        = refl
+V-W-Structure .qW _               = q
+V-W-Structure .qW≡q _             = refl , refl
+V-W-Structure .qNode _            = q
+V-W-Structure .qNode≡q _          = refl , refl
+V-W-Structure .Wsup ((x , a) , f) = sup-W a f
+V-W-Structure .Wsup[]Tm _         = refl , refl
+V-W-Structure .qSubtrees          = q
+V-W-Structure .qSubtrees≡q        = refl , refl
+V-W-Structure .W-elim P m (x , w) = elimV P m x w
+V-W-Structure .W-elimβ _ _        = refl , refl
+V-W-Structure .W-elim[]Tm P m σ pm =
+  funExt λ (x , w) → elimV[] P m σ (≡Tm→≡ pm) x w

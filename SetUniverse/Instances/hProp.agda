@@ -5,11 +5,13 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Function
+open import Cubical.Functions.FunExtEquiv
 
 open import Cubical.Data.Empty
 open import Cubical.Data.Unit
 open import Cubical.Data.Bool
 open import Cubical.Data.Nat
+open import Cubical.Data.W.W using (sup-W ; WInd2) renaming (W to 𝕎)
 open import Cubical.Relation.Nullary
 
 open import SetUniverse.Base
@@ -22,7 +24,13 @@ open hasℕ
 open hasΣ
 open hasΠ
 open hasEq
+open hasW
 
+
+-- A W-type with a proposition of labels is a proposition
+isPropW : {ℓ ℓ' : Level} {S : Type ℓ} {P : S → Type ℓ'} → isProp S → isProp (𝕎 S P)
+isPropW {S = S} {P} hS = WInd2 S P S P (λ w x → w ≡ x) λ {s} {f} {s'} {f'} IH i →
+  sup-W (hS s s' i) (funExtDep {A = λ j → P (hS s s' j)} (λ {p} {p'} _ → IH p p') i)
 
 module _ (ℓ : Level) where
 
@@ -57,3 +65,7 @@ module _ (ℓ : Level) where
 
   ¬hasℕ-hProp : ¬ hasℕ hProp-SetUniverse
   ¬hasℕ-hProp h = znots (isOfHLevelRetractFromIso 1 (invIso (h .NatIso)) (h .NatU .snd) 0 1)
+
+  hasW-hProp : hasW hProp-SetUniverse
+  hasW-hProp .WU A B   = 𝕎 (fst A) (fst ∘ B) , isPropW (snd A)
+  hasW-hProp .WIso A B = idIso

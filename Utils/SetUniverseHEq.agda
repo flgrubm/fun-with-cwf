@@ -16,9 +16,10 @@ open import SetUniverse.Properties
 -- written as an ordinary path composite and turned into a `PathP` only at
 -- the end.  Together with the Σ-lemmas below this is what the CwF of
 -- families in a set universe needs to reason about elements of
--- `El (Sigma Γ A)`, which are pairs only up to `SigmaIso`.
-module SetUniverseHEq {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
+-- `El (SigmaU Γ A)`, which are pairs only up to `SigmaIso`.
+module SetUniverseHEq {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasΣSU : hasΣ SU) where
   open SetUniverse SU
+  open hasΣ hasΣSU
 
   ∫El : Type (ℓ-max ℓU ℓEl)
   ∫El = Σ U El
@@ -38,7 +39,7 @@ module SetUniverseHEq {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
           → ⟪ u ⟫ ≡ ⟪ v ⟫
           → ---------------------------
             PathP (λ i → El (c i)) u v
-  fromHEq c h = ElPathP TU (cong snd h)
+  fromHEq c h = ElPathP SU (cong snd h)
 
   -- a heterogeneous equation between elements of one code is a path
   HEq→≡ : {X : U} {u v : El X}
@@ -96,29 +97,10 @@ module SetUniverseHEq {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
     pair≡ e h i = pairSigma (e i) (fromHEq (cong A e) h i)
 
     -- the ways of writing a point as a pair: there is exactly one
-    Splitting : El (Sigma Γ A) → Type ℓEl
+    Splitting : El (SigmaU Γ A) → Type ℓEl
     Splitting s = fiber (SigmaIso Γ A .Iso.inv) s
 
-    isPropSplitting : (s : El (Sigma Γ A))
+    isPropSplitting : (s : El (SigmaU Γ A))
                     → --------------------
                       isProp (Splitting s)
     isPropSplitting s = isContr→isProp (isoToIsEquiv (invIso (SigmaIso Γ A)) .equiv-proof s)
-
-  -- maps out of `Sigma Γ T` and `Sigma Γ T'` are equal over a path `T ≡ T'`
-  -- if they agree on pairs with heterogeneously equal second components
-  module _ {Γ : U} where
-
-    SigmaMapPathP : {ℓ : Level} {R : Type ℓ} {T T' : El Γ → U} (e : T ≡ T')
-                    {h : El (Sigma Γ T) → R} {h' : El (Sigma Γ T') → R}
-                  → ((x : El Γ) (u : El (T x)) (u' : El (T' x))
-                     → ⟪ u ⟫ ≡ ⟪ u' ⟫ → h (pairSigma x u) ≡ h' (pairSigma x u'))
-                  → ------------------------------------------------------------
-                    PathP (λ i → El (Sigma Γ (e i)) → R) h h'
-    SigmaMapPathP {R = R} {T = T} e {h = h} =
-      J (λ T' e → {h' : El (Sigma Γ T') → R}
-                → ((x : El Γ) (u : El (T x)) (u' : El (T' x))
-                   → ⟪ u ⟫ ≡ ⟪ u' ⟫ → h (pairSigma x u) ≡ h' (pairSigma x u'))
-                → PathP (λ i → El (Sigma Γ (e i)) → R) h h')
-        (λ {h'} H → funExt λ s →
-           cong h (sym (ηSigma s)) ∙∙ H _ (sndSigma s) (sndSigma s) refl ∙∙ cong h' (ηSigma s))
-        e

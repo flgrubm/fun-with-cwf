@@ -1,3 +1,4 @@
+{-# OPTIONS --lossy-unification #-}
 module ACwF.Instances.SetUniverse where
 
 open import Cubical.Foundations.Prelude
@@ -6,7 +7,7 @@ open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Transport
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv.Properties
-open import Cubical.Foundations.Function
+open import Cubical.Foundations.Function hiding (_∘_)
 open import Cubical.Functions.FunExtEquiv
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty as ⊥ using (⊥)
@@ -30,11 +31,12 @@ open import ACwF.W
 open import SetUniverse.Base
 open import SetUniverse.Properties
 open import Utils.SetUniverseHEq
+open import Cubical.Data.W.W using (sup-W) renaming (W to 𝕎)
 
 open import Agda.Builtin.Unit
 
 open Iso
-open Category
+open Category hiding (_∘_)
 
 module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit SU) (hasΣSU : hasΣ SU) where
 
@@ -456,31 +458,78 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
   -- components of a pair is computed at a pair by `Sigma-β`, and a point of
   -- `Γ ▹ A` has exactly one splitting into a pair (`isPropSplitting`).
   --
-  -- The constructor `supSub` splits the label of a node and turns the
-  -- subtree function into trees, the eliminator is structural recursion on
-  -- those trees, and `wkW` is `σ ⁺` transported along `WTyNat`.
-  --
-  -- `supSubNatU`, `q[branchSub]U` and `isContrWElimU` are proved over an
-  -- arbitrary path of types, the implicit argument `e`.  At the record fields
-  -- unification instantiates it with the record's `SubtreesTyNat`, `branchTy` and
-  -- `stepTy`.
-  module U-W (TU-PiU : hasΠ SU) (TU-W : hasW SU) where
-    open hasΠ SU-PiU
-    open hasW SU-W
+  -- The constructor splits the label of a node and turns the subtree
+  -- function into trees; the eliminator is structural recursion on those
+  -- trees.  The retyped variables are the variables `q` transported along
+  -- the paths of types.
+  module U-W (hasΠSU : hasΠ SU) (hasWSU : hasW SU) where
+    open hasΠ hasΠSU
+    open hasW hasWSU
     open Algebraic
     open CwF UCwF
-    open U-Π TU-PiU
+    open U-Π hasΠSU
     open Π-Structure U-Π-Structure
-    open SetUniverseHEq SU
+    open Category (UCat SU) using (_∘_)
+    open SetUniverseHEq SU hasΣSU
 
-    -- applications of heterogeneously equal functions are heterogeneously
-    -- equal, given a path `eY` of their codomains
+    -- a term over a term of another type, pointwise
+    ≡Tm→HEq : {Γ : U} {A B : Ty Γ} {a : Tm Γ A} {b : Tm Γ B}
+            → a ≡Tm b
+            → (x : El Γ)
+            → ----------------
+              ⟪ a x ⟫ ≡ ⟪ b x ⟫
+    ≡Tm→HEq (e , h) x = toHEq {c = λ i → e i x} (λ i → h i x)
+
+    -- applications of heterogeneously equal functions to heterogeneously
+    -- equal arguments are heterogeneously equal, given paths of their
+    -- domains and codomains
+    appPiHEq' : {D D' : U} (eD : D ≡ D') {Y : El D → U} {Y' : El D' → U}
+                (eY : PathP (λ i → El (eD i) → U) Y Y')
+                {f : El (PiU D Y)} {f' : El (PiU D' Y')} {c : El D} {c' : El D'}
+              → ⟪ f ⟫ ≡ ⟪ f' ⟫
+              → ⟪ c ⟫ ≡ ⟪ c' ⟫
+              → ---------------------------------
+                ⟪ appPi f c ⟫ ≡ ⟪ appPi f' c' ⟫
+    appPiHEq' eD eY {f} {f'} {c} {c'} h hc i =
+      eY i (C i) , appPi (F i) (C i)
+      where
+        F : PathP (λ i → El (PiU (eD i) (eY i))) f f'
+        F = fromHEq (λ i → PiU (eD i) (eY i)) h
+
+        C : PathP (λ i → El (eD i)) c c'
+        C = fromHEq eD hc
+
+    -- the same for a fixed domain
     appPiHEq : {D : U} {Y Y' : El D → U} (eY : Y ≡ Y') {f : El (PiU D Y)} {f' : El (PiU D Y')}
              → ⟪ f ⟫ ≡ ⟪ f' ⟫
              → (c : El D)
              → ---------------------------------
                ⟪ appPi f c ⟫ ≡ ⟪ appPi f' c ⟫
-    appPiHEq eY h c i = eY i c , appPi (fromHEq (cong (PiU _) eY) h i) c
+    appPiHEq eY h c = appPiHEq' refl (λ i → eY i) h refl
+
+    -- heterogeneously equal functions are those with heterogeneously equal
+    -- applications
+    PiHEq : {D D' : U} (eD : D ≡ D') {Y : El D → U} {Y' : El D' → U}
+            (eY : PathP (λ i → El (eD i) → U) Y Y')
+            {f : El (PiU D Y)} {f' : El (PiU D' Y')}
+          → ((c : El D) (c' : El D') → ⟪ c ⟫ ≡ ⟪ c' ⟫ → ⟪ appPi f c ⟫ ≡ ⟪ appPi f' c' ⟫)
+          → -----------------------------------------------------------------------
+            ⟪ f ⟫ ≡ ⟪ f' ⟫
+    PiHEq {D} {D'} eD {Y} {Y'} eY {f} {f'} H =
+      J (λ (z : Σ U (λ E → El E → U)) _ → {f' : El (PiU (z .fst) (z .snd))}
+                                         → ((c : El D) (c' : El (z .fst)) → ⟪ c ⟫ ≡ ⟪ c' ⟫
+                                            → ⟪ appPi f c ⟫ ≡ ⟪ appPi f' c' ⟫)
+                                         → ⟪ f ⟫ ≡ ⟪ f' ⟫)
+        (λ {f'} H' → cong ⟪_⟫ (isoFunInjective (PiIso D Y) f f'
+                       (funExt λ c → HEq→≡ (H' c c refl))))
+        (ΣPathP (eD , eY)) H
+
+    -- families of codes over heterogeneously equal arguments are equal over any path of domains
+    PiFam : {D D' : U} (eD : D ≡ D') {Y : El D → U} {Y' : El D' → U}
+          → ((c : El D) (c' : El D') → ⟪ c ⟫ ≡ ⟪ c' ⟫ → Y c ≡ Y' c')
+          → -------------------------------------------------------
+            PathP (λ i → El (eD i) → U) Y Y'
+    PiFam eD H = funExtDep λ {c} {c'} pc → H c c' (toHEq pc)
 
     -- `ΠTmIso`'s `fun` is application.  `inv` computes at a point (it is
     -- `lamPi`) and `fun` does not, so `f` is first written as `inv (fun f)`.
@@ -496,7 +545,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
     module WU {Γ : U} (A : Ty Γ) (B : Ty (Γ ▹ A)) where
 
       WTyU : Ty Γ
-      WTyU x = W (A x) (λ a → B (pairSigma x a))
+      WTyU x = WU (A x) (λ a → B (pairSigma x a))
 
       -- the trees at a point of Γ
       Tree : El Γ → Type ℓEl
@@ -511,8 +560,15 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
             pt (fstSigma w) (WIso _ _ .fun (sndSigma w)) ≡ w
       ptη w = cong (pairSigma (fstSigma w)) (WIso _ _ .ret (sndSigma w)) ∙ ηSigma w
 
+      -- the trees over the point of Γ of a node, resp. of a branch
+      p² : El (Γ ▹ A ▹ B) → El Γ
+      p² = _∘_ {x = Γ ▹ A ▹ B} {y = Γ ▹ A} {z = Γ} p p
+
+      WTy² : Ty (Γ ▹ A ▹ B)
+      WTy² = WTyU [ p² ]Ty
+
       SubtreesTyU : Ty (Γ ▹ A)
-      SubtreesTyU = ΠTy B (WTyU [ p ]Ty [ p ]Ty)
+      SubtreesTyU = ΠTy B WTy²
 
       Node : U
       Node = Γ ▹ A ▹ SubtreesTyU
@@ -560,6 +616,10 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       supSubU : El Node → El (Γ ▹ WTyU)
       supSubU n = pt (baseOf n) (sup-W (labelOf n) (subtreesOf n))
 
+      -- the tree of a node, over its point of Γ
+      WsupU : (n : El Node) → El (WTyU (baseOf n))
+      WsupU n = WIso _ _ .inv (sup-W (labelOf n) (subtreesOf n))
+
       -- `supSubU` at a node, computed from any splitting `(x , a)` of its label `xa`
       supSub-split : (x : El Γ) (a : El (A x)) (xa : El (Γ ▹ A)) (e : pairSigma x a ≡ xa) (f : El (SubtreesTyU xa))
                    → ----------------------------------------------------------------------
@@ -569,27 +629,89 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
         ∙ cong (λ (s : Splitting xa) → supAt (s .fst .fst) (s .fst .snd) xa (s .snd) f)
                (isPropSplitting xa ((fstSigma xa , sndSigma xa) , ηSigma xa) ((x , a) , e))
 
+      -- `WsupU` at a node, computed from any splitting `(x , a)` of its label `xa`
+      WsupU-split : (x : El Γ) (a : El (A x)) (xa : El (Γ ▹ A)) (e : pairSigma x a ≡ xa) (f : El (SubtreesTyU xa))
+                  → ------------------------------------------------------------------------
+                    ⟪ WsupU (pairSigma xa f) ⟫ ≡ ⟪ WIso _ _ .inv (sup-W a (subtrees x a xa e f)) ⟫
+      WsupU-split x a xa e f =
+          sym (sndHEq {A = WTyU} (baseOf (pairSigma xa f)) (WsupU (pairSigma xa f)))
+        ∙ cong (λ z → ⟪ sndSigma z ⟫) (supSub-split x a xa e f)
+        ∙ sndHEq {A = WTyU} x (WIso _ _ .inv (sup-W a (subtrees x a xa e f)))
+
       -- the subtree at branch `b` of a node with label `xa` and subtree function `f`.
       -- Its point of Γ is the one in the type of `appPi f b`; it is `fstSigma xa`
       -- only up to `fst²pair`.
       branchAt : (xa : El (Γ ▹ A)) → El (SubtreesTyU xa) → El (B xa) → El (Γ ▹ WTyU)
       branchAt xa f b = pairSigma (fstSigma (fstSigma (pairSigma {B = B} xa b))) (appPi f b)
 
+      -- the codomains of the subtree function of a node, as in `SubtreesTyU`
+      -- and as applied to a branch
+      SQY : (n : El Node)
+          → ----------------------------------------------------------------
+            (λ y → WTyU (fstSigma (fstSigma (fstSigma (pairSigma {B = B [ p ]Ty} n y)))))
+          ≡ (λ y → WTyU (fstSigma (fstSigma (pairSigma {B = B} (fstSigma n) y))))
+      SQY n = funExt λ y → cong WTyU
+        ( cong (λ z → fstSigma (fstSigma z)) (fstPairSigma {B = B [ p ]Ty} n y)
+        ∙ sym (fst²pair (fstSigma n) y))
+
+      p³ : El (Node ▹ B [ p ]Ty) → El Γ
+      p³ = _∘_ {x = Node ▹ B [ p ]Ty} {y = Γ ▹ A} {z = Γ} p
+               (_∘_ {x = Node ▹ B [ p ]Ty} {y = Node} {z = Γ ▹ A} p p)
+
+      WTy³ : Ty (Node ▹ B [ p ]Ty)
+      WTy³ = WTyU [ p³ ]Ty
+
+      -- the subtree function of a node, as a variable of the node
+      Sub↑ : Ty Node
+      Sub↑ n = SubtreesTyU (fstSigma n)
+
+      qSub : Tm Node Sub↑
+      qSub = q {A = SubtreesTyU}
+
+      SQ : Sub↑ ≡ ΠTy (B [ p ]Ty) WTy³
+      SQ = funExt λ n → cong (PiU (B (fstSigma n))) (sym (SQY n))
+
+      -- the subtrees variable, retyped for application
+      qSubtreesU : Tm Node (ΠTy (B [ p ]Ty) WTy³)
+      qSubtreesU = subst (Tm Node) SQ qSub
+
+      qSubtreesU≡q : qSubtreesU ≡Tm qSub
+      qSubtreesU≡q = subst≡Tm SQ qSub
+
+      -- the subtree at a branch
+      subOf : (s : El Branch) → El (WTy³ s)
+      subOf = app {A = B [ p ]Ty} {B = WTy³} qSubtreesU
+
       branchSubU : El Branch → El (Γ ▹ WTyU)
-      branchSubU s = branchAt (fstSigma (fstSigma s)) (sndSigma (fstSigma s)) (sndSigma s)
+      branchSubU s = pairSigma (fstSigma (fstSigma (fstSigma s))) (subOf s)
 
       -- the subtree at a branch is the subtree function applied
-      q[branchSub]U : {f' : Tm Node (ΠTy (B [ p ]Ty) (WTyU [ p ]Ty [ p ]Ty [ _⁺ {A = B} p ]Ty))}
-                    → PathP (λ i → Tm Node (ΠTyNat B (WTyU [ p ]Ty [ p ]Ty) p i)) q f'
-                    → {e : WTyU [ p ]Ty [ branchSubU ]Ty ≡ WTyU [ p ]Ty [ p ]Ty [ _⁺ {A = B} (p {A = SubtreesTyU}) ]Ty}
-                    → ---------------------------------------------------------------------------
-                      PathP (λ i → Tm Branch (e i))
-                            (q [ branchSubU ]Tm)
-                            (ΠTmIso (B [ p ]Ty) (WTyU [ p ]Ty [ p ]Ty [ _⁺ {A = B} p ]Ty) .fun f')
-      q[branchSub]U {f' = f'} H = ΠPathP _ λ s →
-          sndHEq _ _
-        ∙ toHEq (λ i → appPi (H i (fstSigma s)) (sndSigma s))
-        ∙ ΠTmIso-fun (B [ p ]Ty) (WTyU [ p ]Ty [ p ]Ty [ _⁺ {A = B} p ]Ty) f' s
+      appQ : (n : El Node) (c : El (B (fstSigma n)))
+           → ------------------------------------------------------------------------
+             ⟪ subOf (pairSigma {B = B [ p ]Ty} n c) ⟫ ≡ ⟪ appPi (sndSigma n) c ⟫
+      appQ n c =
+          sym (ΠTmIso-fun (B [ p ]Ty) WTy³ qSubtreesU (pairSigma {B = B [ p ]Ty} n c))
+        ∙ Sigma-β {A = B [ p ]Ty} (λ n c → ⟪ appPi (qSubtreesU n) c ⟫) n c
+        ∙ appPiHEq (SQY n) (≡Tm→HEq qSubtreesU≡q n) c
+
+      -- the same, at nodes with heterogeneously equal subtree functions
+      appSubtrees : {xa xa' : El (Γ ▹ A)} (e : xa ≡ xa')
+                    {f : El (SubtreesTyU xa)} {f' : El (SubtreesTyU xa')}
+                    {b : El (B xa)} {b' : El (B xa')}
+                  → ⟪ f ⟫ ≡ ⟪ f' ⟫
+                  → ⟪ b ⟫ ≡ ⟪ b' ⟫
+                  → -----------------------------
+                    ⟪ appPi f b ⟫ ≡ ⟪ appPi f' b' ⟫
+      appSubtrees e = appPiHEq' (cong B e) (λ i y → WTyU (fstSigma (fstSigma (pairSigma {B = B} (e i) y))))
+
+      branchSubU-pair : (n : El Node) (c : El (B (fstSigma n)))
+                      → ---------------------------------------------------------
+                        branchSubU (pairSigma {B = B [ p ]Ty} n c)
+                      ≡ branchAt (fstSigma n) (sndSigma n) c
+      branchSubU-pair n c =
+        pair≡ ( cong (λ z → fstSigma (fstSigma z)) (fstPairSigma {B = B [ p ]Ty} n c)
+              ∙ sym (fst²pair (fstSigma n) c))
+              (appQ n c)
 
       -- | Nodes with a label that is a pair
 
@@ -674,7 +796,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                        branchSubU (pairSigma (pairSigma (pairSigma x a) f) c)
                      ≡ pt x (subtreesC x a f (down x a f c))
       branchSub-pair x a f c =
-          Sigma-β (λ n c → branchAt (fstSigma n) (sndSigma n) c) (pairSigma (pairSigma x a) f) c
+          branchSubU-pair (pairSigma (pairSigma x a) f) c
         ∙ Sigma-β-dep {D = λ xa → El (B xa)} branchAt (pairSigma x a) f c
         ∙ pair≡ (fst²pair (pairSigma x a) (down x a f c) ∙ fstPairSigma {B = A} x a)
                 ( cong (λ c → ⟪ appPi f c ⟫) (sym (transportRefl _))
@@ -696,7 +818,16 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       ihU : {P : Ty (Γ ▹ WTyU)} → Tm (Γ ▹ WTyU) P → Tm Node (IHTyU P)
       ihU {P} s = ΠTmIso (B [ p ]Ty) (P [ branchSubU ]Ty) .inv (s [ branchSubU ]Tm)
 
-      module _ (P : Ty (Γ ▹ WTyU)) (m : Tm (Node ▹ IHTyU P) (λ t → P (supSubU (fstSigma t)))) where
+      -- the induction hypotheses applied to a branch
+      appIh : {P : Ty (Γ ▹ WTyU)} (s : Tm (Γ ▹ WTyU) P) (n : El Node) (c : El (B (fstSigma n)))
+            → ----------------------------------------------------------------------------
+              ⟪ appPi (ihU s n) c ⟫ ≡ ⟪ s (branchSubU (pairSigma {B = B [ p ]Ty} n c)) ⟫
+      appIh s n c = cong ⟪_⟫ (funExt⁻ (βPi _) c)
+
+      MethodTyU : Ty (Γ ▹ WTyU) → Ty Node
+      MethodTyU P = ΠTy (IHTyU P) (P [ supSubU ]Ty [ p ]Ty)
+
+      module _ (P : Ty (Γ ▹ WTyU)) (m : Tm Node (MethodTyU P)) where
 
         private
           ElP : El (Γ ▹ WTyU) → Type ℓEl
@@ -718,7 +849,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                El (P (pt x (sup-W a g)))
         step x a g r =
           subst ElP (cong supSubU (fstPairSigma {B = IHTyU P} (node x a g) (nodeIH x a g r)) ∙ supSub-node x a g)
-                (m (pairSigma (node x a g) (nodeIH x a g r)))
+                (appPi (m (node x a g)) (nodeIH x a g r))
 
         -- the eliminator, by structural recursion on the tree
         elimU : (x : El Γ) (t : Tree x)
@@ -753,7 +884,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
 
         -- the method at the induction hypotheses provided by `s`
         mAt : Tm (Γ ▹ WTyU) P → El Node → ∫El
-        mAt s n = ⟪ m (pairSigma n (ihU s n)) ⟫
+        mAt s n = ⟪ appPi (m n) (ihU s n) ⟫
 
         -- `s` is the method at the node `n` (`isWElim`, pointwise and up to its type path)
         isElimU : Tm (Γ ▹ WTyU) P → El Node → Type (ℓ-max ℓU ℓEl)
@@ -767,7 +898,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                      ⟪ elimU x (sup-W a g) ⟫ ≡ mAt s (node x a g)
         elimU-node s x a g h =
             substHEq P _ _
-          ∙ cong (λ ι → ⟪ m (pairSigma (node x a g) ι) ⟫) (ih-node s x a g (λ b → elimU x (g b)) h)
+          ∙ cong (λ ι → ⟪ appPi (m (node x a g)) ι ⟫) (ih-node s x a g (λ b → elimU x (g b)) h)
 
         -- any eliminator is `elimU`, by induction on the tree
         elimU-η : (s : Tm (Γ ▹ WTyU) P)
@@ -790,19 +921,28 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
           ∙ elimU-node s₀ (baseOf n) (labelOf n) (subtreesOf n) (λ b → sym (s₀-pt (baseOf n) (subtreesOf n b)))
           ∙ cong (mAt s₀) (node-η n)
 
-        -- `s₀` is the unique eliminator, along any path of types
-        isContrWElimU : {e : (s : Tm (Γ ▹ WTyU) P)
-                           → P [ supSubU ]Ty ≡ P [ (λ t → supSubU (fstSigma t)) ]Ty [ ⟨ ihU s ⟩ ]Ty}
-                      → ----------------------------------------------------------------------------
-                        isContr (Σ[ s ∈ Tm (Γ ▹ WTyU) P ]
-                                   PathP (λ i → Tm Node (e s i)) (s [ supSubU ]Tm) (m [ ⟨ ihU s ⟩ ]Tm))
-        isContrWElimU {e} .fst = s₀ , ΠPathP (e s₀) elimU-β
-        isContrWElimU {e} .snd (s , h) =
-          Σ≡Prop (λ _ → isOfHLevelPathP' 1 (isSetTm _ _) _ _)
-                 (funExt λ w → subst (λ w → s₀ w ≡ s w) (ptη w)
-                                     (HEq→≡ (s₀-pt _ _ ∙ elimU-η s (λ n → toHEq (λ i → h i n)) _ _)))
+        -- `s₀` is the unique eliminator
+        uniqU : (s : Tm (Γ ▹ WTyU) P)
+              → ((n : El Node) → isElimU s n)
+              → -------------------------------
+                s₀ ≡ s
+        uniqU s h = funExt λ w → subst (λ w → s₀ w ≡ s w) (ptη w)
+                                       (HEq→≡ (s₀-pt _ _ ∙ elimU-η s h _ _))
 
-    -- | Substitution
+        -- β: the method applied to the induction hypotheses of `s₀`
+        s₀-β : app {A = IHTyU P} {B = P [ supSubU ]Ty [ p ]Ty} m [ ⟨ ihU s₀ ⟩ ]Tm ≡Tm s₀ [ supSubU ]Tm
+        s₀-β = e , ΠPathP e h
+          where
+            e : (P [ supSubU ]Ty [ p ]Ty) [ ⟨ ihU s₀ ⟩ ]Ty ≡ P [ supSubU ]Ty
+            e = funExt λ n → cong (λ z → P (supSubU z)) (fstPairSigma {B = IHTyU P} n (ihU s₀ n))
+
+            h : (n : El Node) → ⟪ (app {A = IHTyU P} {B = P [ supSubU ]Ty [ p ]Ty} m [ ⟨ ihU s₀ ⟩ ]Tm) n ⟫ ≡ ⟪ (s₀ [ supSubU ]Tm) n ⟫
+            h n =
+                sym (ΠTmIso-fun (IHTyU P) (P [ supSubU ]Ty [ p ]Ty) m (pairSigma n (ihU s₀ n)))
+              ∙ Sigma-β {A = IHTyU P} (λ n ι → ⟪ appPi (m n) ι ⟫) n (ihU s₀ n)
+              ∙ sym (elimU-β n)
+
+    -- | Substitution along `σ`
     module WNat {Δ Γ : U} (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : El Δ → El Γ) where
       private
         module WΓ = WU A B
@@ -823,22 +963,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       eB x = funExt λ a → cong B (sym (⁺pair x a))
 
       WTyNatU : WΓ.WTyU [ σ ]Ty ≡ WΔ.WTyU
-      WTyNatU = funExt λ x → cong (W (A (σ x))) (eB x)
-
-      wkWU : El (Δ ▹ WΔ.WTyU) → El (Γ ▹ WΓ.WTyU)
-      wkWU = subst (λ T → El (Δ ▹ T) → El (Γ ▹ WΓ.WTyU)) WTyNatU (_⁺ {A = WΓ.WTyU} σ)
-
-      wkWU≡ : PathP (λ i → El (Δ ▹ WTyNatU i) → El (Γ ▹ WΓ.WTyU)) (_⁺ {A = WΓ.WTyU} σ) wkWU
-      wkWU≡ = subst-filler (λ T → El (Δ ▹ T) → El (Γ ▹ WΓ.WTyU)) WTyNatU (_⁺ {A = WΓ.WTyU} σ)
-
-      -- `wkWU` at a pair is `σ` on the point of Δ, with the same tree up to `WTyNatU`
-      wkWU-pair : (x : El Δ) {u : El (WΓ.WTyU (σ x))} {u' : El (WΔ.WTyU x)}
-                → ⟪ u ⟫ ≡ ⟪ u' ⟫
-                → ----------------------------------------------
-                  pairSigma (σ x) u ≡ wkWU (pairSigma x u')
-      wkWU-pair x {u} h =
-          sym (Sigma-β (λ y v → pairSigma {B = WΓ.WTyU} (σ y) v) x u)
-        ∙ λ i → wkWU≡ i (pairSigma x (fromHEq (λ j → WTyNatU j x) h i))
+      WTyNatU = funExt λ x → cong (WU (A (σ x))) (eB x)
 
       -- the codomains of the subtree functions at `σ ⁺ xa` and at `xa`
       eY : (xa : El (Δ ▹ A [ σ ]Ty))
@@ -863,7 +988,7 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                           (WΔ.subtrees (fstSigma xa) (sndSigma xa) xa (ηSigma xa) f')
         subtreesP = funExtDep λ {b} {b'} pb i →
           WIso (A (σ (fstSigma xa))) (eB (fstSigma xa) i) .fun
-            (fromHEq (λ i → W (A (σ (fstSigma xa))) (eB (fstSigma xa) i))
+            (fromHEq (λ i → WU (A (σ (fstSigma xa))) (eB (fstSigma xa) i))
               ( substHEq WΓ.WTyU (WΓ.subtreeBase _ _ _ refl b) _
               ∙ appPiHEq (eY xa) h _
               ∙ cong (λ c → ⟪ appPi f' c ⟫)
@@ -880,28 +1005,167 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                      (sup-W (sndSigma xa) (WΔ.subtrees (fstSigma xa) (sndSigma xa) xa (ηSigma xa) f')) ⟫
         supHEq = toHEq λ i → WIso (A (σ (fstSigma xa))) (eB (fstSigma xa) i) .inv (sup-W (sndSigma xa) (subtreesP i))
 
-      -- `supSubU` commutes with `σ`
-      supSubNatU : {e : WΓ.SubtreesTyU [ σ⁺ ]Ty ≡ WΔ.SubtreesTyU}
-                 → ------------------------------------------------------------------------
-                   PathP (λ i → El (Δ ▹ A [ σ ]Ty ▹ e i) → El (Γ ▹ WΓ.WTyU))
-                         (λ n → WΓ.supSubU (_⁺ {A = WΓ.SubtreesTyU} σ⁺ n)) (λ n → wkWU (WΔ.supSubU n))
-      supSubNatU {e} = SigmaMapPathP e λ xa f f' h →
-          cong WΓ.supSubU (Sigma-β (λ y v → pairSigma {B = WΓ.SubtreesTyU} (σ⁺ y) v) xa f)
-        ∙ WΓ.supSub-split (σ (fstSigma xa)) (sndSigma xa) (σ⁺ xa) refl f
-        ∙ wkWU-pair (fstSigma xa) (supHEq xa f f' h)
-        ∙ cong wkWU (sym (Sigma-β (λ y f → WΔ.supAt (fstSigma y) (sndSigma y) y (ηSigma y) f) xa f'))
+      -- the variable, retyped for weakening into `Δ ▹ WΔ.WTyU`
+      WΓσ : Ty (Δ ▹ WΔ.WTyU)
+      WΓσ s = WΓ.WTyU (σ (fstSigma s))
+
+      qW : Tm (Δ ▹ WΔ.WTyU) (WΔ.WTyU [ p ]Ty)
+      qW = q {A = WΔ.WTyU}
+
+      qWU-path : WΓσ ≡ WΔ.WTyU [ p ]Ty
+      qWU-path = funExt λ s → funExt⁻ WTyNatU (fstSigma s)
+
+      qWU : Tm (Δ ▹ WΔ.WTyU) WΓσ
+      qWU = subst⁻ (Tm (Δ ▹ WΔ.WTyU)) qWU-path qW
+
+      qWU≡q : qWU ≡Tm qW
+      qWU≡q = subst≡Tm (sym qWU-path) qW
+
+      σ⁺W : El (Δ ▹ WΔ.WTyU) → El (Γ ▹ WΓ.WTyU)
+      σ⁺W s = pairSigma (σ (fstSigma s)) (qWU s)
+
+      -- the subtrees variable, retyped for weakening into `WΔ.Node`
+      SubΓσ⁺ : Ty WΔ.Node
+      SubΓσ⁺ n = WΓ.SubtreesTyU (σ⁺ (fstSigma n))
+
+      SN : SubΓσ⁺ ≡ WΔ.Sub↑
+      SN = funExt λ s → cong (PiU (B (σ⁺ (fstSigma s)))) (eY (fstSigma s))
+
+      qNodeU : Tm WΔ.Node SubΓσ⁺
+      qNodeU = subst⁻ (Tm WΔ.Node) SN WΔ.qSub
+
+      qNodeU≡q : qNodeU ≡Tm WΔ.qSub
+      qNodeU≡q = subst≡Tm (sym SN) WΔ.qSub
+
+      σ⁺Node : El WΔ.Node → El WΓ.Node
+      σ⁺Node n = pairSigma (σ⁺ (fstSigma n)) (qNodeU n)
+
+      -- the point of Γ of a node, weakened
+      base⁺Node : (n : El WΔ.Node)
+                → ---------------------------------------------------------------
+                  fstSigma (fstSigma (σ⁺Node n)) ≡ σ (fstSigma (fstSigma n))
+      base⁺Node n =
+          cong fstSigma (fstPairSigma {B = WΓ.SubtreesTyU} (σ⁺ (fstSigma n)) (qNodeU n))
+        ∙ fstPairSigma {B = A} (σ (fstSigma (fstSigma n))) (sndSigma (fstSigma n))
+
+      -- the constructor commutes with `σ`
+      WsupNat : (n : El WΔ.Node)
+              → -------------------------------------
+                ⟪ WΓ.WsupU (σ⁺Node n) ⟫ ≡ ⟪ WΔ.WsupU n ⟫
+      WsupNat n =
+          WΓ.WsupU-split (σ (fstSigma (fstSigma n))) (sndSigma (fstSigma n)) (σ⁺ (fstSigma n)) refl (qNodeU n)
+        ∙ supHEq (fstSigma n) (qNodeU n) (sndSigma n) (≡Tm→HEq qNodeU≡q n)
+
+      WsupNat-path : (λ n → WΓ.WTyU (fstSigma (fstSigma (σ⁺Node n))))
+                   ≡ (λ n → WΔ.WTyU (fstSigma (fstSigma n)))
+      WsupNat-path = funExt λ n → cong WΓ.WTyU (base⁺Node n) ∙ funExt⁻ WTyNatU (fstSigma (fstSigma n))
+
+      Wsup[]TmU : WΓ.WsupU [ σ⁺Node ]Tm ≡Tm WΔ.WsupU
+      Wsup[]TmU = WsupNat-path , ΠPathP WsupNat-path WsupNat
+
+      -- `σ⁺W` at the constructor
+      supNat : (n : El WΔ.Node)
+             → -----------------------------------------
+               σ⁺W (WΔ.supSubU n) ≡ WΓ.supSubU (σ⁺Node n)
+      supNat n = pair≡
+        ( cong σ (fstPairSigma {B = WΔ.WTyU} (WΔ.baseOf n) (WΔ.WsupU n)) ∙ sym (base⁺Node n))
+        ( ≡Tm→HEq qWU≡q (WΔ.supSubU n)
+        ∙ sndHEq {A = WΔ.WTyU} (WΔ.baseOf n) (WΔ.WsupU n)
+        ∙ sym (WsupNat n))
+
+      -- the subtree at a branch commutes with `σ`
+      branchNat : (n : El WΔ.Node) (c : El (B (fstSigma (σ⁺Node n)))) (c' : El (B (σ⁺ (fstSigma n))))
+                → ⟪ c ⟫ ≡ ⟪ c' ⟫
+                → -------------------------------------------------------------------------------
+                  WΓ.branchSubU (pairSigma {B = B [ p ]Ty} (σ⁺Node n) c)
+                ≡ σ⁺W (WΔ.branchSubU (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c'))
+      branchNat n c c' hc = pair≡
+        ( cong (λ z → fstSigma (fstSigma z)) (fstPairSigma {B = B [ p ]Ty} (σ⁺Node n) c)
+        ∙ base⁺Node n
+        ∙ sym ( cong σ (fstPairSigma {B = WΔ.WTyU}
+                          (fstSigma (fstSigma (fstSigma (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c'))))
+                          (WΔ.subOf (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c')))
+              ∙ cong (λ z → σ (fstSigma (fstSigma z))) (fstPairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c')))
+        ( WΓ.appQ (σ⁺Node n) c
+        ∙ WΓ.appSubtrees (fstPairSigma {B = WΓ.SubtreesTyU} (σ⁺ (fstSigma n)) (qNodeU n))
+                         (sndHEq {A = WΓ.SubtreesTyU} (σ⁺ (fstSigma n)) (qNodeU n)) hc
+        ∙ appPiHEq (eY (fstSigma n)) (≡Tm→HEq qNodeU≡q n) c'
+        ∙ sym (WΔ.appQ n c')
+        ∙ sym (sndHEq {A = WΔ.WTyU} (fstSigma (fstSigma (fstSigma (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c'))))
+                      (WΔ.subOf (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c')))
+        ∙ sym (≡Tm→HEq qWU≡q (WΔ.branchSubU (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n c'))))
+
+      -- | Elimination
+      module _ (P : Ty (Γ ▹ WΓ.WTyU)) (m : Tm WΓ.Node (WΓ.MethodTyU P))
+               {m' : Tm WΔ.Node (WΔ.MethodTyU (P [ σ⁺W ]Ty))}
+               (pm : m [ σ⁺Node ]Tm ≡Tm m') where
+
+        -- the induction hypotheses commute with `σ`
+        eBr : (n : El WΔ.Node) → B (fstSigma (σ⁺Node n)) ≡ B (σ⁺ (fstSigma n))
+        eBr n = cong B (fstPairSigma {B = WΓ.SubtreesTyU} (σ⁺ (fstSigma n)) (qNodeU n))
+
+        eIHY : (n : El WΔ.Node)
+             → PathP (λ i → El (eBr n i) → U)
+                     (λ y → P (WΓ.branchSubU (pairSigma {B = B [ p ]Ty} (σ⁺Node n) y)))
+                     (λ y → P (σ⁺W (WΔ.branchSubU (pairSigma {B = (B [ σ⁺ ]Ty) [ p ]Ty} n y))))
+        eIHY n = PiFam (eBr n) λ c c' hc → cong P (branchNat n c c' hc)
+
+        eIH : (n : El WΔ.Node)
+            → WΓ.IHTyU P (σ⁺Node n) ≡ WΔ.IHTyU (P [ σ⁺W ]Ty) n
+        eIH n i = PiU (eBr n i) (eIHY n i)
+
+        -- the codomains of the methods at a node and at its weakening
+        Meth : (n : El WΔ.Node) → El (WΓ.IHTyU P (σ⁺Node n)) → U
+        Meth n ι = P (WΓ.supSubU (fstSigma (pairSigma {B = WΓ.IHTyU P} (σ⁺Node n) ι)))
+
+        Meth' : (n : El WΔ.Node) → El (WΔ.IHTyU (P [ σ⁺W ]Ty) n) → U
+        Meth' n ι' = P (σ⁺W (WΔ.supSubU (fstSigma (pairSigma {B = WΔ.IHTyU (P [ σ⁺W ]Ty)} n ι'))))
+
+        supPath : (n : El WΔ.Node) (ι : El (WΓ.IHTyU P (σ⁺Node n)))
+                  (ι' : El (WΔ.IHTyU (P [ σ⁺W ]Ty) n))
+                → ----------------------------------------------------------
+                  Meth n ι ≡ Meth' n ι'
+        supPath n ι ι' = cong P
+          ( cong WΓ.supSubU (fstPairSigma {B = WΓ.IHTyU P} (σ⁺Node n) ι)
+          ∙ sym (supNat n)
+          ∙ cong (λ z → σ⁺W (WΔ.supSubU z)) (sym (fstPairSigma {B = WΔ.IHTyU (P [ σ⁺W ]Ty)} n ι')))
+
+        eMeth : (n : El WΔ.Node) → PathP (λ i → El (eIH n i) → U) (Meth n) (Meth' n)
+        eMeth n = PiFam (eIH n) λ ι ι' hι → supPath n ι ι'
+
+        ihNat : (s : Tm (Γ ▹ WΓ.WTyU) P) (n : El WΔ.Node)
+              → --------------------------------------------------------
+                ⟪ WΓ.ihU s (σ⁺Node n) ⟫ ≡ ⟪ WΔ.ihU (s [ σ⁺W ]Tm) n ⟫
+        ihNat s n = PiHEq (eBr n) (eIHY n) λ c c' hc →
+            WΓ.appIh s (σ⁺Node n) c
+          ∙ cong (λ w → ⟪ s w ⟫) (branchNat n c c' hc)
+          ∙ sym (WΔ.appIh (s [ σ⁺W ]Tm) n c')
+
+        -- `s₀ [ σ⁺W ]Tm` is an eliminator for `m'`
+        isElimNat : (n : El WΔ.Node)
+                  → ------------------------------------------------------------------
+                    WΔ.isElimU (P [ σ⁺W ]Ty) m' (WΓ.s₀ P m [ σ⁺W ]Tm) n
+        isElimNat n =
+            cong (λ w → ⟪ WΓ.s₀ P m w ⟫) (supNat n)
+          ∙ WΓ.elimU-β P m (σ⁺Node n)
+          ∙ appPiHEq' (eIH n) (eMeth n) (≡Tm→HEq pm n) (ihNat (WΓ.s₀ P m) n)
+
+        elimNat : WΓ.s₀ P m [ σ⁺W ]Tm ≡ WΔ.s₀ (P [ σ⁺W ]Ty) m'
+        elimNat = sym (WΔ.uniqU (P [ σ⁺W ]Ty) m' (WΓ.s₀ P m [ σ⁺W ]Tm) isElimNat)
 
     open W-Structure
 
     U-W-Structure : W-Structure UCwF U-Π-Structure
-    U-W-Structure .WTy                         = WU.WTyU
-    U-W-Structure .WTyNat A B σ                = WNat.WTyNatU A B σ
-    U-W-Structure .wkW {A = A} {B = B} σ       = WNat.wkWU A B σ
-    U-W-Structure .wkW≡ {A = A} {B = B} σ      = WNat.wkWU≡ A B σ
-    U-W-Structure .supSub {A = A} {B = B}      = WU.supSubU A B
-    U-W-Structure .p∘supSub                    = funExt λ _ → fstPairSigma _ _
-    U-W-Structure .supSubNat {A = A} {B = B} σ = WNat.supSubNatU A B σ
-    U-W-Structure .branchSub {A = A} {B = B}   = WU.branchSubU A B
-    U-W-Structure .p∘branchSub {A = A} {B = B} = funExt λ s → fstPairSigma _ _ ∙ WU.fst²pair A B _ _
-    U-W-Structure .q[branchSub] {A = A} {B = B} {f' = f'} H = WU.q[branchSub]U A B {f' = f'} H
-    U-W-Structure .isContrWElim A B P m        = WU.isContrWElimU A B P m
+    U-W-Structure .WTy                                 = WU.WTyU
+    U-W-Structure .W[]Ty A B σ                         = WNat.WTyNatU A B σ
+    U-W-Structure .qW {A = A} {B = B} σ                = WNat.qWU A B σ
+    U-W-Structure .qW≡q {A = A} {B = B} σ              = WNat.qWU≡q A B σ
+    U-W-Structure .qNode {A = A} {B = B} σ             = WNat.qNodeU A B σ
+    U-W-Structure .qNode≡q {A = A} {B = B} σ           = WNat.qNodeU≡q A B σ
+    U-W-Structure .Wsup {A = A} {B = B}                = WU.WsupU A B
+    U-W-Structure .Wsup[]Tm {A = A} {B = B} σ          = WNat.Wsup[]TmU A B σ
+    U-W-Structure .qSubtrees {A = A} {B = B}           = WU.qSubtreesU A B
+    U-W-Structure .qSubtrees≡q {A = A} {B = B}         = WU.qSubtreesU≡q A B
+    U-W-Structure .W-elim {A = A} {B = B} P m          = WU.s₀ A B P m
+    U-W-Structure .W-elimβ {A = A} {B = B} P m         = WU.s₀-β A B P m
+    U-W-Structure .W-elim[]Tm {A = A} {B = B} P m σ pm = WNat.elimNat A B σ P m pm

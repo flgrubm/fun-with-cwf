@@ -2,6 +2,7 @@
 module ACwF.Morphism.Models where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 
@@ -20,110 +21,54 @@ open import ACwF.Morphism.Eq
 module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
          {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
-  -- Morphisms of models of the core
-  record TT₀-Morphism (M : TT₀ C ℓTy ℓTm) (N : TT₀ D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  -- A morphism of models of `t`: a morphism of CwFs that preserves the type
+  -- formers
+  record Model-Morphism (t : Theory) (M : Model C t ℓTy ℓTm) (N : Model D t ℓTy' ℓTm')
+         : Type (ℓ-max (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))
+                       (ℓ-max (ℓ-max ℓOb' ℓHom') (ℓ-max ℓTy' ℓTm'))) where
 
     no-eta-equality
 
     private
-      module M = TT₀ M
-      module N = TT₀ N
+      module M = Model M
+      module N = Model N
 
     field
       cwfMor  : CwFMorphism C D M.cwf N.cwf
-      Πmor    : Π-Morphism cwfMor M.Πs N.Πs
-      Σmor    : Σ-Morphism cwfMor M.Σs N.Σs
-      ⊥mor    : ⊥-Morphism cwfMor M.⊥s N.⊥s
       Unitmor : Unit-Morphism cwfMor M.Units N.Units
+      Πmor    : Π-Morphism cwfMor M.Πs N.Πs
+      ⊥mor    : ⊥-Morphism cwfMor M.⊥s N.⊥s
       Boolmor : Bool-Morphism cwfMor M.Bools N.Bools
       Natmor  : Nat-Morphism cwfMor M.Nats N.Nats
+      Σmor    : Σ-Morphism cwfMor M.Σs N.Σs
+      Eqmor   : (w : HasEq t) → Eq-Morphism cwfMor (M.Eqs w) (N.Eqs w)
+      Idmor   : (w : HasId t) → Id-Morphism cwfMor (M.Ids w) (N.Ids w)
 
-    open CwFMorphism cwfMor public
-    open Π-Morphism Πmor public
-    open Σ-Morphism Σmor public
-    open ⊥-Morphism ⊥mor public
-    open Unit-Morphism Unitmor public
-    open Bool-Morphism Boolmor public
-    open Nat-Morphism Natmor public
+  open Model-Morphism
 
-  -- Morphisms of models of intensional type theory
-  record ITT₀-Morphism (M : ITT₀ C ℓTy ℓTm) (N : ITT₀ D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  -- Two of them are equal as soon as their morphisms of CwFs are: preserving
+  -- a type former is a property
+  Model-Morphism≡ : {t : Theory} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
+                    {f g : Model-Morphism t M N} → f .cwfMor ≡ g .cwfMor → f ≡ g
+  Model-Morphism≡ {M = M} {N} {f} {g} c = path
+    where
+      module M = Model M
+      module N = Model N
 
-    no-eta-equality
-
-    private
-      module M = ITT₀ M
-      module N = ITT₀ N
-
-    field
-      coreMor : TT₀-Morphism M.core N.core
-
-    open TT₀-Morphism coreMor public
-
-    field
-      Idmor : Id-Morphism cwfMor M.Ids N.Ids
-
-    open Id-Morphism Idmor public
-
-  -- Morphisms of models of extensional type theory
-  record ETT₀-Morphism (M : ETT₀ C ℓTy ℓTm) (N : ETT₀ D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
-
-    no-eta-equality
-
-    private
-      module M = ETT₀ M
-      module N = ETT₀ N
-
-    field
-      coreMor : TT₀-Morphism M.core N.core
-
-    open TT₀-Morphism coreMor public
-
-    field
-      Eqmor : Eq-Morphism cwfMor M.Eqs N.Eqs
-
-    open Eq-Morphism Eqmor public
-
-  -- Morphisms of models of a theory
-  Model-Morphism : (t : Theory) → Model C t ℓTy ℓTm → Model D t ℓTy' ℓTm' → Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm')))))))
-  Model-Morphism tt₀  = TT₀-Morphism
-  Model-Morphism itt₀ = ITT₀-Morphism
-  Model-Morphism ett₀ = ETT₀-Morphism
-
-  open TT₀-Morphism
-  open ITT₀-Morphism
-  open ETT₀-Morphism
-
-  -- Morphisms of models are equal as soon as their morphisms of CwFs are:
-  -- preserving the type formers is a property
-  TT₀-Morphism≡ : {M : TT₀ C ℓTy ℓTm} {N : TT₀ D ℓTy' ℓTm'} {f g : TT₀-Morphism M N}
-                → f .cwfMor ≡ g .cwfMor → f ≡ g
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .cwfMor  = c i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .Πmor    =
-    isProp→PathP (λ i → isPropΠ-Morphism (c i) (M .TT₀.Πs) (N .TT₀.Πs)) (f .Πmor) (g .Πmor) i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .Σmor    =
-    isProp→PathP (λ i → isPropΣ-Morphism (c i) (M .TT₀.Σs) (N .TT₀.Σs)) (f .Σmor) (g .Σmor) i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .⊥mor    =
-    isProp→PathP (λ i → isProp⊥-Morphism (c i) (M .TT₀.⊥s) (N .TT₀.⊥s)) (f .⊥mor) (g .⊥mor) i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .Unitmor =
-    isProp→PathP (λ i → isPropUnit-Morphism (c i) (M .TT₀.Units) (N .TT₀.Units))
-                 (f .Unitmor) (g .Unitmor) i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .Boolmor =
-    isProp→PathP (λ i → isPropBool-Morphism (c i) (M .TT₀.Bools) (N .TT₀.Bools))
-                 (f .Boolmor) (g .Boolmor) i
-  TT₀-Morphism≡ {M} {N} {f} {g} c i .Natmor  =
-    isProp→PathP (λ i → isPropNat-Morphism (c i) (M .TT₀.Nats) (N .TT₀.Nats)) (f .Natmor) (g .Natmor) i
-
-  ITT₀-Morphism≡ : {M : ITT₀ C ℓTy ℓTm} {N : ITT₀ D ℓTy' ℓTm'} {f g : ITT₀-Morphism M N}
-                 → f .coreMor ≡ g .coreMor → f ≡ g
-  ITT₀-Morphism≡ c i .coreMor = c i
-  ITT₀-Morphism≡ {M} {N} {f} {g} c i .Idmor   =
-    isProp→PathP (λ i → isPropId-Morphism (c i .cwfMor) (M .ITT₀.Ids) (N .ITT₀.Ids))
-                 (f .Idmor) (g .Idmor) i
-
-  ETT₀-Morphism≡ : {M : ETT₀ C ℓTy ℓTm} {N : ETT₀ D ℓTy' ℓTm'} {f g : ETT₀-Morphism M N}
-                 → f .coreMor ≡ g .coreMor → f ≡ g
-  ETT₀-Morphism≡ c i .coreMor = c i
-  ETT₀-Morphism≡ {M} {N} {f} {g} c i .Eqmor   =
-    isProp→PathP (λ i → isPropEq-Morphism (c i .cwfMor) (M .ETT₀.Eqs) (N .ETT₀.Eqs))
-                 (f .Eqmor) (g .Eqmor) i
+      path : f ≡ g
+      path i .cwfMor  = c i
+      path i .Unitmor =
+        isProp→PathP (λ i → isPropUnit-Morphism (c i) M.Units N.Units) (f .Unitmor) (g .Unitmor) i
+      path i .Πmor    = isProp→PathP (λ i → isPropΠ-Morphism (c i) M.Πs N.Πs) (f .Πmor) (g .Πmor) i
+      path i .⊥mor    = isProp→PathP (λ i → isProp⊥-Morphism (c i) M.⊥s N.⊥s) (f .⊥mor) (g .⊥mor) i
+      path i .Boolmor =
+        isProp→PathP (λ i → isPropBool-Morphism (c i) M.Bools N.Bools) (f .Boolmor) (g .Boolmor) i
+      path i .Natmor  =
+        isProp→PathP (λ i → isPropNat-Morphism (c i) M.Nats N.Nats) (f .Natmor) (g .Natmor) i
+      path i .Σmor    = isProp→PathP (λ i → isPropΣ-Morphism (c i) M.Σs N.Σs) (f .Σmor) (g .Σmor) i
+      path i .Eqmor   =
+        isProp→PathP (λ i → isPropΠ λ w → isPropEq-Morphism (c i) (M.Eqs w) (N.Eqs w))
+                     (f .Eqmor) (g .Eqmor) i
+      path i .Idmor   =
+        isProp→PathP (λ i → isPropΠ λ w → isPropId-Morphism (c i) (M.Ids w) (N.Ids w))
+                     (f .Idmor) (g .Idmor) i

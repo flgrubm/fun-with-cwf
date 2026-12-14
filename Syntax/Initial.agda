@@ -36,36 +36,18 @@ open import ACwF.Morphism.Pi
 open import ACwF.Morphism.Sigma
 open import Syntax.Base t
 open import Syntax.Syn t
-open import Syntax.NatSingle
-open import Syntax.IdSingle
 open import Syntax.Recursor t
 open import Syntax.ElimProp t
 
 -- | Every morphism out of the syntax is the interpretation
 
--- A morphism of CwFs from the syntax that preserves the structure for each
--- type former, as one record (for the same reason as `Structures`)
-record Morphism {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm)
-       : Type (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm)) where
-  no-eta-equality
-  open Structures N
-  field
-    cwfMor  : CwFMorphism SynCat C SynCwF cwf
-    Unitmor : Unit-Morphism cwfMor SynUnit Units
-    Πmor    : Π-Morphism cwfMor SynΠ Πs
-    ⊥mor    : ⊥-Morphism cwfMor Syn⊥ ⊥s
-    Boolmor : Bool-Morphism cwfMor SynBool Bools
-    Natmor  : Nat-Morphism cwfMor SynNat Nats
-    Σmor    : Σ-Morphism cwfMor SynΣ Σs
-    Eqmor   : (w : HasEq t) → Eq-Morphism cwfMor (SynEq w) (Eqs w)
-    Idmor   : (w : HasId t) → Id-Morphism cwfMor (SynId w) (Ids w)
+module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
+                  (K : Model-Morphism t Syn N) where
 
-module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm) (K : Morphism N) where
-
-  open Structures N
+  open Model N
     renaming ( cwf to M ; Units to MU ; Πs to MΠ ; ⊥s to M⊥ ; Bools to MB ; Nats to MN
              ; Σs to MΣ ; Eqs to ME ; Ids to MI )
-  open Morphism K using ()
+  open Model-Morphism K using ()
     renaming ( cwfMor to F ; Unitmor to FU ; Πmor to FΠ ; ⊥mor to F⊥ ; Boolmor to FB
              ; Natmor to FN ; Σmor to FΣ ; Eqmor to FE ; Idmor to FI )
 
@@ -87,7 +69,6 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     module MN = Nat-Structure MN
     module FN = Nat-Morphism FN
     module SN = Nat-Structure SynNat
-    module NS = NatSingle M MN
     module MΣ = Σ-Structure MΣ
     module FΣ = Σ-Morphism FΣ
 
@@ -100,10 +81,6 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     F₁ : {Γ Δ : Con} → Subst Δ Γ → C [ F₀ Δ , F₀ Γ ]
     F₁ = F.ctxMorph .F-hom
 
-    F[]Tm : {Γ Δ : Con} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
-          → F.tmMorph (a [ σ ]Tm) M.≡Tm F.tmMorph a M.[ F₁ σ ]Tm
-    F[]Tm a σ = F.preserves[]Ty σ , F.preserves[]Tm σ
-
   private
     variable
       Γ Δ Θ : Con
@@ -112,106 +89,16 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   -- | The statements
 
   -- That `F` and the interpretation agree is a path for contexts, and for
-  -- everything else a path over the paths of the contexts involved.  The
-  -- statements are over arbitrary such paths and arbitrary targets, so the
-  -- cases of the induction can be proved one at a time, by path induction:
-  -- over the constant path each case is a law of `F`.
-  TyR : (Γᴾ : F₀ Γ ≡ G) (A : Ty Γ) (AM : M.Ty G) → Type ℓTy
-  TyR Γᴾ A AM = PathP (λ i → M.Ty (Γᴾ i)) (F.tyMorph A) AM
-
-  SubR : (Δᴾ : F₀ Δ ≡ GΔ) (Γᴾ : F₀ Γ ≡ G) (σ : Subst Δ Γ) (σM : C [ GΔ , G ]) → Type ℓHom
-  SubR Δᴾ Γᴾ σ σM = PathP (λ i → C [ Δᴾ i , Γᴾ i ]) (F₁ σ) σM
-
-  -- (for terms the path between the types is part of the statement, and
-  -- immaterial)
-  TmR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} (a : Tm Γ A) {AM : M.Ty G} (aM : M.Tm G AM)
-      → Type (ℓ-max ℓTy ℓTm)
-  TmR Γᴾ a aM = F.tmMorph a M.≡Tm[ Γᴾ ] aM
-
-  -- context extension
-  ▹R : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} → TyR Γᴾ A AM → F₀ (Γ ▹ A) ≡ G M.▹ AM
-  ▹R {Γ = Γ} Γᴾ {A} Aᴾ = F.preserves▹ Γ A ∙ (λ i → Γᴾ i M.▹ Aᴾ i)
-
-  private
-    -- Over constant paths `▹R` is a path followed by `refl`
-    ∙refl : {ℓ : Level} {x y : C.ob} {d : x ≡ y} (P : x ≡ y → Type ℓ) → P d → P (d ∙ refl)
-    ∙refl {d = d} P = subst P (rUnit d)
-
-    unTy : {x y : C.ob} {d : x ≡ y} {X : M.Ty x} {Y : M.Ty y}
-         → PathP (λ i → M.Ty ((d ∙ refl) i)) X Y → PathP (λ i → M.Ty (d i)) X Y
-    unTy {d = d} {X} {Y} = subst (λ e → PathP (λ i → M.Ty (e i)) X Y) (sym (rUnit d))
-
-    unTm : {x y : C.ob} {d : x ≡ y} {X : M.Ty x} {Y : M.Ty y} {a : M.Tm x X} {b : M.Tm y Y}
-         → a M.≡Tm[ d ∙ refl ] b → a M.≡Tm[ d ] b
-    unTm {d = d} {a = a} {b} = subst (λ e → a M.≡Tm[ e ] b) (sym (rUnit d))
-
-    -- Types form a set, so a statement about a path between two types holds
-    -- for all of them if it holds for one
-    canon : {ℓ : Level} {x : C.ob} {X Y : M.Ty x} (c : X ≡ Y) (P : X ≡ Y → Type ℓ)
-          → P c → (e : X ≡ Y) → P e
-    canon c P u e = subst P (M.isSetTy _ _ _ c e) u
-
-  -- | The cases for the CwF structure
+  -- everything else a path over the paths of the contexts involved (`TyR`,
+  -- `SubR`, `TmR` of `Over F`).  The statements are over arbitrary such paths
+  -- and arbitrary targets, so the cases of the induction can be proved one at
+  -- a time, by path induction: over the constant path each case is a law of
+  -- `F`.  The cases for the CwF structure are those of `Over F`.
+  open Over F
 
   opaque
-    idR : (Γᴾ : F₀ Γ ≡ G) → SubR Γᴾ Γᴾ id C.id
-    idR Γᴾ = F.ctxMorph .F-id ◁ (λ i → C.id {Γᴾ i})
-
     !R : (Γᴾ : F₀ Γ ≡ G) → SubR Γᴾ F.preserves⟨⟩ ! (M.⟨⟩ .snd G .fst)
     !R Γᴾ = toPathP (isContr→isProp (M.⟨⟩ .snd _) _ _)
-
-    ∘R : {Θᴾ : F₀ Θ ≡ GΘ} {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G}
-         {σ : Subst Δ Γ} {σM : C [ GΔ , G ]} {σ' : Subst Θ Δ} {σ'M : C [ GΘ , GΔ ]}
-       → SubR Δᴾ Γᴾ σ σM → SubR Θᴾ Δᴾ σ' σ'M → SubR Θᴾ Γᴾ (σ ∘ σ') (σM C.∘ σ'M)
-    ∘R {σ = σ} {σ' = σ'} σᴾ σ'ᴾ = F.ctxMorph .F-seq σ' σ ◁ (λ i → σᴾ i C.∘ σ'ᴾ i)
-
-    []TyR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : Subst Δ Γ} {σM : C [ GΔ , G ]}
-            {A : Ty Γ} {AM : M.Ty G}
-          → TyR Γᴾ A AM → SubR Δᴾ Γᴾ σ σM → TyR Δᴾ (A [ σ ]Ty) (AM M.[ σM ]Ty)
-    []TyR {σ = σ} Aᴾ σᴾ = F.preserves[]Ty σ ◁ (λ i → Aᴾ i M.[ σᴾ i ]Ty)
-
-    []TmR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : Subst Δ Γ} {σM : C [ GΔ , G ]}
-            {A : Ty Γ} {a : Tm Γ A} {AM : M.Ty G} {aM : M.Tm G AM}
-          → TmR Γᴾ a aM → SubR Δᴾ Γᴾ σ σM → TmR Δᴾ (a [ σ ]Tm) (aM M.[ σM ]Tm)
-    []TmR {σ = σ} {a = a} (S , h) σᴾ =
-      F[]Tm a σ M.◁Tm ((λ i → S i M.[ σᴾ i ]Ty) , (λ i → h i M.[ σᴾ i ]Tm))
-
-    pR : (A : Ty Γ) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
-       → SubR (▹R Γᴾ Aᴾ) Γᴾ p M.p
-    pR {Γ = Γ} A = J> J> ∙refl (λ e → PathP (λ i → C [ e i , F₀ Γ ]) (F₁ p) M.p) F.preservesp
-
-    qR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM) → TmR (▹R Γᴾ Aᴾ) q M.q
-    qR {Γ = Γ} Γᴾ {A} Aᴾ =
-      M._∙Tm[]_ {e = F.preserves▹ Γ A} {e' = λ i → Γᴾ i M.▹ Aᴾ i}
-        ((F.preserves[]Ty p ◁ (λ j → F.tyMorph A M.[ F.preservesp j ]Ty)) , F.preservesq)
-        ((λ i → Aᴾ i M.[ M.p ]Ty) , (λ i → M.q {A = Aᴾ i}))
-
-    ⟨⟩R : {A : Ty Γ} (a : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
-          (aM : M.Tm G AM) → TmR Γᴾ a aM → SubR Γᴾ (▹R Γᴾ Aᴾ) ⟨ a ⟩ M.⟨ aM ⟩
-    ⟨⟩R {Γ = Γ} {A} a = J> J> λ aM aᴾ → at aM (M.≡Tm→≡ aᴾ)
-      where
-        at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-           → SubR refl (▹R refl refl) ⟨ a ⟩ M.⟨ aM ⟩
-        at = J> ∙refl (λ e → PathP (λ i → C [ F₀ Γ , e i ]) (F₁ ⟨ a ⟩) M.⟨ F.tmMorph a ⟩)
-                      F.preserves⟨ a ⟩
-
-    ⁺R : (A : Ty Γ) (σ : Subst Δ Γ) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
-         (GΔ : C.ob) (Δᴾ : F₀ Δ ≡ GΔ) (σM : C [ GΔ , G ]) (σᴾ : SubR Δᴾ Γᴾ σ σM)
-         (Tᴾ : TyR Δᴾ (A [ σ ]Ty) (AM M.[ σM ]Ty))
-       → SubR (▹R Δᴾ Tᴾ) (▹R Γᴾ Aᴾ) (σ ⁺) (σM M.⁺)
-    ⁺R {Γ = Γ} {Δ = Δ} A σ =
-      J> J> J> J>
-        canon (F.preserves[]Ty σ)
-              (λ Tᴾ → SubR (▹R refl Tᴾ) (▹R refl refl) (σ ⁺) (F₁ σ M.⁺))
-              (∙refl (λ e → PathP (λ i → C [ ▹R refl {A [ σ ]Ty} (F.preserves[]Ty σ) i , e i ])
-                                  (F₁ (σ ⁺)) (F₁ σ M.⁺))
-                     (F.preserves⁺ σ))
-
-    -- a term that is equal to the variable
-    qVar : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM)
-           {X : Ty (Γ ▹ A)} {x : Tm (Γ ▹ A) X} {XM : M.Ty (G M.▹ AM)} {xM : M.Tm (G M.▹ AM) XM}
-         → x S.≡Tm q → xM M.≡Tm M.q → TmR (▹R Γᴾ Aᴾ) x xM
-    qVar Γᴾ Aᴾ e eM = F.tmMorph≡Tm e M.◁Tm (qR Γᴾ Aᴾ M.▷Tm M.symTm eM)
 
   -- | The unit type
 
@@ -275,26 +162,23 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
         e : TyR (▹R refl FN.preservesNatTy) (NatTy {Γ} [ p ]Ty) (MN.NatTy M.[ M.p ]Ty)
         e = []TyR FN.preservesNatTy (pR NatTy _ refl _ FN.preservesNatTy)
 
-    -- The interpretation of the eliminator takes the successor case retyped
-    -- (`As←`), as the syntax has no pairing
     Nat-elimR : (A : Ty (Γ ▹ NatTy)) (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                 (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (Tᴾ : TyR Γᴾ NatTy MN.NatTy)
                 (AM : M.Ty (G M.▹ MN.NatTy)) (Aᴾ : TyR (▹R Γᴾ Tᴾ) A AM)
                 (AzM : M.Tm G (AM M.[ M.⟨ MN.Nzero ⟩ ]Ty)) → TmR Γᴾ Az AzM
-              → (AsM : M.Tm (G M.▹ MN.NatTy M.▹ AM) (AM M.[ NS.sucS C.∘ M.p ]Ty))
+              → (AsM : M.Tm (G M.▹ MN.NatTy M.▹ AM) (AM M.[ MN.sucσ ]Ty))
               → TmR (▹R (▹R Γᴾ Tᴾ) Aᴾ) As AsM
-              → TmR (▹R Γᴾ Tᴾ) (Nat-elim A Az As) (NS.Nat-elimS AM AzM AsM)
+              → TmR (▹R Γᴾ Tᴾ) (Nat-elim A Az As) (MN.Nat-elim AM AzM AsM)
     Nat-elimR {Γ = Γ} A Az As =
       J> canon FN.preservesNatTy
                (λ Tᴾ → ∀ AM (Aᴾ : TyR (▹R refl Tᴾ) A AM)
                      → (AzM : M.Tm (F₀ Γ) (AM M.[ M.⟨ MN.Nzero ⟩ ]Ty)) → TmR refl Az AzM
-                     → (AsM : M.Tm (F₀ Γ M.▹ MN.NatTy M.▹ AM) (AM M.[ NS.sucS C.∘ M.p ]Ty))
+                     → (AsM : M.Tm (F₀ Γ M.▹ MN.NatTy M.▹ AM) (AM M.[ MN.sucσ ]Ty))
                      → TmR (▹R (▹R refl Tᴾ) Aᴾ) As AsM
-                     → TmR (▹R refl Tᴾ) (Nat-elim A Az As) (NS.Nat-elimS AM AzM AsM))
+                     → TmR (▹R refl Tᴾ) (Nat-elim A Az As) (MN.Nat-elim AM AzM AsM))
                (λ AM Aᴾ AzM zᴾ AsM sᴾ →
-                  let s' = sᴾ M.▷Tm M.symTm (NS.As←≡ AsM)
-                  in Aᴾ , FN.preserves-Nat-elim A Az As Aᴾ zᴾ (s' .fst) (s' .snd))
+                  Aᴾ , FN.preserves-Nat-elim A Az As Aᴾ zᴾ (sᴾ .fst) (sᴾ .snd))
 
   -- | Π-types
 
@@ -402,19 +286,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
       module I   = Id-Structure (MI w)
       module FId = Id-Morphism (FI w)
       module SI  = Id-Structure (SynId w)
-      module IS  = IdSingle M (MI w)
 
     opaque
-      IdR : (A : Ty Γ) (a b : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) → TyR Γᴾ A AM
-          → (aM : M.Tm G AM) → TmR Γᴾ a aM → (bM : M.Tm G AM) → TmR Γᴾ b bM
-          → TyR Γᴾ (IdTy w A a b) (I.IdTy AM aM bM)
-      IdR {Γ = Γ} A a b = J> J> λ aM aᴾ bM bᴾ → at aM (M.≡Tm→≡ aᴾ) bM (M.≡Tm→≡ bᴾ)
-        where
-          at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-             → (bM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph b ≡ bM
-             → TyR refl (IdTy w A a b) (I.IdTy (F.tyMorph A) aM bM)
-          at = J> J> FId.preservesIdTy A a b
-
       reflIdR : {A : Ty Γ} (a : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) → TyR Γᴾ A AM
               → (aM : M.Tm G AM) → TmR Γᴾ a aM
               → TmR Γᴾ (reflId {w = w} a) (I.reflId aM) × TmR Γᴾ (reflId' {w = w} a) (I.reflId' aM)
@@ -427,24 +300,14 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
                     M.∙Tm FId.preserves-reflId a
                     M.∙Tm I.reflId≡reflId' (F.tmMorph a))
 
-    -- the type of paths from `a`
-    IdFromR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM)
-              {a : Tm Γ A} {aM : M.Tm G AM} → TmR Γᴾ a aM
-            → TyR (▹R Γᴾ Aᴾ) (IdFrom w a) (I.IdTy (AM M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q)
-    IdFromR Γᴾ {A} Aᴾ {a} aᴾ =
-      IdR (A [ p ]Ty) (a [ p ]Tm) q _ (▹R Γᴾ Aᴾ) _ ([]TyR Aᴾ (pR A _ Γᴾ _ Aᴾ))
-          _ ([]TmR aᴾ (pR A _ Γᴾ _ Aᴾ)) _ (qR Γᴾ Aᴾ)
-
     opaque
-      -- The interpretation of the eliminator takes the method retyped (`d←`),
-      -- as the syntax has no pairing
       Id-elimR : {A : Ty Γ} (a : Tm Γ A) (P : Ty (IdCtx w A a)) (d : Tm Γ (P [ reflSub a ]Ty))
                  (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
                  (aM : M.Tm G AM) → TmR Γᴾ a aM
                → (Eᴾ : TyR (▹R Γᴾ Aᴾ) (IdFrom w a) (I.IdTy (AM M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q))
                  (PM : M.Ty (I.IdCtx AM aM)) (Pᴾ : TyR (▹R (▹R Γᴾ Aᴾ) Eᴾ) P PM)
-                 (dM : M.Tm G (PM M.[ IS.reflS aM ]Ty)) → TmR Γᴾ d dM
-               → TmR (▹R (▹R Γᴾ Aᴾ) Eᴾ) (Id-elim a P d) (IS.Id-elimS aM PM dM)
+                 (dM : M.Tm G (PM M.[ I.reflSub aM ]Ty)) → TmR Γᴾ d dM
+               → TmR (▹R (▹R Γᴾ Aᴾ) Eᴾ) (Id-elim a P d) (I.Id-elim aM PM dM)
       Id-elimR {Γ = Γ} {A} a P d = J> J> λ aM aᴾ → at aM (M.≡Tm→≡ aᴾ)
         where
           aF : M.Tm (F₀ Γ) (F.tyMorph A)
@@ -459,18 +322,18 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
                    (PM : M.Ty (I.IdCtx (F.tyMorph A) aF))
                    (Pᴾ : PathP (λ i → M.Ty ((F.preserves▹ (Γ ▹ A) (IdFrom w a) ∙ (λ i → c i M.▹ Eᴾ i)) i))
                                (F.tyMorph P) PM)
-                   (dM : M.Tm (F₀ Γ) (PM M.[ IS.reflS aF ]Ty)) → TmR refl d dM
+                   (dM : M.Tm (F₀ Γ) (PM M.[ I.reflSub aF ]Ty)) → TmR refl d dM
                  → F.tmMorph (Id-elim a P d)
                    M.≡Tm[ F.preserves▹ (Γ ▹ A) (IdFrom w a) ∙ (λ i → c i M.▹ Eᴾ i) ]
-                   IS.Id-elimS aF PM dM
+                   I.Id-elim aF PM dM
 
           at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
              → (Eᴾ : TyR (▹R refl refl) (IdFrom w a) (I.IdTy (F.tyMorph A M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q))
                (PM : M.Ty (I.IdCtx (F.tyMorph A) aM)) (Pᴾ : TyR (▹R (▹R refl refl) Eᴾ) P PM)
-               (dM : M.Tm (F₀ Γ) (PM M.[ IS.reflS aM ]Ty)) → TmR refl d dM
-             → TmR (▹R (▹R refl refl) Eᴾ) (Id-elim a P d) (IS.Id-elimS aM PM dM)
+               (dM : M.Tm (F₀ Γ) (PM M.[ I.reflSub aM ]Ty)) → TmR refl d dM
+             → TmR (▹R (▹R refl refl) Eᴾ) (Id-elim a P d) (I.Id-elim aM PM dM)
           at = J> ∙refl Goal (λ Eᴾ PM Pᴾ dM dᴾ →
-                 Pᴾ , FId.preserves-Id-elim a P d Eᴾ Pᴾ (dᴾ M.∙Tm M.symTm (IS.d←≡ dM)))
+                 Pᴾ , FId.preserves-Id-elim a P d Eᴾ Pᴾ dᴾ)
 
   -- | The induction
 
@@ -496,7 +359,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.εᴹ                             = F.preserves⟨⟩
   methods .Methods.▹ᴹ Γᴾ Aᴾ                       = ▹R Γᴾ Aᴾ
   methods .Methods.idᴹ Γᴾ                         = idR Γᴾ
-  methods .Methods.∘ᴹ Θᴾ Δᴾ Γᴾ σᴾ σ'ᴾ             = ∘R σᴾ σ'ᴾ
+  methods .Methods.∘ᴹ Θᴾ Δᴾ Γᴾ σᴾ σ'ᴾ             = ⋆R σ'ᴾ σᴾ
   methods .Methods.!ᴹ Γᴾ                          = !R Γᴾ
   methods .Methods.pᴹ {A = A} Γᴾ Aᴾ               = pR A _ Γᴾ _ Aᴾ
   methods .Methods.[]Tyᴹ Δᴾ Γᴾ Aᴾ σᴾ              = []TyR Aᴾ σᴾ
@@ -504,6 +367,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.[]Tmᴹ Δᴾ Γᴾ aᴾ σᴾ              = []TmR aᴾ σᴾ
   methods .Methods.qᴹ Γᴾ Aᴾ                       = qR Γᴾ Aᴾ
   methods .Methods.⟨⟩ᴹ Γᴾ Aᴾ {a} aᴾ               = ⟨⟩R a _ Γᴾ _ Aᴾ _ aᴾ
+  methods .Methods.⟪⟫ᴹ Δᴾ Γᴾ Aᴾ {σ} σᴾ {a} aᴾ      = ⟪⟫R σ a _ Γᴾ _ Aᴾ _ Δᴾ _ σᴾ _ aᴾ
   methods .Methods.Unitᴹ Γᴾ                       = UnitR Γᴾ
   methods .Methods.unitᴹ Γᴾ                       = unitR _ Γᴾ
   methods .Methods.⊥ᴹ Γᴾ                          = ⊥R Γᴾ
@@ -530,14 +394,14 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.π₂ᴹ Γᴾ Aᴾ Bᴾ {t} tᴾ            = πR t _ Γᴾ _ Aᴾ _ Bᴾ _ tᴾ .snd
   methods .Methods.Eqᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = EqR w A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
   methods .Methods.reflEqᴹ Γᴾ {w} Aᴾ {a} aᴾ       = reflEqR w a _ Γᴾ _ Aᴾ _ aᴾ
-  methods .Methods.Idᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = IdR w A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
+  methods .Methods.Idᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = IdR F (SynId w) (MI w) (FI w) A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
   methods .Methods.reflIdᴹ Γᴾ {w} Aᴾ {a} aᴾ       = reflIdR w a _ Γᴾ _ Aᴾ _ aᴾ .fst
   methods .Methods.reflId'ᴹ Γᴾ {w} Aᴾ {a} aᴾ      = reflIdR w a _ Γᴾ _ Aᴾ _ aᴾ .snd
   methods .Methods.qIdᴹ Δᴾ Γᴾ {w} Aᴾ {a} aᴾ {σ} σᴾ =
-    qVar (▹R Δᴾ ([]TyR Aᴾ σᴾ)) (IdFromR w Δᴾ ([]TyR Aᴾ σᴾ) ([]TmR aᴾ σᴾ))
+    qVar (▹R Δᴾ ([]TyR Aᴾ σᴾ)) (IdFromR F (SynId w) (MI w) (FI w) Δᴾ ([]TyR Aᴾ σᴾ) ([]TmR aᴾ σᴾ))
          (Id-Structure.qId≡q (SynId w) a σ) (Id-Structure.qId≡q (MI w) _ _)
   methods .Methods.Id-elimᴹ Γᴾ {w} Aᴾ {a} aᴾ {P} Pᴾ {d} dᴾ =
-    Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
+    Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR F (SynId w) (MI w) (FI w) Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 
   open Elim motive methods renaming (elimC to obP; elimS to subP; elimT to tyP; elimt to tmE)
 
@@ -562,3 +426,10 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
         (Functor≡ obP subP) tyP tmP
         (λ i j → F.preserves⟨⟩ (i ∨ j))
         (λ Γ A i j → compPath-filler' (F.preserves▹ Γ A) (λ k → obP Γ k M.▹ tyP A k) (~ j) i)
+
+-- | The syntax is the initial model
+
+Syn-initial : {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
+            → isContr (Model-Morphism t Syn N)
+Syn-initial N .fst   = ⟦⟧-model N
+Syn-initial N .snd K = Model-Morphism≡ (sym (Uniqueness.unique N K))

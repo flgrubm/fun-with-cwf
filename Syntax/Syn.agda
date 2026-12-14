@@ -52,10 +52,11 @@ private
   [p][⟨⟩]Ty : {A : Ty Γ} (B : Ty Γ) (a : Tm Γ A) → B [ p ]Ty [ ⟨ a ⟩ ]Ty ≡ B
   [p][⟨⟩]Ty B a = sym ([][]Ty B ⟨ a ⟩ p) ∙ cong (B [_]Ty) (p∘⟨⟩≡id a) ∙ [id]Ty B
 
-  -- | Pairing is defined from weakening and instantiation
+  -- | Pairing is weakening followed by instantiation
 
   p∘⟪⟫ : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty)) → p ∘ ⟪ σ , a ⟫ ≡ σ
   p∘⟪⟫ σ a =
+    p ∘ ⟪ σ , a ⟫       ≡⟨ cong (p ∘_) (⟪⟫≡⁺∘⟨⟩ σ a) ⟩
     p ∘ (σ ⁺ ∘ ⟨ a ⟩)   ≡⟨ sym (assoc p (σ ⁺) ⟨ a ⟩) ⟩
     (p ∘ σ ⁺) ∘ ⟨ a ⟩   ≡⟨ cong (_∘ ⟨ a ⟩) (p∘⁺ σ) ⟩
     (σ ∘ p) ∘ ⟨ a ⟩     ≡⟨ assoc σ p ⟨ a ⟩ ⟩
@@ -67,20 +68,23 @@ private
           → Σ[ e ∈ A [ p ]Ty [ ⟪ σ , a ⟫ ]Ty ≡ A [ σ ]Ty ]
               PathP (λ i → Tm Δ (e i)) (q [ ⟪ σ , a ⟫ ]Tm) a
   q[⟪⟫] {Δ = Δ} {A = A} σ a =
-    _ , compPathP' {B = Tm Δ} ([][]Tm q ⟨ a ⟩ (σ ⁺))
+    _ , compPathP' {B = Tm Δ} (λ i → q [ ⟪⟫≡⁺∘⟨⟩ σ a i ]Tm)
+       (compPathP' {B = Tm Δ} ([][]Tm q ⟨ a ⟩ (σ ⁺))
        (compPathP' {B = Tm Δ} (congP (λ _ t → t [ ⟨ a ⟩ ]Tm) (q[⁺]Tm σ ([p][⁺]Ty A σ)))
-                              (q[⟨⟩]Tm a ([p][⟨⟩]Ty (A [ σ ]Ty) a)))
+                              (q[⟨⟩]Tm a ([p][⟨⟩]Ty (A [ σ ]Ty) a))))
 
   ⟪⟫∘S : {A : Ty Γ} (σ' : Subst Θ Δ) (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
           {a' : Tm Θ (A [ σ ∘ σ' ]Ty)}
         → Σ[ e ∈ A [ σ ∘ σ' ]Ty ≡ A [ σ ]Ty [ σ' ]Ty ] PathP (λ i → Tm Θ (e i)) a' (a [ σ' ]Tm)
         → ⟪ σ , a ⟫ ∘ σ' ≡ ⟪ σ ∘ σ' , a' ⟫
   ⟪⟫∘S {Θ = Θ} {A = A} σ' σ a {a'} (e , pa') =
+    ⟪ σ , a ⟫ ∘ σ'                  ≡⟨ cong (_∘ σ') (⟪⟫≡⁺∘⟨⟩ σ a) ⟩
     (σ ⁺ ∘ ⟨ a ⟩) ∘ σ'              ≡⟨ assoc (σ ⁺) ⟨ a ⟩ σ' ⟩
     σ ⁺ ∘ (⟨ a ⟩ ∘ σ')              ≡⟨ cong (σ ⁺ ∘_) (⟨⟩∘ a σ') ⟩
     σ ⁺ ∘ (σ' ⁺ ∘ ⟨ a [ σ' ]Tm ⟩)   ≡⟨ sym (assoc (σ ⁺) (σ' ⁺) ⟨ a [ σ' ]Tm ⟩) ⟩
     (σ ⁺ ∘ σ' ⁺) ∘ ⟨ a [ σ' ]Tm ⟩   ≡⟨ (λ i → ∘⁺ σ' σ (~ i) ∘ ⟨ pa (~ i) ⟩) ⟩
-    (σ ∘ σ') ⁺ ∘ ⟨ a' ⟩             ∎
+    (σ ∘ σ') ⁺ ∘ ⟨ a' ⟩             ≡⟨ sym (⟪⟫≡⁺∘⟨⟩ (σ ∘ σ') a') ⟩
+    ⟪ σ ∘ σ' , a' ⟫                 ∎
     where
       -- types form a set, so `pa'` also lies over the path `∘⁺` does
       pa : PathP (λ i → Tm Θ ([][]Ty A σ' σ i)) a' (a [ σ' ]Tm)
@@ -119,7 +123,7 @@ SynCwF .CwF.⟪_,_⟫             = ⟪_,_⟫
 SynCwF .CwF.p⟪⟫               = p∘⟪⟫
 SynCwF .CwF.q⟪⟫               = q[⟪⟫]
 SynCwF .CwF.⟪⟫∘               = ⟪⟫∘S
-SynCwF .CwF.⟪p,q⟫ A           = p⁺∘⟨q⟩≡id
+SynCwF .CwF.⟪p,q⟫ A           = ⟪⟫≡⁺∘⟨⟩ p q ∙ p⁺∘⟨q⟩≡id
 
 -- | The type formers
 
@@ -197,16 +201,6 @@ SynΣ .Σ-Structure.ΣTmIso A B =
 SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
   Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
 
--- | The syntactic model of the core
-
-SynTT₀ : TT₀ SynCat ℓ-zero ℓ-zero
-SynTT₀ .TT₀.cwf   = SynCwF
-SynTT₀ .TT₀.Πs    = SynΠ
-SynTT₀ .TT₀.Σs    = SynΣ
-SynTT₀ .TT₀.⊥s    = Syn⊥
-SynTT₀ .TT₀.Units = SynUnit
-SynTT₀ .TT₀.Bools = SynBool
-SynTT₀ .TT₀.Nats  = SynNat
 
 -- | Equality types
 
@@ -273,3 +267,16 @@ SynId w .Id-Structure.qId≡q {A = A} a σ = e , qId≡q a σ e
 SynId w .Id-Structure.Id-elim  = Id-elim
 SynId w .Id-Structure.Id-elimβ = Id-elimβ
 SynId w .Id-Structure.Id-elim[]Tm a P d σ (ed , pd) = Id-elim[]Tm a P d σ ed pd
+
+-- | The syntactic model
+
+Syn : Model SynCat t ℓ-zero ℓ-zero
+Syn .Model.cwf   = SynCwF
+Syn .Model.Units = SynUnit
+Syn .Model.Πs    = SynΠ
+Syn .Model.⊥s    = Syn⊥
+Syn .Model.Bools = SynBool
+Syn .Model.Nats  = SynNat
+Syn .Model.Σs    = SynΣ
+Syn .Model.Eqs   = SynEq
+Syn .Model.Ids   = SynId

@@ -28,11 +28,69 @@ open import ACwF.Morphism.Bool
 open import ACwF.Morphism.Nat
 open import ACwF.Morphism.Id
 open import ACwF.Morphism.Eq
-open import ACwF.Morphism.Relation
 
 open Category
 open Functor
 open CwFMorphism
+
+-- | CwFs whose contexts form a set
+
+-- Dependent paths of types and terms may be moved to any path of contexts,
+-- composed and split.
+module Strict {ℓOb ℓHom ℓTy ℓTm : Level} {D : Category ℓOb ℓHom}
+              (Y : Algebraic.CwF D ℓTy ℓTm) (isSetOb : isSet (D .ob)) where
+
+  private
+    module Y = Algebraic.CwF Y
+
+    isSetΣTy : isSet (Σ (D .ob) Y.Ty)
+    isSetΣTy = isSetΣ isSetOb Y.isSetTy
+
+    TmΣ : Σ (D .ob) Y.Ty → Type ℓTm
+    TmΣ x = Y.Tm (x .fst) (x .snd)
+
+    variable
+      Γ₀ Γ₁ Γ₂ : D .ob
+      A₀ : Y.Ty Γ₀
+      A₁ : Y.Ty Γ₁
+      A₂ : Y.Ty Γ₂
+
+  -- moving
+  reTy : {P Q : Γ₀ ≡ Γ₁} → PathP (λ i → Y.Ty (P i)) A₀ A₁ → PathP (λ i → Y.Ty (Q i)) A₀ A₁
+  reTy {A₀ = A₀} {A₁ = A₁} {P = P} {Q} =
+    subst (λ r → PathP (λ i → Y.Ty (r i)) A₀ A₁) (isSetOb _ _ P Q)
+
+  reTm : {P Q : Γ₀ ≡ Γ₁} {S : PathP (λ i → Y.Ty (P i)) A₀ A₁} {T : PathP (λ i → Y.Ty (Q i)) A₀ A₁}
+         {a₀ : Y.Tm Γ₀ A₀} {a₁ : Y.Tm Γ₁ A₁}
+       → PathP (λ i → Y.Tm (P i) (S i)) a₀ a₁ → PathP (λ i → Y.Tm (Q i) (T i)) a₀ a₁
+  reTm {P = P} {Q} {S = S} {T} {a₀} {a₁} =
+    subst (λ r → PathP (λ i → TmΣ (r i)) a₀ a₁) (isSetΣTy _ _ (λ i → P i , S i) (λ i → Q i , T i))
+
+  -- composing
+  joinTm : {P : Γ₀ ≡ Γ₁} {Q : Γ₁ ≡ Γ₂} {R : Γ₀ ≡ Γ₂}
+           {S : PathP (λ i → Y.Ty (P i)) A₀ A₁} {T : PathP (λ i → Y.Ty (Q i)) A₁ A₂}
+           {U : PathP (λ i → Y.Ty (R i)) A₀ A₂}
+           {a₀ : Y.Tm Γ₀ A₀} {a₁ : Y.Tm Γ₁ A₁} {a₂ : Y.Tm Γ₂ A₂}
+         → PathP (λ i → Y.Tm (P i) (S i)) a₀ a₁ → PathP (λ i → Y.Tm (Q i) (T i)) a₁ a₂
+         → PathP (λ i → Y.Tm (R i) (U i)) a₀ a₂
+  joinTm {P = P} {Q} {R} {S = S} {T} {U} {a₀} {a₂ = a₂} h k =
+    subst (λ r → PathP (λ i → TmΣ (r i)) a₀ a₂)
+          (isSetΣTy _ _ ((λ i → P i , S i) ∙ (λ i → Q i , T i)) (λ i → R i , U i))
+          (compPathP' {B = TmΣ} {p = λ i → P i , S i} {q = λ i → Q i , T i} h k)
+
+  -- splitting off the first step
+  splitTy : {P : Γ₀ ≡ Γ₁} {Q : Γ₁ ≡ Γ₂} {R : Γ₀ ≡ Γ₂}
+          → PathP (λ i → Y.Ty (P i)) A₀ A₁ → PathP (λ i → Y.Ty (R i)) A₀ A₂
+          → PathP (λ i → Y.Ty (Q i)) A₁ A₂
+  splitTy h k = reTy (compPathP' {B = Y.Ty} (symP h) k)
+
+  splitTm : {P : Γ₀ ≡ Γ₁} {Q : Γ₁ ≡ Γ₂} {R : Γ₀ ≡ Γ₂}
+            {S : PathP (λ i → Y.Ty (P i)) A₀ A₁} {T : PathP (λ i → Y.Ty (Q i)) A₁ A₂}
+            {U : PathP (λ i → Y.Ty (R i)) A₀ A₂}
+            {a₀ : Y.Tm Γ₀ A₀} {a₁ : Y.Tm Γ₁ A₁} {a₂ : Y.Tm Γ₂ A₂}
+          → PathP (λ i → Y.Tm (P i) (S i)) a₀ a₁ → PathP (λ i → Y.Tm (R i) (U i)) a₀ a₂
+          → PathP (λ i → Y.Tm (Q i) (T i)) a₁ a₂
+  splitTm h k = joinTm (symP h) k
 
 -- | Identities
 
@@ -179,14 +237,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} {X : Alg
 
 -- | The steps through the middle CwF
 
--- For a morphism into a CwF whose contexts form a set: the targets in that
--- CwF through which a composite is taken, and the paths to them.  (Separate
--- modules with few parameters, as this is where the terms are built.)
-
-module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
-         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
-         {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y) (isSetD : isSet (D .ob)) where
+-- For a morphism `F`: the targets in its codomain through which a composite
+-- with a morphism out of it is taken, and the paths to them (in the sense
+-- of `Over F`).
+module Move {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
+            {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+            {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
+            (F : CwFMorphism C D X Y) where
 
   private
     module X = Algebraic.CwF X
@@ -194,8 +251,51 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     module F = CwFMorphism F
     F₀ = F.ctxMorph .F-ob
 
-  open Rel F isSetD
-  open Strict Y isSetD using (reTy ; reHom)
+    variable
+      Γ : C .ob
+      G : D .ob
+
+  open Over F
+
+  -- the image of a type or of a term, moved along a path
+  moveTy : F₀ Γ ≡ G → X.Ty Γ → Y.Ty G
+  moveTy d A = subst Y.Ty d (F.tyMorph A)
+
+  moveTyᴾ : (d : F₀ Γ ≡ G) (A : X.Ty Γ) → TyR d A (moveTy d A)
+  moveTyᴾ d A = subst-filler Y.Ty d (F.tyMorph A)
+
+  moveTm : (d : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} → TyR d A AM → X.Tm Γ A → Y.Tm G AM
+  moveTm d Aᴾ a = transport (λ i → Y.Tm (d i) (Aᴾ i)) (F.tmMorph a)
+
+  moveTmᴾ : (d : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR d A AM) (a : X.Tm Γ A)
+          → PathP (λ i → Y.Tm (d i) (Aᴾ i)) (F.tmMorph a) (moveTm d Aᴾ a)
+  moveTmᴾ d Aᴾ a = transport-filler (λ i → Y.Tm (d i) (Aᴾ i)) (F.tmMorph a)
+
+  -- the image of a term, retyped
+  retype : {T : X.Ty Γ} {TM : Y.Ty (F₀ Γ)} → F.tyMorph T ≡ TM → X.Tm Γ T → Y.Tm (F₀ Γ) TM
+  retype e a = subst (Y.Tm _) e (F.tmMorph a)
+
+  retype≡ : {T : X.Ty Γ} {TM : Y.Ty (F₀ Γ)} (e : F.tyMorph T ≡ TM) (a : X.Tm Γ T)
+          → F.tmMorph a Y.≡Tm retype e a
+  retype≡ e a = Y.symTm (Y.subst≡Tm e (F.tmMorph a))
+
+  -- types and terms over an extended context
+  ▹moveTyᴾ : (Γ : C .ob) (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
+           → TyR (F.preserves▹ Γ A) B (moveTy (F.preserves▹ Γ A) B)
+  ▹moveTyᴾ Γ A B = moveTyᴾ (F.preserves▹ Γ A) B
+
+  ▹moveTmᴾ : (Γ : C .ob) (A : X.Ty Γ) {B : X.Ty (Γ X.▹ A)} (b : X.Tm (Γ X.▹ A) B)
+           → PathP (λ i → Y.Tm (F.preserves▹ Γ A i) (▹moveTyᴾ Γ A B i)) (F.tmMorph b)
+                   (moveTm (F.preserves▹ Γ A) (▹moveTyᴾ Γ A B) b)
+  ▹moveTmᴾ Γ A {B} b = moveTmᴾ (F.preserves▹ Γ A) (▹moveTyᴾ Γ A B) b
+
+  -- instantiating the moved type
+  [⟨⟩]moveTy : (Γ : C .ob) (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A)) (a : X.Tm Γ A)
+             → F.tyMorph (B X.[ X.⟨ a ⟩ ]Ty) ≡ moveTy (F.preserves▹ Γ A) B Y.[ Y.⟨ F.tmMorph a ⟩ ]Ty
+  [⟨⟩]moveTy Γ A B a =
+    []TyR (∙refl (λ e → PathP (λ i → Y.Ty (e i)) (F.tyMorph B) (moveTy (F.preserves▹ Γ A) B))
+                 (▹moveTyᴾ Γ A B))
+          (⟨⟩R a _ refl _ refl _ Y.reflTm)
 
   module BoolStep {SX : Bool-Structure X} {SY : Bool-Structure Y} (FB : Bool-Morphism F SX SY) where
 
@@ -206,18 +306,18 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     Boolᴾ : {Γ : C .ob} → TyR refl (SX.BoolTy {Γ}) SY.BoolTy
     Boolᴾ = FB .Bool-Morphism.preservesBoolTy
 
-    motiveᴾ : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.BoolTy)) → TyR (▹ᴾ refl Boolᴾ) A (moveTy (▹ᴾ refl Boolᴾ) A)
-    motiveᴾ Γ A = moveTyᴾ (▹ᴾ refl Boolᴾ) A
+    motiveᴾ : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.BoolTy)) → TyR (▹R refl Boolᴾ) A (moveTy (▹R refl Boolᴾ) A)
+    motiveᴾ Γ A = moveTyᴾ (▹R refl Boolᴾ) A
 
     trueTy : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.BoolTy))
-           → F.tyMorph (A X.[ X.⟨ SX.Btrue ⟩ ]Ty) ≡ moveTy (▹ᴾ refl Boolᴾ) A Y.[ Y.⟨ SY.Btrue ⟩ ]Ty
+           → F.tyMorph (A X.[ X.⟨ SX.Btrue ⟩ ]Ty) ≡ moveTy (▹R refl Boolᴾ) A Y.[ Y.⟨ SY.Btrue ⟩ ]Ty
     trueTy Γ A =
-      []Tyᴾ (motiveᴾ Γ A) (⟨⟩ᴾ refl Boolᴾ (Y.≡Tm→PathP (FB .Bool-Morphism.preserves-Btrue) Boolᴾ))
+      []TyR (motiveᴾ Γ A) (⟨⟩R SX.Btrue _ refl _ Boolᴾ _ (FB .Bool-Morphism.preserves-Btrue))
 
     falseTy : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.BoolTy))
-            → F.tyMorph (A X.[ X.⟨ SX.Bfalse ⟩ ]Ty) ≡ moveTy (▹ᴾ refl Boolᴾ) A Y.[ Y.⟨ SY.Bfalse ⟩ ]Ty
+            → F.tyMorph (A X.[ X.⟨ SX.Bfalse ⟩ ]Ty) ≡ moveTy (▹R refl Boolᴾ) A Y.[ Y.⟨ SY.Bfalse ⟩ ]Ty
     falseTy Γ A =
-      []Tyᴾ (motiveᴾ Γ A) (⟨⟩ᴾ refl Boolᴾ (Y.≡Tm→PathP (FB .Bool-Morphism.preserves-Bfalse) Boolᴾ))
+      []TyR (motiveᴾ Γ A) (⟨⟩R SX.Bfalse _ refl _ Boolᴾ _ (FB .Bool-Morphism.preserves-Bfalse))
 
   module NatStep {SX : Nat-Structure X} {SY : Nat-Structure Y} (FN : Nat-Morphism F SX SY) where
 
@@ -229,24 +329,31 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     Natᴾ = FN .Nat-Morphism.preservesNatTy
 
     -- the weakened natural numbers
-    wkᴾ : (Γ : C .ob) → TyR (▹ᴾ refl Natᴾ) (SX.NatTy {Γ} X.[ X.p ]Ty) (SY.NatTy Y.[ Y.p ]Ty)
-    wkᴾ Γ = []Tyᴾ Natᴾ (pᴾ refl Natᴾ)
+    wkᴾ : (Γ : C .ob) → TyR (▹R refl Natᴾ) (SX.NatTy {Γ} X.[ X.p ]Ty) (SY.NatTy Y.[ Y.p ]Ty)
+    wkᴾ Γ = []TyR Natᴾ (pR SX.NatTy _ refl _ Natᴾ)
 
-    motiveᴾ : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy)) → TyR (▹ᴾ refl Natᴾ) A (moveTy (▹ᴾ refl Natᴾ) A)
-    motiveᴾ Γ A = moveTyᴾ (▹ᴾ refl Natᴾ) A
+    motiveᴾ : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy)) → TyR (▹R refl Natᴾ) A (moveTy (▹R refl Natᴾ) A)
+    motiveᴾ Γ A = moveTyᴾ (▹R refl Natᴾ) A
 
     zeroTy : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy))
-           → F.tyMorph (A X.[ X.⟨ SX.Nzero ⟩ ]Ty) ≡ moveTy (▹ᴾ refl Natᴾ) A Y.[ Y.⟨ SY.Nzero ⟩ ]Ty
+           → F.tyMorph (A X.[ X.⟨ SX.Nzero ⟩ ]Ty) ≡ moveTy (▹R refl Natᴾ) A Y.[ Y.⟨ SY.Nzero ⟩ ]Ty
     zeroTy Γ A =
-      []Tyᴾ (motiveᴾ Γ A) (⟨⟩ᴾ refl Natᴾ (Y.≡Tm→PathP (FN .Nat-Morphism.preserves-Nzero) Natᴾ))
+      []TyR (motiveᴾ Γ A) (⟨⟩R SX.Nzero _ refl _ Natᴾ _ (FN .Nat-Morphism.preserves-Nzero))
 
-    suc⁺ᴾ : (Γ : C .ob) → SubR (▹ᴾ refl Natᴾ) (▹ᴾ refl Natᴾ) (SX.suc⁺ {Γ}) SY.suc⁺
-    suc⁺ᴾ Γ = ⟪⟫ᴾ refl Natᴾ (▹ᴾ refl Natᴾ) (pᴾ refl Natᴾ) (FN .Nat-Morphism.preserves-Nsuc (wkᴾ Γ))
+    suc⁺ᴾ : (Γ : C .ob) → SubR (▹R refl Natᴾ) (▹R refl Natᴾ) (SX.suc⁺ {Γ}) SY.suc⁺
+    suc⁺ᴾ Γ = ⟪⟫R X.p SX.Nsuc _ refl _ Natᴾ _ (▹R refl Natᴾ) _ (pR SX.NatTy _ refl _ Natᴾ) _
+                  (wkᴾ Γ , FN .Nat-Morphism.preserves-Nsuc (wkᴾ Γ))
 
+    -- the successor case
     sucTy : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy))
-          → TyR (▹ᴾ (▹ᴾ refl Natᴾ) (motiveᴾ Γ A)) (A X.[ SX.sucσ ]Ty)
-                (moveTy (▹ᴾ refl Natᴾ) A Y.[ SY.sucσ ]Ty)
-    sucTy Γ A = []Tyᴾ (motiveᴾ Γ A) (⋆ᴾ (pᴾ (▹ᴾ refl Natᴾ) (motiveᴾ Γ A)) (suc⁺ᴾ Γ))
+          → TyR (▹R (▹R refl Natᴾ) (motiveᴾ Γ A)) (A X.[ SX.sucσ ]Ty)
+                (moveTy (▹R refl Natᴾ) A Y.[ SY.sucσ ]Ty)
+    sucTy Γ A = []TyR (motiveᴾ Γ A) (⋆R (pR A _ (▹R refl Natᴾ) _ (motiveᴾ Γ A)) (suc⁺ᴾ Γ))
+
+    sucᴾ : (Γ : C .ob) (A : X.Ty (Γ X.▹ SX.NatTy)) (As : X.Tm (Γ X.▹ SX.NatTy X.▹ A) (A X.[ SX.sucσ ]Ty))
+         → PathP (λ i → Y.Tm (▹R (▹R refl Natᴾ) (motiveᴾ Γ A) i) (sucTy Γ A i)) (F.tmMorph As)
+                 (moveTm (▹R (▹R refl Natᴾ) (motiveᴾ Γ A)) (sucTy Γ A) As)
+    sucᴾ Γ A As = moveTmᴾ (▹R (▹R refl Natᴾ) (motiveᴾ Γ A)) (sucTy Γ A) As
 
   module IdStep {SX : Id-Structure X} {SY : Id-Structure Y} (FI : Id-Morphism F SX SY) where
 
@@ -258,13 +365,10 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     fromᴾ : (Γ : C .ob) (A : X.Ty Γ) (a : X.Tm Γ A)
           → TyR (F.preserves▹ Γ A) (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q)
                 (SY.IdTy (F.tyMorph A Y.[ Y.p ]Ty) (F.tmMorph a Y.[ Y.p ]Tm) Y.q)
-    fromᴾ Γ A a = reTy (FI .Id-Morphism.preservesIdTy _ _ _
-                          ◁ (λ i → SY.IdTy ([]Tyᴾ {Γᴾ = refl} refl (pᴾ refl refl) i)
-                                           ([]Tmᴾ {Γᴾ = refl} {Aᴾ = refl} {a = a} refl (pᴾ refl refl) i)
-                                           (qᴾ refl {A = A} refl i)))
+    fromᴾ Γ A a = unTy (IdFromR F SX SY FI refl refl Y.reflTm)
 
     ctxᴾ : (Γ : C .ob) (A : X.Ty Γ) (a : X.Tm Γ A) → F₀ (SX.IdCtx A a) ≡ SY.IdCtx (F.tyMorph A) (F.tmMorph a)
-    ctxᴾ Γ A a = ▹ᴾ (F.preserves▹ Γ A) (fromᴾ Γ A a)
+    ctxᴾ Γ A a = ▹R (F.preserves▹ Γ A) (fromᴾ Γ A a)
 
     motiveᴾ : (Γ : C .ob) (A : X.Ty Γ) (a : X.Tm Γ A) (P : X.Ty (SX.IdCtx A a))
             → TyR (ctxᴾ Γ A a) P (moveTy (ctxᴾ Γ A a) P)
@@ -273,15 +377,15 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     reflSubᴾ : (Γ : C .ob) (A : X.Ty Γ) (a : X.Tm Γ A)
              → SubR refl (ctxᴾ Γ A a) (SX.reflSub a) (SY.reflSub (F.tmMorph a))
     reflSubᴾ Γ A a =
-      ⟪⟫ᴾ (F.preserves▹ Γ A) (fromᴾ Γ A a) refl (reHom (⟨⟩ᴾ {a = a} refl refl refl))
-          (Y.≡Tm→PathP ( Y.symTm (F.tmMorph≡Tm (SX.reflId≡reflId' a))
-                        Y.∙Tm FI .Id-Morphism.preserves-reflId a
-                        Y.∙Tm SY.reflId≡reflId' (F.tmMorph a)) _)
+      ⟪⟫R X.⟨ a ⟩ (SX.reflId' a) _ (F.preserves▹ Γ A) _ (fromᴾ Γ A a) _ refl _ F.preserves⟨ a ⟩ _
+          (      Y.symTm (F.tmMorph≡Tm (SX.reflId≡reflId' a))
+           Y.∙Tm FI .Id-Morphism.preserves-reflId a
+           Y.∙Tm SY.reflId≡reflId' (F.tmMorph a))
 
     methodTy : (Γ : C .ob) (A : X.Ty Γ) (a : X.Tm Γ A) (P : X.Ty (SX.IdCtx A a))
              → F.tyMorph (P X.[ SX.reflSub a ]Ty)
              ≡ moveTy (ctxᴾ Γ A a) P Y.[ SY.reflSub (F.tmMorph a) ]Ty
-    methodTy Γ A a P = []Tyᴾ (motiveᴾ Γ A a P) (reflSubᴾ Γ A a)
+    methodTy Γ A a P = []TyR (motiveᴾ Γ A a P) (reflSubᴾ Γ A a)
 
 -- | Composites of the structure
 
@@ -289,15 +393,14 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
          {C : Category ℓC ℓC'} {D : Category ℓD ℓD'} {E : Category ℓE ℓE'}
          {X : Algebraic.CwF C ℓTyX ℓTmX} {Y : Algebraic.CwF D ℓTyY ℓTmY}
          {Z : Algebraic.CwF E ℓTyZ ℓTmZ}
-         (isSetD : isSet (D .ob)) (isSetE : isSet (E .ob))
+         (isSetE : isSet (E .ob))
          (G : CwFMorphism D E Y Z) (F : CwFMorphism C D X Y) where
 
   private
     module Z = Algebraic.CwF Z
     module F = CwFMorphism F
     module G = CwFMorphism G
-    module RF = Rel F isSetD
-    module SY' = Strict Y isSetD
+    module MF = Move F
 
     GF = compCwF isSetE G F
 
@@ -307,28 +410,28 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
 
     compΠ : Π-Morphism G SY SZ → Π-Morphism F SX SY → Π-Morphism GF SX SZ
     compΠ GΠ FΠ .Π-Morphism.preservesΠTy {Γ} A B pB =
-        cong G.tyMorph (FΠ .Π-Morphism.preservesΠTy A B (RF.▹moveTyᴾ Γ A B))
+        cong G.tyMorph (FΠ .Π-Morphism.preservesΠTy A B (MF.▹moveTyᴾ Γ A B))
       ∙ GΠ .Π-Morphism.preservesΠTy (F.tyMorph A) _
-          (splitTy (congP (λ _ → G.tyMorph) (RF.▹moveTyᴾ Γ A B)) pB)
+          (splitTy (congP (λ _ → G.tyMorph) (MF.▹moveTyᴾ Γ A B)) pB)
     compΠ GΠ FΠ .Π-Morphism.preserves-lam {Γ} {A} {B} f pB pf =
-        G.tmMorph≡Tm (FΠ .Π-Morphism.preserves-lam f (RF.▹moveTyᴾ Γ A B) (RF.▹moveTmᴾ Γ A f))
+        G.tmMorph≡Tm (FΠ .Π-Morphism.preserves-lam f (MF.▹moveTyᴾ Γ A B) (MF.▹moveTmᴾ Γ A f))
       Z.∙Tm GΠ .Π-Morphism.preserves-lam _
-              (splitTy (congP (λ _ → G.tyMorph) (RF.▹moveTyᴾ Γ A B)) pB)
-              (splitTm (congP (λ _ → G.tmMorph) (RF.▹moveTmᴾ Γ A f)) pf)
+              (splitTy (congP (λ _ → G.tyMorph) (MF.▹moveTyᴾ Γ A B)) pB)
+              (splitTm (congP (λ _ → G.tmMorph) (MF.▹moveTmᴾ Γ A f)) pf)
 
   module _ {SX : Σ-Structure X} {SY : Σ-Structure Y} {SZ : Σ-Structure Z} where
 
     compΣ : Σ-Morphism G SY SZ → Σ-Morphism F SX SY → Σ-Morphism GF SX SZ
     compΣ GΣ FΣ .Σ-Morphism.preservesΣTy {Γ} A B pB =
-        cong G.tyMorph (FΣ .Σ-Morphism.preservesΣTy A B (RF.▹moveTyᴾ Γ A B))
+        cong G.tyMorph (FΣ .Σ-Morphism.preservesΣTy A B (MF.▹moveTyᴾ Γ A B))
       ∙ GΣ .Σ-Morphism.preservesΣTy (F.tyMorph A) _
-          (splitTy (congP (λ _ → G.tyMorph) (RF.▹moveTyᴾ Γ A B)) pB)
+          (splitTy (congP (λ _ → G.tyMorph) (MF.▹moveTyᴾ Γ A B)) pB)
     compΣ GΣ FΣ .Σ-Morphism.preserves-pair {Γ} {A} {B} a b pB pb =
-        G.tmMorph≡Tm (FΣ .Σ-Morphism.preserves-pair a b (RF.▹moveTyᴾ Γ A B)
-                        (SY'.retype≡ (RF.[⟨⟩]moveTy Γ A B a) (F.tmMorph b)))
+        G.tmMorph≡Tm (FΣ .Σ-Morphism.preserves-pair a b (MF.▹moveTyᴾ Γ A B)
+                        (MF.retype≡ (MF.[⟨⟩]moveTy Γ A B a) b))
       Z.∙Tm GΣ .Σ-Morphism.preserves-pair (F.tmMorph a) _
-              (splitTy (congP (λ _ → G.tyMorph) (RF.▹moveTyᴾ Γ A B)) pB)
-              (Z.symTm (G.tmMorph≡Tm (SY'.retype≡ (RF.[⟨⟩]moveTy Γ A B a) (F.tmMorph b))) Z.∙Tm pb)
+              (splitTy (congP (λ _ → G.tyMorph) (MF.▹moveTyᴾ Γ A B)) pB)
+              (Z.symTm (G.tmMorph≡Tm (MF.retype≡ (MF.[⟨⟩]moveTy Γ A B a) b)) Z.∙Tm pb)
 
   module _ {SX : ⊥-Structure X} {SY : ⊥-Structure Y} {SZ : ⊥-Structure Z} where
 
@@ -337,9 +440,9 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
       cong G.tyMorph (F⊥ .⊥-Morphism.preserves⊥Ty) ∙ G⊥ .⊥-Morphism.preserves⊥Ty
     comp⊥ G⊥ F⊥ .⊥-Morphism.preserves-⊥-elim {Γ} A pA =
       joinTm (congP (λ _ → G.tmMorph)
-                    (F⊥ .⊥-Morphism.preserves-⊥-elim A (RF.moveTyᴾ (⊥-Morphism.preserves▹⊥ F⊥ Γ) A)))
+                    (F⊥ .⊥-Morphism.preserves-⊥-elim A (MF.moveTyᴾ (⊥-Morphism.preserves▹⊥ F⊥ Γ) A)))
              (G⊥ .⊥-Morphism.preserves-⊥-elim _
-                (splitTy (congP (λ _ → G.tyMorph) (RF.moveTyᴾ (⊥-Morphism.preserves▹⊥ F⊥ Γ) A)) pA))
+                (splitTy (congP (λ _ → G.tyMorph) (MF.moveTyᴾ (⊥-Morphism.preserves▹⊥ F⊥ Γ) A)) pA))
 
   module _ {SX : Unit-Structure X} {SY : Unit-Structure Y} {SZ : Unit-Structure Z} where
 
@@ -351,7 +454,7 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
            (GB : Bool-Morphism G SY SZ) (FB : Bool-Morphism F SX SY) where
 
     private
-      module B = BoolStep F isSetD FB
+      module B = MF.BoolStep FB
 
     compBool : Bool-Morphism GF SX SZ
     compBool .Bool-Morphism.preservesBoolTy =
@@ -363,19 +466,19 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
     compBool .Bool-Morphism.preserves-Bool-elim {Γ} A tf pA pt pf =
       joinTm (congP (λ _ → G.tmMorph)
                     (FB .Bool-Morphism.preserves-Bool-elim A tf (B.motiveᴾ Γ A)
-                       (SY'.retype≡ (B.trueTy Γ A) (F.tmMorph (tf .fst)))
-                       (SY'.retype≡ (B.falseTy Γ A) (F.tmMorph (tf .snd)))))
+                       (MF.retype≡ (B.trueTy Γ A) (tf .fst))
+                       (MF.retype≡ (B.falseTy Γ A) (tf .snd))))
              (GB .Bool-Morphism.preserves-Bool-elim _ _
                 (splitTy (congP (λ _ → G.tyMorph) (B.motiveᴾ Γ A)) pA)
-                (Z.symTm (G.tmMorph≡Tm (SY'.retype≡ (B.trueTy Γ A) (F.tmMorph (tf .fst)))) Z.∙Tm pt)
-                (Z.symTm (G.tmMorph≡Tm (SY'.retype≡ (B.falseTy Γ A) (F.tmMorph (tf .snd)))) Z.∙Tm pf))
+                (Z.symTm (G.tmMorph≡Tm (MF.retype≡ (B.trueTy Γ A) (tf .fst))) Z.∙Tm pt)
+                (Z.symTm (G.tmMorph≡Tm (MF.retype≡ (B.falseTy Γ A) (tf .snd))) Z.∙Tm pf))
 
   module _ {SX : Nat-Structure X} {SY : Nat-Structure Y} {SZ : Nat-Structure Z}
            (GN : Nat-Morphism G SY SZ) (FN : Nat-Morphism F SX SY) where
 
     private
-      module N = NatStep F isSetD FN
-      module NG = NatStep G isSetE GN
+      module N = MF.NatStep FN
+      module NG = Move.NatStep G GN
 
     compNat : Nat-Morphism GF SX SZ
     compNat .Nat-Morphism.preservesNatTy =
@@ -388,22 +491,22 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
     compNat .Nat-Morphism.preserves-Nat-elim {Γ} A Az As pA pz es ps =
       joinTm (congP (λ _ → G.tmMorph)
                     (FN .Nat-Morphism.preserves-Nat-elim A Az As (N.motiveᴾ Γ A)
-                       (SY'.retype≡ (N.zeroTy Γ A) (F.tmMorph Az))
+                       (MF.retype≡ (N.zeroTy Γ A) Az)
                        (N.sucTy Γ A)
-                       (RF.moveTmᴾ (RF.▹ᴾ (RF.▹ᴾ refl N.Natᴾ) (N.motiveᴾ Γ A)) (N.sucTy Γ A) As)))
+                       (N.sucᴾ Γ A As)))
              (GN .Nat-Morphism.preserves-Nat-elim _ _ _
                 (splitTy (congP (λ _ → G.tyMorph) (N.motiveᴾ Γ A)) pA)
-                (Z.symTm (G.tmMorph≡Tm (SY'.retype≡ (N.zeroTy Γ A) (F.tmMorph Az))) Z.∙Tm pz)
+                (Z.symTm (G.tmMorph≡Tm (MF.retype≡ (N.zeroTy Γ A) Az)) Z.∙Tm pz)
                 (splitTy (congP (λ _ → G.tyMorph) (N.sucTy Γ A)) es)
                 (splitTm (congP (λ _ → G.tmMorph)
-                                (RF.moveTmᴾ (RF.▹ᴾ (RF.▹ᴾ refl N.Natᴾ) (N.motiveᴾ Γ A)) (N.sucTy Γ A) As))
+                                (N.sucᴾ Γ A As))
                          ps))
 
   module _ {SX : Id-Structure X} {SY : Id-Structure Y} {SZ : Id-Structure Z}
            (GI : Id-Morphism G SY SZ) (FI : Id-Morphism F SX SY) where
 
     private
-      module I = IdStep F isSetD FI
+      module I = MF.IdStep FI
 
     compId : Id-Morphism GF SX SZ
     compId .Id-Morphism.preservesIdTy A a b =
@@ -415,11 +518,11 @@ module _ {ℓC ℓC' ℓD ℓD' ℓE ℓE' ℓTyX ℓTmX ℓTyY ℓTmY ℓTyZ �
     compId .Id-Morphism.preserves-Id-elim {Γ} {A} a P d e pP pd =
       joinTm (congP (λ _ → G.tmMorph)
                     (FI .Id-Morphism.preserves-Id-elim a P d (I.fromᴾ Γ A a) (I.motiveᴾ Γ A a P)
-                       (SY'.retype≡ (I.methodTy Γ A a P) (F.tmMorph d))))
+                       (MF.retype≡ (I.methodTy Γ A a P) d)))
              (GI .Id-Morphism.preserves-Id-elim (F.tmMorph a) _ _
                 (splitTy (congP (λ _ → G.tyMorph) (I.fromᴾ Γ A a)) e)
                 (splitTy (congP (λ _ → G.tyMorph) (I.motiveᴾ Γ A a P)) pP)
-                (Z.symTm (G.tmMorph≡Tm (SY'.retype≡ (I.methodTy Γ A a P) (F.tmMorph d))) Z.∙Tm pd))
+                (Z.symTm (G.tmMorph≡Tm (MF.retype≡ (I.methodTy Γ A a P) d)) Z.∙Tm pd))
 
   module _ {SX : Eq-Structure X} {SY : Eq-Structure Y} {SZ : Eq-Structure Z} where
 

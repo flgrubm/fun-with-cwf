@@ -100,7 +100,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
   module _ (U : Univ-Structure) where
     open Univ-Structure U
 
-    module _ (Πs : Π-Structure C cwf) where
+    module _ (Πs : Π-Structure cwf) where
       open Π-Structure Πs
 
       record Univ-Π-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
@@ -119,7 +119,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
                  → -----------------------------------------
                    piU c d [ σ ]U≈ piU c' d'
 
-    module _ (Σs : Σ-Structure C cwf) where
+    module _ (Σs : Σ-Structure cwf) where
       open Σ-Structure Σs
 
       record Univ-Σ-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where

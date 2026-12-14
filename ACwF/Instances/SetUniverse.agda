@@ -537,18 +537,18 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       ∙∙ cong (G (decode (codeAt c x)))
               (funExt λ y → cong decode (sym (codeβ {Γ = Γ ▹ ElU c} (pairSigma {B = ElU c} x y) _)))
 
-    module U-Univ-Π (SU-PiU : hasΠ SU) (𝒰-PiU : hasUniverseΠ SU 𝒰 SU-PiU) where
-      open hasΠ SU-PiU
-      open hasUniverseΠ 𝒰-PiU
-      open U-Π SU-PiU
+    module U-Univ-Π (hasΠSU : hasΠ SU) (𝒰-Π : hasUniverseΠ SU 𝒰 hasΠSU) where
+      open hasΠ hasΠSU
+      open hasUniverseΠ 𝒰-Π
+      open U-Π hasΠSU
 
       U-Univ-Π-Structure : Univ-Π-Structure UCwF U-Univ-Structure U-Π-Structure
       U-Univ-Π-Structure .Univ-Π-Structure.piU                          = pointwiseU piU
       U-Univ-Π-Structure .Univ-Π-Structure.El-piU c d                   = funExt (El-pointwiseU piU PiU decode-piU c d)
       U-Univ-Π-Structure .Univ-Π-Structure.piUNat σ {c} {c'} e {d} {d'} = pointwiseUNat piU σ {c} {c'} e {d} {d'}
 
-    module U-Univ-Σ (𝒰-SigmaU : hasUniverseΣ SU 𝒰 hasΣSU) where
-      open hasUniverseΣ 𝒰-SigmaU
+    module U-Univ-Σ (𝒰-Σ : hasUniverseΣ SU 𝒰 hasΣSU) where
+      open hasUniverseΣ 𝒰-Σ
       open U-Σ
 
       U-Univ-Σ-Structure : Univ-Σ-Structure UCwF U-Univ-Structure U-Σ-Structure

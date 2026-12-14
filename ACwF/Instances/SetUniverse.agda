@@ -462,14 +462,6 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
     private variable
       Δ Γ : U
 
-    -- `σ ⁺` sends the pair of `x` and `y` to the pair of `σ x` and `y`
-    pair⁺ : {A : El Γ → U} (σ : El Δ → El Γ) (x : El Δ) (y : El (A (σ x)))
-          → ----------------------------------------------------------------------------
-            pairSigma {B = A} (σ x) y ≡ (_⁺ {A = A} σ) (pairSigma {B = A [ σ ]Ty} x y)
-    pair⁺ {A = A} σ x y =
-      cong₂ (pairSigma {B = A}) (cong σ (sym (fstPairSigma {B = A [ σ ]Ty} x y)))
-                                (symP (sndPairSigma {B = A [ σ ]Ty} x y))
-
     -- `q [ ⟨ c ⟩ ]Tm`: the code `c x` paired with `x` and projected out again
     codeAt : ((x : El Γ) → El UnivCode) → (x : El Γ) → El UnivCode
     codeAt c x = sndSigma (pairSigma {B = λ _ → UnivCode} x (c x))
@@ -487,12 +479,36 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                 codeAt c (σ x) ≡ codeAt c' x
     codeAtNat σ e x = codeβ (σ x) _ ∙∙ funExt⁻ e x ∙∙ sym (codeβ x _)
 
+    -- an element of a decoded code, retyped along an equation of codes
+    retypeEl : {c c' : El UnivCode} → c ≡ c'
+             → ---------------------------------
+               El (decode c') → El (decode c)
+    retypeEl e = subst (λ z → El (decode z)) (sym e)
+
+    -- the retyped element lies over the equation of codes
+    retypeEl-filler : {c c' : El UnivCode} (e : c ≡ c') (y : El (decode c'))
+                    → -----------------------------------------------------------
+                      PathP (λ i → El (decode (e i))) (retypeEl e y) y
+    retypeEl-filler e y = symP (subst-filler (λ z → El (decode z)) (sym e) y)
+
+    -- the variable of a decoding, retyped along `codeAtNat`
+    U-qEl : (c : (x : El Γ) → El UnivCode) (σ : El Δ → El Γ) {c' : (x : El Δ) → El UnivCode}
+          → (λ x → c (σ x)) ≡ c' → (w : El (SigmaU Δ (λ x → decode (codeAt c' x))))
+          → ----------------------------------------------------------------------
+            El (decode (codeAt c (σ (fstSigma w))))
+    U-qEl c σ e w = retypeEl (codeAtNat σ {c} e (fstSigma w)) (sndSigma w)
+
     U-Univ-Structure : Univ-Structure UCwF
     U-Univ-Structure .Univ-Structure.UTy _       = UnivCode
-    U-Univ-Structure .Univ-Structure.UTyNat _    = refl
+    U-Univ-Structure .Univ-Structure.U[]Ty _     = refl
+    U-Univ-Structure .Univ-Structure.qU _        = sndSigma
+    U-Univ-Structure .Univ-Structure.qU≡q _      = reflTm
     U-Univ-Structure .Univ-Structure.ElTy s      = decode (sndSigma s)
-    U-Univ-Structure .Univ-Structure.ElTyNat σ   = funExt λ s → cong decode (codeβ (σ (fstSigma s)) (sndSigma s))
-    U-Univ-Structure .Univ-Structure.ElNat σ {c} {c'} e i x = decode (codeAtNat σ {c} {c'} e x i)
+    U-Univ-Structure .Univ-Structure.ElTy[]Ty σ  = funExt λ s → cong decode (codeβ (σ (fstSigma s)) (sndSigma s))
+    U-Univ-Structure .Univ-Structure.qEl c σ {c'} pc = U-qEl c σ {c'} (≡Tm→≡ pc)
+    U-Univ-Structure .Univ-Structure.qEl≡q c σ {c'} pc =
+      (funExt λ w → cong decode (codeAtNat σ {c} {c'} (≡Tm→≡ pc) (fstSigma w))) ,
+      λ i w → retypeEl-filler (codeAtNat σ {c} {c'} (≡Tm→≡ pc) (fstSigma w)) (sndSigma w) i
 
     open Univ-Structure U-Univ-Structure renaming (El to ElU)
 
@@ -503,25 +519,47 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
                  Tm Γ UTy
     pointwiseU F c d x = F (codeAt c x) (λ y → d (pairSigma {B = ElU c} x y))
 
-    -- | A pointwise code former is natural.  The path has two steps: the
-    -- family alone, from `d [ σ ⁺ ]Tm` to `d₀` (`famStep`), then the code
-    -- along `codeAtNat σ e` together with the family along its `PathP` from
-    -- `d₀` to `d'`.
-    pointwiseUNat : (F : (c : El UnivCode) → (El (decode c) → El UnivCode) → El UnivCode)
-                    (σ : El Δ → El Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy} (e : c [ σ ]U≈ c')
-                    {d : Tm (Γ ▹ ElU c) UTy} {d' : Tm (Δ ▹ ElU c') UTy}
-                  → d [ σ , e ]Fam≈ d'
-                  → -----------------------------------------------------------------------------
-                    pointwiseU F c d [ σ ]U≈ pointwiseU F c' d'
-    pointwiseUNat {Δ = Δ} F σ {c} {c'} e {d} (d₀ , e₁ , e₂) =
-        (λ i x → F (codeAt c (σ x)) (λ y → famStep x y i))
-      ∙ (λ i x → F (codeAtNat σ {c} {c'} e x i) (λ y → e₂ i (pairSigma {B = ElNat σ {c} {c'} e i} x y)))
+    -- a code former is natural in the code and the family, the latter retyped along the codes
+    pointwiseEq : (F : (c : El UnivCode) → (El (decode c) → El UnivCode) → El UnivCode)
+                  {c c' : El UnivCode} (e : c ≡ c')
+                  {f : El (decode c) → El UnivCode} {f' : El (decode c') → El UnivCode}
+                → ((y : El (decode c')) → f (retypeEl e y) ≡ f' y)
+                → ---------------------------------------------------
+                  F c f ≡ F c' f'
+    pointwiseEq F {c} {c'} e {f} {f'} h =
+      J (λ c' e → {f' : El (decode c') → El UnivCode}
+                → ((y : El (decode c')) → f (retypeEl e y) ≡ f' y)
+                → F c f ≡ F c' f')
+        base e h
       where
-        -- `d` at the pair of `σ x` and `y` is `d₀` at the pair of `x` and `y`
-        famStep : (x : El Δ) (y : El (ElU c (σ x)))
-                → ----------------------------------------------------------------------------
-                  d (pairSigma {B = ElU c} (σ x) y) ≡ d₀ (pairSigma {B = ElU c [ σ ]Ty} x y)
-        famStep x y = cong d (pair⁺ {A = ElU c} σ x y) ∙ funExt⁻ e₁ (pairSigma {B = ElU c [ σ ]Ty} x y)
+        base : {f' : El (decode c) → El UnivCode}
+             → ((y : El (decode c)) → f (retypeEl (refl {x = c}) y) ≡ f' y)
+             → F c f ≡ F c f'
+        base h = cong (F c) (funExt λ y → cong f (sym (transportRefl y)) ∙ h y)
+
+    -- the weakened substitution on a pair is the pair of the substituted point and the retyped element
+    pair⁺El : (c : Tm Γ UTy) (σ : El Δ → El Γ) {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c')
+              (x : El Δ) (y : El (ElU c' x))
+            → ------------------------------------------------------------------------------------------
+              (σ ⁺El pc) (pairSigma {B = ElU c'} x y)
+            ≡ pairSigma {B = ElU c} (σ x) (retypeEl (codeAtNat σ {c} {c'} (≡Tm→≡ pc) x) y)
+    pair⁺El c σ {c'} pc x y i =
+      pairSigma {B = ElU c} (σ (fstPairSigma {B = ElU c'} x y i))
+        (retypeEl (codeAtNat σ {c} {c'} (≡Tm→≡ pc) (fstPairSigma {B = ElU c'} x y i))
+                  (sndPairSigma {B = ElU c'} x y i))
+
+    -- Naturality of a pointwise code former
+    pointwiseU[]Tm : (F : (c : El UnivCode) → (El (decode c) → El UnivCode) → El UnivCode)
+                     (c : Tm Γ UTy) (d : Tm (Γ ▹ ElU c) UTy) (σ : El Δ → El Γ)
+                     {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c') {d' : Tm (Δ ▹ ElU c') UTy}
+                   → d [ σ ⁺El pc ]Tm ≡Tm d'
+                   → --------------------------------------------------------------
+                     _≡Tm_ {Γ = Δ} {A = UTy} {B = UTy} (pointwiseU F c d [ σ ]Tm) (pointwiseU F c' d')
+    pointwiseU[]Tm F c d σ {c'} pc {d'} pd =
+      refl , funExt λ x →
+        pointwiseEq F (codeAtNat σ {c} {c'} (≡Tm→≡ pc) x)
+          {f = λ y → d (pairSigma {B = ElU c} (σ x) y)} {f' = λ y → d' (pairSigma {B = ElU c'} x y)}
+          (λ y → sym (cong d (pair⁺El c σ pc x y)) ∙ funExt⁻ (≡Tm→≡ pd) (pairSigma {B = ElU c'} x y))
 
     -- if `F` decodes to `G`, then `pointwiseU F` decodes to `G` at every point
     El-pointwiseU : (F : (c : El UnivCode) → (El (decode c) → El UnivCode) → El UnivCode)
@@ -543,15 +581,15 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       open U-Π hasΠSU
 
       U-Univ-Π-Structure : Univ-Π-Structure UCwF U-Univ-Structure U-Π-Structure
-      U-Univ-Π-Structure .Univ-Π-Structure.piU                          = pointwiseU piU
-      U-Univ-Π-Structure .Univ-Π-Structure.El-piU c d                   = funExt (El-pointwiseU piU PiU decode-piU c d)
-      U-Univ-Π-Structure .Univ-Π-Structure.piUNat σ {c} {c'} e {d} {d'} = pointwiseUNat piU σ {c} {c'} e {d} {d'}
+      U-Univ-Π-Structure .Univ-Π-Structure.piU                  = pointwiseU piU
+      U-Univ-Π-Structure .Univ-Π-Structure.El-piU c d           = funExt (El-pointwiseU piU PiU decode-piU c d)
+      U-Univ-Π-Structure .Univ-Π-Structure.piU[]Tm c d σ pc pd  = pointwiseU[]Tm piU c d σ pc pd
 
     module U-Univ-Σ (𝒰-Σ : hasUniverseΣ SU 𝒰 hasΣSU) where
       open hasUniverseΣ 𝒰-Σ
       open U-Σ
 
       U-Univ-Σ-Structure : Univ-Σ-Structure UCwF U-Univ-Structure U-Σ-Structure
-      U-Univ-Σ-Structure .Univ-Σ-Structure.sigU                          = pointwiseU sigU
-      U-Univ-Σ-Structure .Univ-Σ-Structure.El-sigU c d                   = funExt (El-pointwiseU sigU SigmaU decode-sigU c d)
-      U-Univ-Σ-Structure .Univ-Σ-Structure.sigUNat σ {c} {c'} e {d} {d'} = pointwiseUNat sigU σ {c} {c'} e {d} {d'}
+      U-Univ-Σ-Structure .Univ-Σ-Structure.sigU                  = pointwiseU sigU
+      U-Univ-Σ-Structure .Univ-Σ-Structure.El-sigU c d           = funExt (El-pointwiseU sigU SigmaU decode-sigU c d)
+      U-Univ-Σ-Structure .Univ-Σ-Structure.sigU[]Tm c d σ pc pd  = pointwiseU[]Tm sigU c d σ pc pd

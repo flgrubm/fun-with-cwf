@@ -1,7 +1,6 @@
 module ACwF.Universe where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
 
@@ -13,90 +12,105 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
 
   open Algebraic C
   open CwF cwf
+  open Category C using (_∘_ ; ⋆Assoc ; ⋆IdL ; ⋆IdR)
 
   private variable
     Δ Γ : Ctx
 
-  -- | A universe (Angiuli–Gratzer, Structure 6.4.17, first two points): a type
-  -- `UTy` of codes, stable under substitution, together with a *family*
-  -- `ElTy` over it, stable under the weakening of a substitution.  A code
-  -- `c : Tm Γ UTy` decodes to the instance `El c = ElTy [ ⟨ c ⟩ ]Ty`.
-  --
-  -- Taking the family rather than a decoding function on terms as primitive
-  -- keeps its naturality (`ElTyNat`) a `PathP` over the context `Δ ▹ UTy`
-  -- moved along `UTyNat`, with no transport in its type.  Closure under type
-  -- formers is extra structure: `Univ-Π-Structure`, `Univ-Σ-Structure`.
+  -- A universe (Angiuli–Gratzer, Structure 6.4.17, first two points): a type
+  -- `UTy` of codes and a family `ElTy` over it.  A code `c : Tm Γ UTy` decodes
+  -- to `El c = ElTy [ ⟨ c ⟩ ]Ty`.  Closure under type formers is extra
+  -- structure: `Univ-Π-Structure`, `Univ-Σ-Structure`.
   record Univ-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+    no-eta-equality
+
     field
       UTy : Ty Γ
 
-      UTyNat : (σ : Δ ⟶ Γ)
-             → --------------------
-               UTy [ σ ]Ty ≡ UTy
+      U[]Ty : (σ : Δ ⟶ Γ)
+            → -------------------
+              UTy [ σ ]Ty ≡ UTy
 
+    -- The variable, retyped for weakening into Δ ▹ UTy (Forded)
+    field
+      qU : (σ : Δ ⟶ Γ)
+         → ----------------------------------
+           Tm (Δ ▹ UTy) (UTy [ σ ∘ p ]Ty)
+
+      qU≡q : (σ : Δ ⟶ Γ)
+           → --------------
+             qU σ ≡Tm q
+
+    -- Weakening into Δ ▹ UTy
+    _⁺U : (σ : Δ ⟶ Γ)
+        → -------------------
+          Δ ▹ UTy ⟶ Γ ▹ UTy
+    σ ⁺U = ⟪ σ ∘ p , qU σ ⟫
+
+    field
       ElTy : Ty (Γ ▹ UTy)
 
-      ElTyNat : (σ : Δ ⟶ Γ)
-              → -------------------------------------------------------------------
-                PathP (λ i → Ty (Δ ▹ UTyNat σ i)) (ElTy [ σ ⁺ ]Ty) (ElTy {Δ})
+      ElTy[]Ty : (σ : Δ ⟶ Γ)
+               → ---------------------
+                 ElTy [ σ ⁺U ]Ty ≡ ElTy
 
+    -- Decoding a code
     El : Tm Γ UTy → Ty Γ
     El c = ElTy [ ⟨ c ⟩ ]Ty
 
-    -- `c [ σ ]U≈ c'`: `c'` is `c [ σ ]Tm`, over `UTyNat σ`.  Stating
-    -- naturality through this relation avoids transporting `c [ σ ]Tm` into
-    -- `Tm Δ UTy`.
-    _[_]U≈_ : Tm Γ UTy → (σ : Δ ⟶ Γ) → Tm Δ UTy → Type ℓTm
-    c [ σ ]U≈ c' = PathP (λ i → Tm _ (UTyNat σ i)) (c [ σ ]Tm) c'
-
-    -- Decoding commutes with substitution.  This follows from `ElTyNat`
-    -- (`ElNat-default`), but is a field so that a model can choose the path
-    -- over which `_[_]Fam≈_` is stated, e.g. the decoding applied pointwise
-    -- to the path between the codes.
+    -- The variable of a decoding, retyped for weakening (Forded)
     field
-      ElNat : (σ : Δ ⟶ Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy}
-            → c [ σ ]U≈ c'
-            → ---------------------------
-              El c [ σ ]Ty ≡ El c'
+      qEl : (c : Tm Γ UTy) (σ : Δ ⟶ Γ) {c' : Tm Δ UTy}
+          → c [ σ ]Tm ≡Tm c'
+          → -------------------------------------------
+            Tm (Δ ▹ El c') (El c [ σ ∘ p ]Ty)
 
-    -- `d [ σ , e ]Fam≈ d'`: the family of codes `d'` is `d [ σ ⁺ ]Tm`.  The
-    -- two live over different contexts, `Δ ▹ El c'` and `Δ ▹ El c [ σ ]Ty`,
-    -- so they are related through an intermediate `d₀`: first along
-    -- `UTyNat (σ ⁺)`, then along the context `Δ ▹ ElNat σ e i`.  Each step is
-    -- a `PathP` over a single path.
-    _[_]Fam≈_ : {c : Tm Γ UTy} {c' : Tm Δ UTy} (d : Tm (Γ ▹ El c) UTy)
-              → (σe : Σ[ σ ∈ Δ ⟶ Γ ] c [ σ ]U≈ c')
-              → Tm (Δ ▹ El c') UTy → Type ℓTm
-    _[_]Fam≈_ {Δ = Δ} {c = c} d (σ , e) d' =
-      Σ[ d₀ ∈ Tm (Δ ▹ El c [ σ ]Ty) UTy ]
-          (d [ σ ⁺ ]U≈ d₀)
-        × PathP (λ i → Tm (Δ ▹ ElNat σ e i) UTy) d₀ d'
+      qEl≡q : (c : Tm Γ UTy) (σ : Δ ⟶ Γ) {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c')
+            → -------------------------------------------------------------------
+              qEl c σ pc ≡Tm q
 
-  -- | `ElNat` follows from the other fields: rewrite `⟨ c ⟩ ∘ σ` as
-  -- `σ ⁺ ∘ ⟨ c [ σ ]Tm ⟩` (`⟨⟩∘`), then move along `ElTyNat σ` and the path
-  -- between the codes at once.  The other fields are parameters, so that a
-  -- model can use this to fill the field `ElNat`.
-  module _ (UTy : {Γ : Ctx} → Ty Γ)
-           (UTyNat : {Δ Γ : Ctx} (σ : Δ ⟶ Γ) → UTy [ σ ]Ty ≡ UTy)
-           (ElTy : {Γ : Ctx} → Ty (Γ ▹ UTy))
-           (ElTyNat : {Δ Γ : Ctx} (σ : Δ ⟶ Γ)
-                    → PathP (λ i → Ty (Δ ▹ UTyNat σ i)) (ElTy [ σ ⁺ ]Ty) (ElTy {Δ}))
-           where
+    -- Weakening into Δ ▹ El c'
+    _⁺El_ : {c : Tm Γ UTy} {c' : Tm Δ UTy} (σ : Δ ⟶ Γ)
+          → c [ σ ]Tm ≡Tm c'
+          → --------------------------
+            Δ ▹ El c' ⟶ Γ ▹ El c
+    _⁺El_ {c = c} σ pc = ⟪ σ ∘ p , qEl c σ pc ⟫
 
-    ElNat-default : (σ : Δ ⟶ Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy}
-                  → PathP (λ i → Tm Δ (UTyNat σ i)) (c [ σ ]Tm) c'
-                  → -----------------------------------------------------
-                    ElTy [ ⟨ c ⟩ ]Ty [ σ ]Ty ≡ ElTy [ ⟨ c' ⟩ ]Ty
-    ElNat-default σ {c} e =
+    -- Instantiating the variable of `Γ ▹ UTy` commutes with weakening
+    ⟨⟩∘⁺U : (c : Tm Γ UTy) (σ : Δ ⟶ Γ) {c' : Tm Δ UTy}
+          → c [ σ ]Tm ≡Tm c'
+          → -------------------------------
+            ⟨ c ⟩ ∘ σ ≡ σ ⁺U ∘ ⟨ c' ⟩
+    ⟨⟩∘⁺U c σ {c'} pc = ⟪⟫-ext lp lq
+      where
+        lp : p ∘ (⟨ c ⟩ ∘ σ) ≡ p ∘ (σ ⁺U ∘ ⟨ c' ⟩)
+        lp = ⋆Assoc σ ⟨ c ⟩ p ∙ cong (_∘ σ) (p∘⟨⟩≡id c) ∙ ⋆IdR σ
+           ∙ sym ( ⋆Assoc ⟨ c' ⟩ (σ ⁺U) p ∙ cong (_∘ ⟨ c' ⟩) (p⟪⟫ (σ ∘ p) (qU σ))
+                 ∙ sym (⋆Assoc ⟨ c' ⟩ p σ) ∙ cong (σ ∘_) (p∘⟨⟩≡id c') ∙ ⋆IdL σ)
+
+        lq : q [ ⟨ c ⟩ ∘ σ ]Tm ≡Tm q [ σ ⁺U ∘ ⟨ c' ⟩ ]Tm
+        lq = [][]Tm q σ ⟨ c ⟩ ∙Tm cong[]Tm (q[⟨⟩]Tm c) refl ∙Tm pc
+           ∙Tm symTm (q[⟨⟩]Tm c')
+           ∙Tm cong[]Tm (symTm (qU≡q σ)) refl
+           ∙Tm cong[]Tm (symTm (q⟪⟫ (σ ∘ p) (qU σ))) refl
+           ∙Tm symTm ([][]Tm q ⟨ c' ⟩ (σ ⁺U))
+
+    -- Decoding commutes with substitution
+    El[]Ty : (c : Tm Γ UTy) (σ : Δ ⟶ Γ) {c' : Tm Δ UTy}
+           → c [ σ ]Tm ≡Tm c'
+           → -------------------------
+             El c [ σ ]Ty ≡ El c'
+    El[]Ty c σ {c'} pc =
         sym ([][]Ty ElTy σ ⟨ c ⟩)
-      ∙ cong (ElTy [_]Ty) (⟨⟩∘ c σ)
-      ∙ [][]Ty ElTy ⟨ c [ σ ]Tm ⟩ (σ ⁺)
-      ∙ λ i → ElTyNat σ i [ ⟨ e i ⟩ ]Ty
+      ∙ cong (ElTy [_]Ty) (⟨⟩∘⁺U c σ pc)
+      ∙ [][]Ty ElTy ⟨ c' ⟩ (σ ⁺U)
+      ∙ cong (_[ ⟨ c' ⟩ ]Ty) (ElTy[]Ty σ)
 
-  -- | Closure of a universe under Π and Σ (Angiuli–Gratzer, Structure 6.4.17,
-  -- last three points, for these two connectives): a code for the Π (Σ) of a
-  -- code and a family of codes over its decoding, which decodes to the Π (Σ)
-  -- of the decodings and is stable under substitution.
+  -- Closure of a universe under Π and Σ (Angiuli–Gratzer, Structure 6.4.17,
+  -- last three points, for these two connectives): a code for the Π (Σ) of
+  -- a code and a family of codes over its decoding, decoding to the Π (Σ) of
+  -- the decodings, and stable under substitution.
   module _ (U : Univ-Structure) where
     open Univ-Structure U
 
@@ -104,36 +118,44 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (cwf : A
       open Π-Structure Πs
 
       record Univ-Π-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+        no-eta-equality
+
         field
           piU : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy)
               → ----------------------------------------
                 Tm Γ UTy
 
           El-piU : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy)
-                 → ------------------------------------------
+                 → ----------------------------------------
                    El (piU c d) ≡ ΠTy (El c) (El d)
 
-          piUNat : (σ : Δ ⟶ Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy} (e : c [ σ ]U≈ c')
-                   {d : Tm (Γ ▹ El c) UTy} {d' : Tm (Δ ▹ El c') UTy}
-                 → d [ σ , e ]Fam≈ d'
-                 → -----------------------------------------
-                   piU c d [ σ ]U≈ piU c' d'
+          piU[]Tm : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy) (σ : Δ ⟶ Γ)
+                    {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c')
+                    {d' : Tm (Δ ▹ El c') UTy}
+                  → d [ σ ⁺El pc ]Tm ≡Tm d'
+                  → -----------------------------------
+                    piU c d [ σ ]Tm ≡Tm piU c' d'
 
     module _ (Σs : Σ-Structure cwf) where
       open Σ-Structure Σs
 
       record Univ-Σ-Structure : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy ℓTm))) where
+
+        no-eta-equality
+
         field
           sigU : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy)
                → ----------------------------------------
                  Tm Γ UTy
 
           El-sigU : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy)
-                  → ------------------------------------------
+                  → ----------------------------------------
                     El (sigU c d) ≡ ΣTy (El c) (El d)
 
-          sigUNat : (σ : Δ ⟶ Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy} (e : c [ σ ]U≈ c')
-                    {d : Tm (Γ ▹ El c) UTy} {d' : Tm (Δ ▹ El c') UTy}
-                  → d [ σ , e ]Fam≈ d'
-                  → -----------------------------------------
-                    sigU c d [ σ ]U≈ sigU c' d'
+          sigU[]Tm : (c : Tm Γ UTy) (d : Tm (Γ ▹ El c) UTy) (σ : Δ ⟶ Γ)
+                     {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c')
+                     {d' : Tm (Δ ▹ El c') UTy}
+                   → d [ σ ⁺El pc ]Tm ≡Tm d'
+                   → -----------------------------------
+                     sigU c d [ σ ]Tm ≡Tm sigU c' d'

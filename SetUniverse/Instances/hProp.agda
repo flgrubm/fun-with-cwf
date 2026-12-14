@@ -6,6 +6,7 @@ open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Function
 
+open import Cubical.Data.Sigma using (Σ≡Prop)
 open import Cubical.Data.Empty
 open import Cubical.Data.Unit
 open import Cubical.Data.Bool
@@ -57,3 +58,19 @@ module _ (ℓ : Level) where
 
   ¬hasℕ-hProp : ¬ hasℕ hProp-SetUniverse
   ¬hasℕ-hProp h = znots (isOfHLevelRetractFromIso 1 (invIso (h .NatIso)) (h .NatU .snd) 0 1)
+
+  -- The only internal universe of propositions is the trivial one: a single
+  -- code, decoding to the true proposition.
+  hasUniverse-hProp : hasUniverse hProp-SetUniverse
+  hasUniverse-hProp .hasUniverse.Univ     = Unit* , isPropUnit*
+  hasUniverse-hProp .hasUniverse.decode _ = Unit* , isPropUnit*
+
+  hasUniverseΠ-hProp : hasUniverseΠ hProp-SetUniverse hasUniverse-hProp hasΠ-hProp
+  hasUniverseΠ-hProp .hasUniverseΠ.piU _ _        = tt*
+  hasUniverseΠ-hProp .hasUniverseΠ.decode-piU _ _ =
+    Σ≡Prop (λ _ → isPropIsProp) (isoToPath (iso (λ _ _ → tt*) (λ _ → tt*) (λ _ → refl) (λ _ → refl)))
+
+  hasUniverseΣ-hProp : hasUniverseΣ hProp-SetUniverse hasUniverse-hProp hasΣ-hProp
+  hasUniverseΣ-hProp .hasUniverseΣ.sigU _ _        = tt*
+  hasUniverseΣ-hProp .hasUniverseΣ.decode-sigU _ _ =
+    Σ≡Prop (λ _ → isPropIsProp) (isoToPath (iso (λ _ → tt* , tt*) (λ _ → tt*) (λ _ → refl) (λ _ → refl)))

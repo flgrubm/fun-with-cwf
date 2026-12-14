@@ -4,6 +4,7 @@ module ACwF.Instances.IterativeSets  where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
+open import Cubical.Foundations.Transport
 
 open import Cubical.Functions.FunExtEquiv
 
@@ -194,48 +195,93 @@ V-ITT₀ = V-Model itt₀
 V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
 V-ETT₀ = V-Model ett₀
 
--- | At a successor level, families of iterative sets have a universe: the
+-- At a successor level, families of iterative sets have a universe: the
 -- codes are the constant family `universe⁰`, and a code decodes by raising.
--- Substituting only precomposes, so the naturality laws are `refl`, and
--- `ElNat` is chosen pointwise so that the closure laws are plain compositions
--- of the given paths.
+-- Substitution only precomposes, so the laws are `refl`, except that a
+-- decoded element is retyped along the equation of codes it is weakened
+-- along.
 module _ {ℓ : Level} where
-
-  open Algebraic
-  open CwF {ℓHom = ℓ-suc ℓ} VCwF
-
-  V-Univ-Structure : Univ-Structure (VCwF {ℓ-suc ℓ})
-  V-Univ-Structure .Univ-Structure.UTy _         = universe⁰ {ℓ}
-  V-Univ-Structure .Univ-Structure.UTyNat _      = refl
-  V-Univ-Structure .Univ-Structure.ElTy (_ , c)  = lift-V⁰ (ℓ-suc ℓ) c
-  V-Univ-Structure .Univ-Structure.ElTyNat _     = refl
-  V-Univ-Structure .Univ-Structure.ElNat _ e i x = lift-V⁰ (ℓ-suc ℓ) (e i x)
-
-  open Univ-Structure V-Univ-Structure renaming (El to ElU)
 
   private variable
     Δ Γ : V {ℓ-suc ℓ}
 
-  -- | A code former on the internal universe of V⁰, applied pointwise, is
-  -- natural: first move the family to `d₀`, then code and family together
-  -- along `e` and the `PathP` from `d₀` to `d'`.
-  pointwiseUNat : (F : (c : V {ℓ}) → (El (lift-V⁰ (ℓ-suc ℓ) c) → V {ℓ}) → V {ℓ})
-                  (σ : El Δ → El Γ) {c : Tm Γ UTy} {c' : Tm Δ UTy} (e : c [ σ ]U≈ c')
-                  {d : Tm (Γ ▹ ElU c) UTy} {d' : Tm (Δ ▹ ElU c') UTy}
-                → d [ σ , e ]Fam≈ d'
-                → ------------------------------------------------------------------
-                  Path (Tm Δ UTy) (λ x → F (c (σ x)) (λ y → d (σ x , y)))
-                                  (λ x → F (c' x) (λ y → d' (x , y)))
-  pointwiseUNat F σ {c} e (d₀ , e₁ , e₂) =
-      (λ i x → F (c (σ x)) (λ y → e₁ i (x , y)))
-    ∙ (λ i x → F (e i x) (λ y → e₂ i (x , y)))
+  -- an element of a decoded code, retyped along an equation of codes
+  retypeEl : {c c' : V {ℓ}} → c ≡ c'
+           → -----------------------------------------------------
+             El (lift-V⁰ (ℓ-suc ℓ) c') → El (lift-V⁰ (ℓ-suc ℓ) c)
+  retypeEl e = subst (λ z → El (lift-V⁰ (ℓ-suc ℓ) z)) (sym e)
 
-  V-Univ-Π-Structure : Univ-Π-Structure (VCwF {ℓ-suc ℓ}) V-Univ-Structure V-Π-Structure
-  V-Univ-Π-Structure .Univ-Π-Structure.piU c d x                    = piU⁰ ℓ (c x) (λ y → d (x , y))
-  V-Univ-Π-Structure .Univ-Π-Structure.El-piU c d                   = funExt λ x → decode-piU⁰ ℓ (c x) (λ y → d (x , y))
-  V-Univ-Π-Structure .Univ-Π-Structure.piUNat σ {c} {c'} e {d} {d'} = pointwiseUNat (piU⁰ ℓ) σ {c} {c'} e {d} {d'}
+  -- the retyped element lies over the equation of codes
+  retypeEl-filler : {c c' : V {ℓ}} (e : c ≡ c') (y : El (lift-V⁰ (ℓ-suc ℓ) c'))
+                  → --------------------------------------------------------------------
+                    PathP (λ i → El (lift-V⁰ (ℓ-suc ℓ) (e i))) (retypeEl e y) y
+  retypeEl-filler e y = symP (subst-filler (λ z → El (lift-V⁰ (ℓ-suc ℓ) z)) (sym e) y)
 
-  V-Univ-Σ-Structure : Univ-Σ-Structure (VCwF {ℓ-suc ℓ}) V-Univ-Structure V-Σ-Structure
-  V-Univ-Σ-Structure .Univ-Σ-Structure.sigU c d x                    = sigU⁰ ℓ (c x) (λ y → d (x , y))
-  V-Univ-Σ-Structure .Univ-Σ-Structure.El-sigU c d                   = funExt λ x → decode-sigU⁰ ℓ (c x) (λ y → d (x , y))
-  V-Univ-Σ-Structure .Univ-Σ-Structure.sigUNat σ {c} {c'} e {d} {d'} = pointwiseUNat (sigU⁰ ℓ) σ {c} {c'} e {d} {d'}
+  V-qEl : (c : Tm Γ (λ _ → universe⁰ {ℓ})) (σ : El Δ → El Γ) {c' : Tm Δ (λ _ → universe⁰ {ℓ})}
+        → c [ σ ]Tm ≡Tm c'
+        → ----------------------------------------------------------------------------------
+          Tm (Δ ▹ (λ x → lift-V⁰ (ℓ-suc ℓ) (c' x))) (λ w → lift-V⁰ (ℓ-suc ℓ) (c (σ (w .fst))))
+  V-qEl c σ pc (x , y) = retypeEl (funExt⁻ (≡Tm→≡ pc) x) y
+
+  V-Univ-Structure : Univ-Structure (VCwF {ℓ-suc ℓ})
+  V-Univ-Structure .Univ-Structure.UTy _        = universe⁰ {ℓ}
+  V-Univ-Structure .Univ-Structure.U[]Ty _      = refl
+  V-Univ-Structure .Univ-Structure.qU _         = q
+  V-Univ-Structure .Univ-Structure.qU≡q _       = reflTm
+  V-Univ-Structure .Univ-Structure.ElTy (_ , c) = lift-V⁰ (ℓ-suc ℓ) c
+  V-Univ-Structure .Univ-Structure.ElTy[]Ty _   = refl
+  V-Univ-Structure .Univ-Structure.qEl          = V-qEl
+  V-Univ-Structure .Univ-Structure.qEl≡q c σ pc =
+    (λ i (x , _) → lift-V⁰ (ℓ-suc ℓ) (funExt⁻ (≡Tm→≡ pc) x i)) ,
+    λ i (x , y) → retypeEl-filler (funExt⁻ (≡Tm→≡ pc) x) y i
+
+  open Univ-Structure V-Univ-Structure renaming (El to ElU)
+
+  -- A code former on the internal universe of V⁰, applied pointwise, is
+  -- natural: the family is compared along the equation of codes.
+  pointwiseU : (F : (c : V {ℓ}) → (El (lift-V⁰ (ℓ-suc ℓ) c) → V {ℓ}) → V {ℓ})
+               {c c' : V {ℓ}} (e : c ≡ c')
+               {f : El (lift-V⁰ (ℓ-suc ℓ) c) → V {ℓ}} {f' : El (lift-V⁰ (ℓ-suc ℓ) c') → V {ℓ}}
+             → ((y : El (lift-V⁰ (ℓ-suc ℓ) c')) → f (retypeEl e y) ≡ f' y)
+             → ----------------------------------------------------------------
+               F c f ≡ F c' f'
+  pointwiseU F {c} {c'} e {f} {f'} h = J (λ c' e → {f' : El (lift-V⁰ (ℓ-suc ℓ) c') → V {ℓ}}
+                                               → ((y : El (lift-V⁰ (ℓ-suc ℓ) c')) → f (retypeEl e y) ≡ f' y)
+                                               → F c f ≡ F c' f') base e h
+    where
+      base : {f' : El (lift-V⁰ (ℓ-suc ℓ) c) → V {ℓ}}
+           → ((y : El (lift-V⁰ (ℓ-suc ℓ) c)) → f (retypeEl (refl {x = c}) y) ≡ f' y)
+           → F c f ≡ F c f'
+      base h = cong (F c) (funExt λ y → cong f (sym (transportRefl y)) ∙ h y)
+
+  -- Naturality of a code former applied pointwise to a code and a family
+  pointwiseU[]Tm : (F : (c : V {ℓ}) → (El (lift-V⁰ (ℓ-suc ℓ) c) → V {ℓ}) → V {ℓ})
+                   (c : Tm Γ UTy) (d : Tm (Γ ▹ ElU c) UTy)
+                   (σ : El Δ → El Γ) {c' : Tm Δ UTy} (pc : c [ σ ]Tm ≡Tm c')
+                   {d' : Tm (Δ ▹ ElU c') UTy}
+                 → d [ σ ⁺El pc ]Tm ≡Tm d'
+                 → ---------------------------------------------------------------------
+                   _≡Tm_ {Γ = Δ} {A = UTy} {B = UTy} (λ x → F (c (σ x)) (λ y → d (σ x , y)))
+                                                     (λ x → F (c' x) (λ y → d' (x , y)))
+  pointwiseU[]Tm F c d σ pc {d'} pd =
+    refl , funExt λ x →
+      pointwiseU F (funExt⁻ (≡Tm→≡ pc) x) {f = λ y → d (σ x , y)} {f' = λ y → d' (x , y)}
+                   (λ y → funExt⁻ (≡Tm→≡ pd) (x , y))
+
+  module _ where
+    open Π-Structure (V-Π-Structure {ℓ-suc ℓ})
+
+    V-Univ-Π-Structure : Univ-Π-Structure (VCwF {ℓ-suc ℓ}) V-Univ-Structure V-Π-Structure
+    V-Univ-Π-Structure .Univ-Π-Structure.piU c d x = piU⁰ ℓ (c x) (λ y → d (x , y))
+    V-Univ-Π-Structure .Univ-Π-Structure.El-piU c d =
+      funExt λ x → decode-piU⁰ ℓ (c x) (λ y → d (x , y))
+    V-Univ-Π-Structure .Univ-Π-Structure.piU[]Tm c d σ pc pd = pointwiseU[]Tm (piU⁰ ℓ) c d σ pc pd
+
+  module _ where
+    open Σ-Structure (V-Σ-Structure {ℓ-suc ℓ})
+
+    V-Univ-Σ-Structure : Univ-Σ-Structure (VCwF {ℓ-suc ℓ}) V-Univ-Structure V-Σ-Structure
+    V-Univ-Σ-Structure .Univ-Σ-Structure.sigU c d x = sigU⁰ ℓ (c x) (λ y → d (x , y))
+    V-Univ-Σ-Structure .Univ-Σ-Structure.El-sigU c d =
+      funExt λ x → decode-sigU⁰ ℓ (c x) (λ y → d (x , y))
+    V-Univ-Σ-Structure .Univ-Σ-Structure.sigU[]Tm c d σ pc pd = pointwiseU[]Tm (sigU⁰ ℓ) c d σ pc pd

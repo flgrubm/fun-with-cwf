@@ -6,7 +6,6 @@ open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 
-open import ACwF.Base
 open import ACwF.Models
 open import ACwF.Morphism.Base
 open import ACwF.Morphism.Pi

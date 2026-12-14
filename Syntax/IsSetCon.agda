@@ -9,7 +9,6 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Unit
 open import Cubical.Data.Empty as Empty
-open import Cubical.Data.Sigma
 
 open import Syntax.Base t
 

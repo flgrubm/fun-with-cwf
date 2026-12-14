@@ -13,6 +13,8 @@ open import SetUniverse.Properties
 open import Utils.PresheafU
 open import ACwF.Base
 open import ACwF.Eq
+open import ACwF.Id
+open import ACwF.EqToId
 open import ACwF.Instances.PresheafU.Base
 
 open Category
@@ -57,3 +59,7 @@ module _ {ℓob ℓhom ℓU ℓEl : Level} (C : Category ℓob ℓhom) (SU : Set
     Psh-Eq-structure .Eq-Structure.eqIntro[]Tm _ _                    =
       Functor≡ (λ _ → refl) (λ _ → refl) ,
       makeNatTransPathP refl _ (funExt λ _ → funExt λ _ → isPropElEq _ _ _ _ _)
+
+    -- identity types are the equality types
+    Psh-Id-Structure : Id-Structure (Psh-CwF C SU hasUnitSU hasΣSU)
+    Psh-Id-Structure = Eq→Id Psh-Eq-structure

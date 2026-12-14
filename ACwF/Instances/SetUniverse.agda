@@ -19,6 +19,8 @@ open import ACwF.Base
 open import ACwF.Sigma
 open import ACwF.Pi
 open import ACwF.Eq
+open import ACwF.Id
+open import ACwF.EqToId
 open import ACwF.Unit
 open import ACwF.Empty
 open import ACwF.Nat
@@ -143,6 +145,10 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
       ((x : El Γ) → a x ≡ b x)                 Iso⟨ funExtIso ⟩
       a ≡ b                                  ∎Iso
     U-Eq-Structure .Eq-Structure.eqIntro[]Tm _ _ = refl , refl
+
+    -- identity types are the equality types
+    U-Id-Structure : Id-Structure UCwF
+    U-Id-Structure = Eq→Id U-Eq-Structure
 
   module U-⊥ (has⊥SU : has⊥ SU) where
     open has⊥ has⊥SU

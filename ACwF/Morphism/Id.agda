@@ -81,29 +81,3 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _
       (a .Id-Morphism.preserves-Id-elim x P d e pP pd)
       (b .Id-Morphism.preserves-Id-elim x P d e pP pd) i
-
-  -- | Preservation over paths of contexts (see `Over`)
-
-  open Over F
-
-  module _ (FI : Id-Morphism) where
-
-    opaque
-      IdR : (A : X.Ty Γ) (a b : X.Tm Γ A) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G) → TyR Γᴾ A AM
-          → (aM : Y.Tm G AM) → TmR Γᴾ a aM → (bM : Y.Tm G AM) → TmR Γᴾ b bM
-          → TyR Γᴾ (SX.IdTy A a b) (SY.IdTy AM aM bM)
-      IdR {Γ} A a b = J> J> λ aM aᴾ bM bᴾ → at aM (Y.≡Tm→≡ aᴾ) bM (Y.≡Tm→≡ bᴾ)
-        where
-          at : (aM : Y.Tm (F₀ Γ) (tyMorph A)) → tmMorph a ≡ aM
-             → (bM : Y.Tm (F₀ Γ) (tyMorph A)) → tmMorph b ≡ bM
-             → TyR refl (SX.IdTy A a b) (SY.IdTy (tyMorph A) aM bM)
-          at = J> J> FI .Id-Morphism.preservesIdTy A a b
-
-    -- the type of paths from `a`
-    IdFromR : {G : D .ob} (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR Γᴾ A AM)
-              {a : X.Tm Γ A} {aM : Y.Tm G AM} → TmR Γᴾ a aM
-            → TyR (▹R Γᴾ Aᴾ) (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q)
-                  (SY.IdTy (AM Y.[ Y.p ]Ty) (aM Y.[ Y.p ]Tm) Y.q)
-    IdFromR Γᴾ {A} Aᴾ {a} aᴾ =
-      IdR (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q _ (▹R Γᴾ Aᴾ) _ ([]TyR Aᴾ (pR A _ Γᴾ _ Aᴾ))
-           _ ([]TmR aᴾ (pR A _ Γᴾ _ Aᴾ)) _ (qR Γᴾ Aᴾ)

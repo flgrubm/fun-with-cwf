@@ -160,114 +160,41 @@ module _ {ℓHom : Level} where
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pt _ i (x , lift true)  = ≡Tm→≡ pt i x
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = ≡Tm→≡ pf i x
 
-  -- ℕ⁰ behind an opaque wrapper, used only through an iso with ℕ, so that
-  -- its implementation never unfolds during type checking.
-  -- TODO: investigate why implementation of ℕ⁰ is slow
-  opaque
-    ℕV : V {ℓHom}
-    ℕV = ℕ⁰
-
-    ℕVIso : Iso (El ℕV) ℕ
-    ℕVIso = iso lower lift (λ _ → refl) (λ _ → refl)
-
-  -- This code can be substantially simplified if we didn't have NV. Unfortunately the short version is too slow
   private
-    NV : ∀ {Γ} → Ty Γ
-    NV _ = ℕV
-
-    infixr 30 _∙ElV_
-    _∙ElV_ : {X Y Z : V {ℓHom}} {p : X ≡ Y} {q : Y ≡ Z} {x : El X} {y : El Y} {z : El Z}
-           → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) y z
-           → PathP (λ i → El ((p ∙ q) i)) x z
-    _∙ElV_ = compPathP' {B = El}
-
-    -- the eliminator, by recursion on ℕ at `inv k`
-    module _ {Γ} (A : Ty (Γ ▹ NV))
-             (Az : (γ : El Γ) → El (A (γ , ℕVIso .Iso.inv zero)))
-             (As : (w : El (Γ ▹ NV ▹ A))
-                 → El (A (w .fst .fst , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (w .fst .snd)))))) where
-
-      Vrec : (γ : El Γ) (k : ℕ) → El (A (γ , ℕVIso .Iso.inv k))
-      Vrec γ zero    = Az γ
-      Vrec γ (suc k) = subst (λ j → El (A (γ , ℕVIso .Iso.inv (suc j)))) (ℕVIso .Iso.sec k)
-                             (As ((γ , ℕVIso .Iso.inv k) , Vrec γ k))
-
-      Velim : (s : El (Γ ▹ NV)) → El (A s)
-      Velim (γ , n) = subst (λ m → El (A (γ , m))) (ℕVIso .Iso.ret n) (Vrec γ (ℕVIso .Iso.fun n))
-
-      -- at `inv k`, the eliminator is `Vrec`
-      Velim-c : (γ : El Γ) (k : ℕ) {n : El ℕV} (π : ℕVIso .Iso.inv k ≡ n)
-              → PathP (λ i → El (A (γ , π i))) (Vrec γ k) (Velim (γ , n))
-      Velim-c γ k = J (λ n π → PathP (λ i → El (A (γ , π i))) (Vrec γ k) (Velim (γ , n))) base
-        where
-          h : PathP (λ i → El (A (γ , ℕVIso .Iso.inv (ℕVIso .Iso.sec k i))))
-                    (Vrec γ (ℕVIso .Iso.fun (ℕVIso .Iso.inv k))) (Vrec γ k)
-          h i = Vrec γ (ℕVIso .Iso.sec k i)
-
-          base : Vrec γ k ≡ Velim (γ , ℕVIso .Iso.inv k)
-          base = sym (fromPathP (subst (λ r → PathP (λ i → El (A (γ , r i)))
-                                                    (Vrec γ (ℕVIso .Iso.fun (ℕVIso .Iso.inv k))) (Vrec γ k))
-                                       (isSetEl _ _ _ (cong (ℕVIso .Iso.inv) (ℕVIso .Iso.sec k)) (ℕVIso .Iso.ret (ℕVIso .Iso.inv k)))
-                                       h))
-
-      -- β for the successor
-      Velimβ-s : (n : (γ : El Γ) → El ℕV) (γ : El Γ)
-               → As ((γ , n γ) , Velim (γ , n γ))
-               ≡ Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))
-      Velimβ-s n γ = reElV {q = refl} (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
-        where
-          k : ℕ
-          k = ℕVIso .Iso.fun (n γ)
-
-          P1 : PathP (λ i → El (A (γ , ℕVIso .Iso.ret (n γ) i))) (Vrec γ k) (Velim (γ , n γ))
-          P1 = Velim-c γ k (ℕVIso .Iso.ret (n γ))
-
-          P2 : PathP (λ i → El (A (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (ℕVIso .Iso.ret (n γ) i))))))
-                     (As ((γ , ℕVIso .Iso.inv k) , Vrec γ k)) (As ((γ , n γ) , Velim (γ , n γ)))
-          P2 i = As ((γ , ℕVIso .Iso.ret (n γ) i) , P1 i)
-
-          P3 : PathP (λ i → El (A (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.sec k i)))))
-                     (As ((γ , ℕVIso .Iso.inv k) , Vrec γ k)) (Vrec γ (suc k))
-          P3 = subst-filler (λ j → El (A (γ , ℕVIso .Iso.inv (suc j)))) (ℕVIso .Iso.sec k) _
+    V-Nat-elim : ∀ {Γ} A
+      → Tm Γ (A [ ⟨ (λ _ → lift zero) ⟩ ]Ty)
+      → Tm (Γ ▹ (λ _ → ℕ⁰) ▹ A) (A [ (λ ((x , lift n) , _) → x , lift (suc n)) ]Ty)
+      → Tm (Γ ▹ (λ _ → ℕ⁰)) A
+    V-Nat-elim _ Az _  (x , lift zero)    = Az x
+    V-Nat-elim A Az As (x , lift (suc n)) = As ((x , lift n) , V-Nat-elim A Az As (x , lift n))
 
     -- substituting into the eliminator substitutes into its cases
-    module _ {Γ Δ} (A : Ty (Γ ▹ NV))
-             (Az : (γ : El Γ) → El (A (γ , ℕVIso .Iso.inv zero)))
-             (As : (w : El (Γ ▹ NV ▹ A))
-                 → El (A (w .fst .fst , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (w .fst .snd))))))
-             (σ : El Δ → El Γ) where
-
-      A' : Ty (Δ ▹ NV)
-      A' (δ , n) = A (σ δ , n)
-
-      Velim[] : (s : El (Δ ▹ NV))
-              → Velim A Az As (σ (s .fst) , s .snd)
-              ≡ Velim A' (λ δ → Az (σ δ)) (λ w → As ((σ (w .fst .fst) , w .fst .snd) , w .snd)) s
-      Velim[] (δ , n) = cong (subst (λ m → El (A (σ δ , m))) (ℕVIso .Iso.ret n)) (R (ℕVIso .Iso.fun n))
-        where
-          R : (k : ℕ) → Vrec A Az As (σ δ) k
-                      ≡ Vrec A' (λ δ → Az (σ δ)) (λ w → As ((σ (w .fst .fst) , w .fst .snd) , w .snd)) δ k
-          R zero    = refl
-          R (suc k) = cong (subst (λ j → El (A (σ δ , ℕVIso .Iso.inv (suc j)))) (ℕVIso .Iso.sec k))
-                           (cong (λ a → As ((σ δ , ℕVIso .Iso.inv k) , a)) (R k))
+    V-Nat-elim[] : ∀ {Γ Δ} A Az As (σ : El Δ → El Γ)
+      {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
+      {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
+                (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
+      (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
+      (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
+      → V-Nat-elim {Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s
+    V-Nat-elim[] _ _ _ _ pz _ (x , lift zero) i = pz i x
+    V-Nat-elim[] A Az As σ pz ps (x , lift (suc n)) i =
+      ps i ((x , lift n) , V-Nat-elim[] A Az As σ pz ps (x , lift n) i)
 
   V-Nat-Structure : Nat-Structure {ℓHom = ℓHom} VCwF
-  V-Nat-Structure .Nat-Structure.NatTy        = NV
-  V-Nat-Structure .Nat-Structure.Nat[]Ty _    = refl
-  V-Nat-Structure .Nat-Structure.Nzero _      = ℕVIso .Iso.inv zero
-  V-Nat-Structure .Nat-Structure.Nzero[]Tm _  = refl , refl
-  V-Nat-Structure .Nat-Structure.qNat _       = q
-  V-Nat-Structure .Nat-Structure.qNat≡q _     = refl , refl
-  V-Nat-Structure .Nat-Structure.Nsuc s       = ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (s .snd)))
-  V-Nat-Structure .Nat-Structure.Nsuc[]Tm _   = refl , refl
-  V-Nat-Structure .Nat-Structure.Nat-elim     = Velim
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-z A Az As =
-    funExt λ γ → sym (Velim-c A Az As γ zero refl)
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-s A Az As n =
-    refl , funExt (Velimβ-s A Az As n)
+  V-Nat-Structure .Nat-Structure.NatTy _             = ℕ⁰
+  V-Nat-Structure .Nat-Structure.Nat[]Ty _           = refl
+  V-Nat-Structure .Nat-Structure.Nzero _             = lift zero
+  V-Nat-Structure .Nat-Structure.Nzero[]Tm _         = refl , refl
+  V-Nat-Structure .Nat-Structure.qNat _              = q
+  V-Nat-Structure .Nat-Structure.qNat≡q _            = refl , refl
+  V-Nat-Structure .Nat-Structure.Nsuc (_ , lift n)   = lift (suc n)
+  V-Nat-Structure .Nat-Structure.Nsuc[]Tm _          = refl , refl
+  V-Nat-Structure .Nat-Structure.Nat-elim            = V-Nat-elim
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-z _ _ _   = refl
+  V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ = refl , refl
   -- the types of the cases agree strictly, so `pz` and `ps` are plain paths
   V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
-    funExt (Velim[] A Az As σ) ∙ cong₂ (Velim (A' A Az As σ)) (≡Tm→≡ pz) (≡Tm→≡ ps)
+    funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
 -- | The V⁰ families model as a model of type theory without universes
 

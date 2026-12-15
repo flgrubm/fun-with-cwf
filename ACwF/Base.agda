@@ -151,21 +151,15 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
     -- | Derived properties
 
-    -- `Ty Γ` is a set, so a dependent path of terms may be reindexed along *any*
-    -- other type-path with the same endpoints.
-    reindex : {A B : Ty Γ} {e e' : A ≡ B} {x : Tm Γ A} {y : Tm Γ B}
-            → PathP (λ i → Tm Γ (e i)) x y → PathP (λ i → Tm Γ (e' i)) x y
-    reindex {Γ = Γ} {e = e} {e' = e'} {x = x} {y = y} =
-      subst (λ ε → PathP (λ i → Tm Γ (ε i)) x y) (isSetTy Γ _ _ e e')
-
     isProp≡Tm : {A B : Ty Γ} (a : Tm Γ A) (b : Tm Γ B) → isProp (a ≡Tm b)
     isProp≡Tm {Γ = Γ} a b =
       isPropΣ (isSetTy Γ _ _) λ _ → isOfHLevelPathP' 1 (isSetTm Γ _) _ _
 
-    -- an equality of terms lies over any path between their types...
+    -- an equality of terms lies over any path between their types, as `Ty Γ` is a set...
     ≡Tm→PathP : {A B : Ty Γ} {a : Tm Γ A} {b : Tm Γ B}
               → a ≡Tm b → (e : A ≡ B) → PathP (λ i → Tm Γ (e i)) a b
-    ≡Tm→PathP h e = reindex (h .snd)
+    ≡Tm→PathP {Γ = Γ} {a = a} {b} (e' , h) e =
+      subst (λ ε → PathP (λ i → Tm Γ (ε i)) a b) (isSetTy Γ _ _ e' e) h
 
     -- ... in particular over `refl`, when the types agree
     ≡Tm→≡ : {A : Ty Γ} {a b : Tm Γ A} → a ≡Tm b → a ≡ b

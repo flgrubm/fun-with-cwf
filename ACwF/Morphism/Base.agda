@@ -40,25 +40,21 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
       preserves⟨⟩ : ctxMorph .F-ob (X .⟨⟩ .fst) ≡ Y .⟨⟩ .fst
 
       preserves[]Ty : {A : X .Ty Γ} (σ : C [ Δ , Γ ])
-        → tyMorph (X ._[_]Ty A σ) ≡ Y ._[_]Ty (tyMorph A) (ctxMorph .F-hom σ)
+                    → tyMorph (X ._[_]Ty A σ) ≡ Y ._[_]Ty (tyMorph A) (ctxMorph .F-hom σ)
 
       preserves[]Tm : {A : X .Ty Γ} {x : X .Tm Γ A} (σ : C [ Δ , Γ ])
-        → PathP (λ i → Y .Tm (ctxMorph .F-ob Δ) (preserves[]Ty {A = A} σ i))
-          (tmMorph (X ._[_]Tm x σ))
-          (Y ._[_]Tm (tmMorph x) (ctxMorph .F-hom σ))
+                    → PathP (λ i → Y .Tm (ctxMorph .F-ob Δ) (preserves[]Ty {A = A} σ i))
+                            (tmMorph (X ._[_]Tm x σ)) (Y ._[_]Tm (tmMorph x) (ctxMorph .F-hom σ))
 
-    field
       preserves▹ : ∀ Γ A → ctxMorph .F-ob (X ._▹_ Γ A) ≡ Y ._▹_ (ctxMorph .F-ob Γ) (tyMorph A)
 
       preservesp : {A : X .Ty Γ}
-        → PathP (λ i → D [ preserves▹ Γ A i , ctxMorph .F-ob Γ ])
-            (ctxMorph .F-hom (X .p))
-            (Y .p)
+                → PathP (λ i → D [ preserves▹ Γ A i , ctxMorph .F-ob Γ ])
+                        (ctxMorph .F-hom (X .p)) (Y .p)
 
       preservesq : {A : X .Ty Γ}
-        → PathP (λ i → Y .Tm (preserves▹ Γ A i) ((preserves[]Ty (X .p) ◁ (λ j → Y ._[_]Ty (tyMorph A) (preservesp j))) i))
-            (tmMorph (X .q))
-            (Y .q)
+                 → PathP (λ i → Y .Tm (preserves▹ Γ A i) ((preserves[]Ty (X .p) ◁ (λ j → Y ._[_]Ty (tyMorph A) (preservesp j))) i))
+                         (tmMorph (X .q)) (Y .q)
 
     -- | Derived: the remaining operations are preserved
 
@@ -179,7 +175,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
       s[]Ty : {A : X.Ty Γ} (σ : C [ Δ , Γ ])
             → PathP (λ i → ty (A X.[ σ ]Ty) i ≡ ty A i Y.[ c i .F-hom σ ]Ty)
                     (F.preserves[]Ty σ) (G.preserves[]Ty σ)
-      s[]Ty σ = isProp→PathP (λ i → Y.isSetTy _ _ _) _ _
+      s[]Ty σ = isProp→PathP (λ i → Y.isSetTy (c i .F-ob _) (ty (_ X.[ σ ]Ty) i) (ty _ i Y.[ c i .F-hom σ ]Ty)) (F.preserves[]Ty σ) (G.preserves[]Ty σ)
 
       s[]Tm : {A : X.Ty Γ} {x : X.Tm Γ A} (σ : C [ Δ , Γ ])
             → PathP (λ i → PathP (λ j → Y.Tm (c i .F-ob Δ) (s[]Ty {A = A} σ i j))

@@ -35,13 +35,6 @@ open import Cubical.Data.IterativeSets.Bool
 
 open Category hiding (_∘_)
 
--- codes form a set, so a dependent path in `El` can be moved onto any
--- other path of codes with the same endpoints
-private
-  reElV : {ℓ : Level} {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
-        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
-  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
-
 module _ {ℓ : Level} where
 
   open Algebraic

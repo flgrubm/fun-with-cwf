@@ -12,8 +12,7 @@ open import ACwF.Morphism.Base
 open Category
 open Functor
 
-module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
-         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
          (F : CwFMorphism C D X Y)
          (SX : Π-Structure X) (SY : Π-Structure Y) where
@@ -29,6 +28,10 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     F₀ : C .ob → D .ob
     F₀ = ctxMorph .F-ob
 
+  private
+    variable
+      Γ : C .ob
+
   -- A morphism of CwFs preserves Π-types.  A type over `Γ ▹ A` and its image
   -- live in contexts that are only equal along `preserves▹`, so they are
   -- related by a path over it.
@@ -37,13 +40,13 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     no-eta-equality
 
     field
-      preservesΠTy : {Γ : C .ob} (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
+      preservesΠTy : (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
                      {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B'
                    → ------------------------------------------------------
                      tyMorph (SX.ΠTy A B) ≡ SY.ΠTy (tyMorph A) B'
 
-      preserves-lam : {Γ : C .ob} {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)} (f : X.Tm (Γ X.▹ A) B)
+      preserves-lam : {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)} (f : X.Tm (Γ X.▹ A) B)
                       {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                       (pB : PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B')
                       {f' : Y.Tm (F₀ Γ Y.▹ tyMorph A) B'}
@@ -51,7 +54,6 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                     → ------------------------------------------------------------
                       tmMorph (SX.lam f) Y.≡Tm SY.lam f'
 
-  -- preservation is a property
   isPropΠ-Morphism : isProp Π-Morphism
   isPropΠ-Morphism a b i .Π-Morphism.preservesΠTy A B pB =
     Y.isSetTy _ _ _ (a .Π-Morphism.preservesΠTy A B pB) (b .Π-Morphism.preservesΠTy A B pB) i

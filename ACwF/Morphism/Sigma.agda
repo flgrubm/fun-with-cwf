@@ -12,8 +12,7 @@ open import ACwF.Morphism.Base
 open Category
 open Functor
 
-module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
-         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
          (F : CwFMorphism C D X Y)
          (SX : Σ-Structure X) (SY : Σ-Structure Y) where
@@ -29,19 +28,22 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
     F₀ : C .ob → D .ob
     F₀ = ctxMorph .F-ob
 
-  -- A morphism of CwFs preserves Σ-types
+  private
+    variable
+      Γ : C .ob
+
   record Σ-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 
     field
-      preservesΣTy : {Γ : C .ob} (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
+      preservesΣTy : (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
                      {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B'
                    → ------------------------------------------------------
                      tyMorph (SX.ΣTy A B) ≡ SY.ΣTy (tyMorph A) B'
 
-      preserves-pair : {Γ : C .ob} {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)}
+      preserves-pair : {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)}
                        (a : X.Tm Γ A) (b : X.Tm Γ (B X.[ X.⟨ a ⟩ ]Ty))
                        {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                        (pB : PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B')
@@ -50,7 +52,6 @@ module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
                      → ------------------------------------------------
                        tmMorph (SX.pair a b) Y.≡Tm SY.pair (tmMorph a) b'
 
-  -- preservation is a property
   isPropΣ-Morphism : isProp Σ-Morphism
   isPropΣ-Morphism a b i .Σ-Morphism.preservesΣTy A B pB =
     Y.isSetTy _ _ _ (a .Σ-Morphism.preservesΣTy A B pB) (b .Σ-Morphism.preservesΣTy A B pB) i

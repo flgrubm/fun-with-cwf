@@ -25,6 +25,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     module X = Algebraic.CwF X
     module Y = Algebraic.CwF Y
     module SX = Bool-Structure SX
+    module SY = Bool-Structure SY
 
     F₀ : C .ob → D .ob
     F₀ = ctxMorph .F-ob

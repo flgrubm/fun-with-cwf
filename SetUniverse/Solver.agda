@@ -74,9 +74,6 @@ private
   -- Hints
 
   record Hints : Type where
-    no-eta-equality
-    pattern
-
     constructor mkHints
     field
       sigmaH piH eqH unitH : Maybe R.Term

@@ -15,8 +15,6 @@ open import Cubical.Data.Unit
 -- only isomorphic to the type it stands for, not definitionally equal.
 -- That U and El are sets is what makes presheaves over SU a CwF.
 record SetUniverse (ℓU ℓEl : Level) : Type (ℓ-suc (ℓ-max ℓU ℓEl)) where
-  no-eta-equality
-
   field
     U : Type ℓU
     isSetU : isSet U
@@ -30,8 +28,6 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   open SetUniverse SU
 
   record hasUnit : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       UnitU   : U
       UnitIso : Iso (El UnitU) (Unit* {ℓEl})
@@ -43,8 +39,6 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
     ElUnit≡Unit* = isContr→≡Unit* isContrElUnit
 
   record hasΣ : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       SigmaU   : (A : U) → (El A → U) → U
       SigmaIso : (A : U) (B : El A → U)
@@ -78,8 +72,6 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
       sym (ηSigma x) ∙∙ cong (uncurry pairSigma) (ΣPathP (fst≡ , snd≡)) ∙∙ ηSigma y
 
   record hasΠ : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       PiU : (A : U) (B : El A → U) → U
       PiIso : (A : U) (B : El A → U)
@@ -98,8 +90,6 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
     ηPi = PiIso _ _ .ret
 
   record hasEq : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       EqU : (A : U) → (a b : El A) → U
       EqIso : ∀ A a b → Iso (El (EqU A a b)) (a ≡ b)
@@ -112,24 +102,18 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
   open import Cubical.Data.Nat
   record hasℕ : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       NatU : U
       NatIso : Iso (El NatU) ℕ
 
   open import Cubical.Data.Empty
   record has⊥ : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       EmptyU : U
       EmptyIso : Iso (El EmptyU) ⊥
 
   open import Cubical.Data.Bool
   record hasBool : Type (ℓ-max ℓU ℓEl) where
-    no-eta-equality
-
     field
       BoolU   : U
       BoolIso : Iso (El BoolU) Bool

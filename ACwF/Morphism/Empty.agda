@@ -1,7 +1,5 @@
 module ACwF.Morphism.Empty where
 
-open import Agda.Primitive using (_⊔_)
-
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 
@@ -17,7 +15,8 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y) (SX : ⊥-Structure X) (SY : ⊥-Structure Y) where
+         (F : CwFMorphism C D X Y)
+         (SX : ⊥-Structure X) (SY : ⊥-Structure Y) where
 
   open CwFMorphism F
 
@@ -38,13 +37,14 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   preserves▹⊥ : (Γ : C .ob) → tyMorph (SX.⊥Ty {Γ}) ≡ SY.⊥Ty → F₀ (Γ X.▹ SX.⊥Ty) ≡ F₀ Γ Y.▹ SY.⊥Ty
   preserves▹⊥ Γ e = preserves▹ Γ SX.⊥Ty ∙ cong (F₀ Γ Y.▹_) e
 
-  record ⊥-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
+  record ⊥-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 
     field
       preserves⊥Ty : tyMorph (SX.⊥Ty {Γ}) ≡ SY.⊥Ty
 
+      -- over any path between the empty types
       preserves-⊥-elim : (A : X.Ty (Γ X.▹ SX.⊥Ty)) (e : tyMorph SX.⊥Ty ≡ SY.⊥Ty)
                          {A' : Y.Ty (F₀ Γ Y.▹ SY.⊥Ty)}
                          (pA : PathP (λ i → Y.Ty (preserves▹⊥ Γ e i)) (tyMorph A) A')

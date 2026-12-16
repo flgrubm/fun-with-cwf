@@ -1,7 +1,5 @@
 module ACwF.Morphism.Eq where
 
-open import Agda.Primitive using (_⊔_)
-
 open import Cubical.Foundations.Prelude
 
 open import Cubical.Categories.Category
@@ -16,7 +14,8 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y) (SX : Eq-Structure X) (SY : Eq-Structure Y) where
+         (F : CwFMorphism C D X Y)
+         (SX : Eq-Structure X) (SY : Eq-Structure Y) where
 
   open CwFMorphism F
 
@@ -33,7 +32,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     variable
       Γ : C .ob
 
-  record Eq-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
+  record Eq-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 

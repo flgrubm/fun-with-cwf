@@ -21,8 +21,8 @@ private
 
 -- Agda brings the constructors of a mutual family into scope one type at a
 -- time, but the constructors of these four types refer to each other in
--- both directions. So the ones that are needed early are first declared under
--- primed names, and defined to be the constructors once those exist. The
+-- both directions.  So the ones that are needed early are first declared under
+-- primed names, and defined to be the constructors once those exist.  The
 -- primed names are not meant to be used: they unfold to the real ones.
 private
   infixr 9  _∘'_
@@ -73,7 +73,7 @@ data Subst where
       → PathP (λ i → Subst (Γ ▹ [id]Ty' A i) (Γ ▹ A)) (id' ⁺) id
   p∘⁺ : {A : Ty Γ} (σ : Subst Δ Γ) → p {A = A} ∘ σ ⁺ ≡ σ ∘ p
   p∘⟨⟩≡id : {A : Ty Γ} (a : Tm Γ A) → p ∘ ⟨ a ⟩ ≡ id
-  -- pairing: weakening followed by instantiation. (It is a constructor, and
+  -- pairing: weakening followed by instantiation.  (It is a constructor, and
   -- not defined, so that it is interpreted by the pairing of a model.)
   ⟪_,_⟫ : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty')) → Subst Δ (Γ ▹ A)
   ⟪⟫≡⁺∘⟨⟩ : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty'))
@@ -127,7 +127,7 @@ _[_]Ty' = _[_]Ty
 -- | Derived notions
 
 -- The substitutions that the rules for the eliminators mention are defined
--- with pairing. They are made of terms, so they can only be defined after
+-- with pairing.  They are made of terms, so they can only be defined after
 -- those; the terms are stated with them.
 
 infix 30 _⁺⊥ _⁺Bool _⁺Nat _⁺Id
@@ -252,8 +252,7 @@ data Tm where
                  (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
                  {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
                  (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
-                 (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
-                             (As [ (σ ⁺Nat) ⁺ ]Tm) As')
+                 (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i)) (As [ (σ ⁺Nat) ⁺ ]Tm) As')
                → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'
   -- Π-types
   lam : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → Tm Γ (ΠTy A B)

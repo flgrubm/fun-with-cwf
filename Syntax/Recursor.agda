@@ -29,11 +29,10 @@ open import ACwF.Morphism.Id
 open import ACwF.Morphism.Unit
 open import ACwF.Morphism.Pi
 open import ACwF.Morphism.Sigma
-
 open import Syntax.Base t
 open import Syntax.Syn t
 
--- The interpretation of the syntax in a model `N`. (The model is one
+-- The interpretation of the syntax in a model `N`.  (The model is one
 -- parameter: every definition in a module is abstracted over the parameters
 -- of the module, and every use of one is applied to all of them, which is
 -- what type checking spends its time on if there are many.)
@@ -62,7 +61,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     Eqη' w x = (λ i → ME.eqIntro w (λ j → ME.eqElim w x (i ∧ j))) ▷ ME.Eqη w x
 
   -- The laws of the model that carry a path between types, in the form in
-  -- which the helpers below use them, with every argument explicit. (In the
+  -- which the helpers below use them, with every argument explicit.  (In the
   -- definitions of the helpers, an inferred argument is a term that mentions
   -- the four functions, and Agda checks each of those against everything
   -- defined so far in the mutual block; hence also the implicit arguments
@@ -108,8 +107,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
     qId≡qM : (w : HasId t) (G D : C.ob) (AM : M.Ty G) (aM : M.Tm G AM) (σM : C [ D , G ])
              (eM : MI.IdTy w (AM M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q M.[ σM M.⁺ C.∘ M.p ]Ty
-                 ≡ MI.IdTy w (AM M.[ σM ]Ty M.[ M.p ]Ty)
-                             (aM M.[ σM ]Tm M.[ M.p ]Tm) M.q M.[ M.p ]Ty)
+                 ≡ MI.IdTy w (AM M.[ σM ]Ty M.[ M.p ]Ty) (aM M.[ σM ]Tm M.[ M.p ]Tm) M.q M.[ M.p ]Ty)
            → PathP (λ i → M.Tm (MI.IdCtx w (AM M.[ σM ]Ty) (aM M.[ σM ]Tm)) (eM i))
                    (MI.qId w aM σM) M.q
     qId≡qM w G D AM aM σM eM = M.≡Tm→PathP (MI.qId≡q w aM σM) eM
@@ -223,8 +221,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                      (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
                      {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
                      (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
-                     (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
-                                 (As [ (σ ⁺Nat) ⁺ ]Tm) As')
+                     (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i)) (As [ (σ ⁺Nat) ⁺ ]Tm) As')
                    → ⟦ Nat-elim A Az As [ σ ⁺Nat ]Tm ⟧t ≡ ⟦ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As' ⟧t
     ⟦⊥-elim[]Tm⟧ : (A : Ty (Γ ▹ ⊥Ty)) (σ : Subst Δ Γ)
                  → ⟦ ⊥-elim A [ σ ⁺⊥ ]Tm ⟧t ≡ ⟦ ⊥-elim (A [ σ ⁺⊥ ]Ty) ⟧t
@@ -465,8 +462,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                     (As : M.Tm (G M.▹ MN.NatTy M.▹ A) (A M.[ MN.sucσ ]Ty))
                     (d : G M.▹ MN.NatTy ≡ G M.▹ MN.NatTy) (hd : refl ≡ d)
                     (A' : M.Ty (G M.▹ MN.NatTy)) (pA : PathP (λ i → M.Ty (d i)) A A')
-                    (D : G M.▹ MN.NatTy M.▹ A ≡ G M.▹ MN.NatTy M.▹ A')
-                    (hD : (λ i → d i M.▹ pA i) ≡ D)
+                    (D : G M.▹ MN.NatTy M.▹ A ≡ G M.▹ MN.NatTy M.▹ A') (hD : (λ i → d i M.▹ pA i) ≡ D)
                     {Az' : M.Tm G (A' M.[ M.⟨ MN.Nzero ⟩ ]Ty)}
                   → Az M.≡Tm Az'
                   → {As' : M.Tm (G M.▹ MN.NatTy M.▹ A') (A' M.[ MN.sucσ ]Ty)}

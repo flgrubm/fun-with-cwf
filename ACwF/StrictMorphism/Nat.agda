@@ -1,4 +1,4 @@
-module ACwF.Morphism.Nat where
+module ACwF.StrictMorphism.Nat where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -10,7 +10,7 @@ open import Cubical.Categories.Functor
 
 open import ACwF.Base
 open import ACwF.Nat
-open import ACwF.Morphism.Base
+open import ACwF.StrictMorphism.Base
 
 open Category
 open Functor

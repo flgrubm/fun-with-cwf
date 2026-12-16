@@ -35,13 +35,6 @@ open import Cubical.Data.IterativeSets.Bool
 
 open Category hiding (_∘_)
 
--- codes form a set, so a dependent path in `El` can be moved onto any
--- other path of codes with the same endpoints
-private
-  reElV : {ℓ : Level} {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
-        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
-  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
-
 module _ {ℓ : Level} where
 
   open Algebraic
@@ -214,7 +207,9 @@ module _ {ℓHom : Level} where
       Velimβ-s : (n : (γ : El Γ) → El ℕV) (γ : El Γ)
                → As ((γ , n γ) , Velim (γ , n γ))
                ≡ Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))
-      Velimβ-s n γ = reElV {q = refl} (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
+      -- (codes form a set, so the composite lies over `refl` as well)
+      Velimβ-s n γ = subst (λ r → PathP (λ i → El (r i)) _ _) (isSetV⁰ _ _ _ refl)
+                           (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
         where
           k : ℕ
           k = ℕVIso .Iso.fun (n γ)

@@ -76,11 +76,7 @@ module _ {ℓ : Level} where
   VCwF .p∘⟨⟩≡id a          = refl
   VCwF .q[⟨⟩]Tm a          = refl , refl
   VCwF .⟪_,_⟫ σ a x        = σ x , a x
-  VCwF .p⟪⟫ σ a            = refl
-  VCwF .q⟪⟫ σ a            = refl , refl
-  VCwF .⟪⟫∘ σ' σ a (e , pa') i x =
-    σ (σ' x) , reElV {p = λ j → e j x} {q = refl} (λ j → pa' j x) (~ i)
-  VCwF .⟪p,q⟫ A            = refl
+  VCwF .⟪⟫≡⁺∘⟨⟩ σ a        = refl
 
 module _ {ℓHom : Level} where
 

@@ -48,7 +48,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
       preserves-⊥-elim : (A : X.Ty (Γ X.▹ SX.⊥Ty)) (e : tyMorph SX.⊥Ty ≡ SY.⊥Ty)
                          {A' : Y.Ty (F₀ Γ Y.▹ SY.⊥Ty)}
                          (pA : PathP (λ i → Y.Ty (preserves▹⊥ Γ e i)) (tyMorph A) A')
-                       → --------------------------------------------------------
+                       → ------------------------------------------------------------
                          PathP (λ i → Y.Tm (preserves▹⊥ Γ e i) (pA i))
                                (tmMorph (SX.⊥-elim A)) (SY.⊥-elim A')
 

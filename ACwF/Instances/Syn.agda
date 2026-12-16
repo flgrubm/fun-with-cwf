@@ -43,8 +43,12 @@ private
   variable
     Γ Δ Θ : Con
 
-  -- The paths of types that the two computation rules for the variable lie
-  -- over. (The syntax states them over any path.)
+  -- In the model some laws have "a ≡Tm b" as conclusion. In the
+  -- syntax this is just path constructor equating the terms stated
+  -- over a type path "e" (which ≡Tm hides). So when constructing the
+  -- syntactic model we have to prove "e" and give the pair "e , law e".
+  -- The two lemmas below give the "e" for q[⁺]Tm and q[⟨⟩]Tm. More
+  -- small lemmas like this occur for the structures.
   [p][⁺]Ty : {A : Ty Γ} (B : Ty Γ) (σ : Subst Δ Γ)
            → B [ p {A = A} ]Ty [ σ ⁺ ]Ty ≡ B [ σ ]Ty [ p ]Ty
   [p][⁺]Ty B σ = sym ([][]Ty B (σ ⁺) p) ∙ cong (B [_]Ty) (p∘⁺ σ) ∙ [][]Ty B p σ
@@ -166,9 +170,9 @@ SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
 private
   module S = CwF SynCwF
 
--- The proof of an equality type from an equality is reflexivity,
--- transported. It is opaque, with the equation that says so: the transport
--- is in a family of terms of the syntax, and nothing should compute with it.
+-- The proof of an equality type from an equality is reflexivity, transported.
+-- It is opaque, with the equation that says so: the transport is in a
+-- family of terms of the syntax, and nothing should compute with it.
 opaque
   eqIntroS : (w : HasEq t) {A : Ty Γ} {a b : Tm Γ A} → a ≡ b → Tm Γ (EqTy w A a b)
   eqIntroS {Γ = Γ} w {A} {a} e = subst (λ b → Tm Γ (EqTy w A a b)) e (reflEq a)
@@ -194,7 +198,6 @@ SynEq w .Eq-Structure.eqIntro[]Tm {A = A} {a} {b} e σ =
 -- Identity types
 
 private
-  -- identity types of equal things
   Id≡ : (w : HasId t) {A A' : Ty Γ} {a b : Tm Γ A} {a' b' : Tm Γ A'}
         (T : A ≡ A') → a S.≡Tm a' → b S.≡Tm b' → IdTy w A a b ≡ IdTy w A' a' b'
   Id≡ w T x y i = IdTy w (T i) (S.≡Tm→PathP x T i) (S.≡Tm→PathP y T i)
@@ -203,7 +206,8 @@ SynId : HasId t → Id-Structure SynCwF
 SynId w .Id-Structure.IdTy   = IdTy w
 SynId w .Id-Structure.Id[]Ty = Id[]Ty w
 SynId w .Id-Structure.reflId = reflId
-SynId w .Id-Structure.reflId[]Tm {A = A} a σ = Id[]Ty w A a a σ , reflId[]Tm a σ (Id[]Ty w A a a σ)
+SynId w .Id-Structure.reflId[]Tm {A = A} a σ =
+  Id[]Ty w A a a σ , reflId[]Tm a σ (Id[]Ty w A a a σ)
 SynId w .Id-Structure.reflId' = reflId'
 SynId w .Id-Structure.reflId≡reflId' {A = A} a = e , reflId≡reflId' a e
   where

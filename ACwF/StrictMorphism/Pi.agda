@@ -33,9 +33,6 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     variable
       Γ : C .ob
 
-  -- A morphism of CwFs preserves Π-types. A type over `Γ ▹ A` and its image
-  -- live in contexts that are only equal along `preserves▹`, so they are
-  -- related by a path over it.
   record Π-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
@@ -44,7 +41,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
       preservesΠTy : (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
                      {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B'
-                   → ------------------------------------------------------
+                   → ----------------------------------------------------
                      tyMorph (SX.ΠTy A B) ≡ SY.ΠTy (tyMorph A) B'
 
       preserves-lam : {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)} (f : X.Tm (Γ X.▹ A) B)
@@ -52,7 +49,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                       (pB : PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B')
                       {f' : Y.Tm (F₀ Γ Y.▹ tyMorph A) B'}
                     → PathP (λ i → Y.Tm (preserves▹ Γ A i) (pB i)) (tmMorph f) f'
-                    → ------------------------------------------------------------
+                    → -----------------------------------------------------------
                       tmMorph (SX.lam f) Y.≡Tm SY.lam f'
 
   isPropΠ-Morphism : isProp Π-Morphism

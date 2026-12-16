@@ -32,8 +32,6 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     variable
       Γ : C .ob
 
-  -- A morphism of CwFs preserves the unit type (its element is then
-  -- preserved automatically, by η)
   record Unit-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality

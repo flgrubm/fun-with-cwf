@@ -40,11 +40,11 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 
     field
       preservesIdTy : (A : X.Ty Γ) (a b : X.Tm Γ A)
-                    → -----------------------------------------------------------------
+                    → ---------------------------------------------------------------------
                       tyMorph (SX.IdTy A a b) ≡ SY.IdTy (tyMorph A) (tmMorph a) (tmMorph b)
 
       preserves-reflId : {A : X.Ty Γ} (a : X.Tm Γ A)
-                       → -----------------------------------------------
+                       → -------------------------------------------------
                          tmMorph (SX.reflId a) Y.≡Tm SY.reflId (tmMorph a)
 
     -- the context of the motive, over any path between the identity types with a
@@ -53,7 +53,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i))
                            (tyMorph (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q))
                            (SY.IdTy (tyMorph A Y.[ Y.p ]Ty) (tmMorph a Y.[ Y.p ]Tm) Y.q)
-                   → --------------------------------------------------------------
+                   → -------------------------------------------------------------------
                      F₀ (SX.IdCtx A a) ≡ SY.IdCtx (tyMorph A) (tmMorph a)
     preservesIdCtx {Γ} {A} a e = preserves▹ (Γ X.▹ A) _ ∙ (λ i → preserves▹ Γ A i Y.▹ e i)
 
@@ -69,7 +69,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                           -- the method
                           {d' : Y.Tm (F₀ Γ) (P' Y.[ SY.reflSub (tmMorph a) ]Ty)}
                           (pd : tmMorph d Y.≡Tm d')
-                        → ------------------------------------------------------------
+                        → -----------------------------------------------------------------
                           PathP (λ i → Y.Tm (preservesIdCtx a e i) (pP i))
                                 (tmMorph (SX.Id-elim a P d)) (SY.Id-elim (tmMorph a) P' d')
 

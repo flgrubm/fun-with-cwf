@@ -41,7 +41,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
       preservesΣTy : (A : X.Ty Γ) (B : X.Ty (Γ X.▹ A))
                      {B' : Y.Ty (F₀ Γ Y.▹ tyMorph A)}
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B'
-                   → ------------------------------------------------------
+                   → ----------------------------------------------------
                      tyMorph (SX.ΣTy A B) ≡ SY.ΣTy (tyMorph A) B'
 
       preserves-pair : {A : X.Ty Γ} {B : X.Ty (Γ X.▹ A)}
@@ -50,7 +50,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                        (pB : PathP (λ i → Y.Ty (preserves▹ Γ A i)) (tyMorph B) B')
                        {b' : Y.Tm (F₀ Γ) (B' Y.[ Y.⟨ tmMorph a ⟩ ]Ty)}
                      → tmMorph b Y.≡Tm b'
-                     → ------------------------------------------------
+                     → --------------------------------------------------
                        tmMorph (SX.pair a b) Y.≡Tm SY.pair (tmMorph a) b'
 
   isPropΣ-Morphism : isProp Σ-Morphism

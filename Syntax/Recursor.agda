@@ -1,4 +1,15 @@
 -- The interpretation of the syntax in an arbitrary model
+--
+-- For a model N, the four functions ⟦_⟧C, ⟦_⟧S, ⟦_⟧T, ⟦_⟧t are
+-- defined by pattern matching. Every operation of a model is a constructor of
+-- the syntax, so a point constructor is sent to the operation of N, a path
+-- constructor to the corresponding law of N and a set-truncation constructor
+-- to the fact that N has sets of substitutions, types and terms.
+--
+-- The interpretation is a morphism of models (⟦⟧-model). It preserves
+-- everything by refl, except that the laws for the eliminators are stated
+-- over paths of contexts that are here only equal to refl.
+--
 open import ACwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.Recursor (t : Theory) where
@@ -33,10 +44,7 @@ open import ACwF.Instances.Syn t
 
 open import Syntax.Base t
 
--- The interpretation of the syntax in a model `N`. (The model is one
--- parameter: every definition in a module is abstracted over the parameters
--- of the module, and every use of one is applied to all of them, which is
--- what type checking spends its time on if there are many.)
+-- The interpretation of the syntax in a model N
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm) where
 
   open Model N
@@ -62,11 +70,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     Eqη' w x = (λ i → ME.eqIntro w (λ j → ME.eqElim w x (i ∧ j))) ▷ ME.Eqη w x
 
   -- The laws of the model that carry a path between types, in the form in
-  -- which the helpers below use them, with every argument explicit. (In the
+  -- which the helpers below use them, with every argument explicit. In the
   -- definitions of the helpers, an inferred argument is a term that mentions
-  -- the four functions, and Agda checks each of those against everything
-  -- defined so far in the mutual block; hence also the implicit arguments
-  -- given by hand there.)
+  -- the four functions and Agda checks each of those against everything
+  -- defined so far in the mutual block; hence are also the implicit arguments
+  -- given by hand there.
   private
     q[⁺]M : (G D : C.ob) (AM : M.Ty G) (σM : C [ D , G ])
             (eM : AM M.[ M.p ]Ty M.[ σM M.⁺ ]Ty ≡ AM M.[ σM ]Ty M.[ M.p ]Ty)
@@ -125,7 +133,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
   -- Agda checks the clauses of the four functions one function at a time,
   -- but the clause for a constructor only typechecks once the interpretation
-  -- of everything in its type computes, and these dependencies go both ways.
+  -- of everything in its type computes and these dependencies go both ways.
   -- So the clauses that need a later function are given by the helpers
   -- declared here, which are defined after all four.
   private
@@ -202,12 +210,12 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                  (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                → M.Tm ⟦ Γ ▹ NatTy ⟧C ⟦ A ⟧T
     ⟦Nat-elimβ-z⟧ : (A : Ty (Γ ▹ NatTy))
-                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                    (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                    (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                   → ⟦ Nat-elim A Az As [ ⟨ Nzero ⟩ ]Tm ⟧t ≡ ⟦ Az ⟧t
     ⟦Nat-elimβ-s⟧ : (A : Ty (Γ ▹ NatTy))
-                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                    (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                    (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                     (n : Tm Γ NatTy)
                     (e : A [ sucσ ]Ty [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Ty
                        ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty)
@@ -215,8 +223,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                           ⟦ As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm ⟧t
                           ⟦ Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm ⟧t
     ⟦Nat-elim[]Tm⟧ : (A : Ty (Γ ▹ NatTy))
-                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                     (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                     (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                      (σ : Subst Δ Γ)
                      {Az' : Tm Δ (A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)}
                      (ez : A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)
@@ -392,9 +400,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     MB.Bool-elim[]Tm {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T (⟦ t ⟧t , ⟦ f ⟧t) ⟦ σ ⟧S {⟦ t' ⟧t , ⟦ f' ⟧t}
                  ((λ i → ⟦ et i ⟧T) , (λ i → ⟦ pt i ⟧t)) ((λ i → ⟦ ef i ⟧T) , (λ i → ⟦ pf i ⟧t))
 
-  -- | The interpretation is a morphism of CwFs, and it preserves everything
-  -- on the nose
 
+  -- | The interpretation is a morphism of CwFs and it preserves everything on the nose
   open Functor
   open CwFMorphism
 
@@ -432,7 +439,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
   private
     -- In the preservation laws for the eliminators the path of contexts is
-    -- `refl ∙ cong (G M.▹_) e` for a path `e` from a type to itself
+    -- refl ∙ cong (G M.▹_) e for a path e from a type to itself
     ▹loop : {G : C.ob} {T : M.Ty G} (e : T ≡ T) → refl ≡ refl ∙ cong (G M.▹_) e
     ▹loop {G} e = rUnit refl ∙ cong (λ e → refl ∙ cong (G M.▹_) e) (M.isSetTy _ _ _ refl e)
 
@@ -497,7 +504,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
   private
     -- the path of contexts in the preservation law for the eliminator of
-    -- identity types is `refl ∙ _`, over a loop of types
+    -- identity types is refl ∙ _, over a loop of types
     Id-elim-pres : (w : HasId t) {G : C.ob} {A : M.Ty G} (a : M.Tm G A)
                    (P : M.Ty (MI.IdCtx w A a)) (d : M.Tm G (P M.[ MI.reflSub w a ]Ty))
                    (e : MI.IdTy w (A M.[ M.p ]Ty) (a M.[ M.p ]Tm) M.q

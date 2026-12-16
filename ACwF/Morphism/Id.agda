@@ -13,7 +13,8 @@ open import ACwF.Morphism.Base
 open Category
 open Functor
 
-module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
+         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
          (F : CwFMorphism C D X Y)
          (SX : Id-Structure X) (SY : Id-Structure Y) where
@@ -29,26 +30,23 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     F₀ : C .ob → D .ob
     F₀ = ctxMorph .F-ob
 
-  private
-    variable
-      Γ : C .ob
-
+  -- A morphism of CwFs preserves identity types
   record Id-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 
     field
-      preservesIdTy : (A : X.Ty Γ) (a b : X.Tm Γ A)
+      preservesIdTy : {Γ : C .ob} (A : X.Ty Γ) (a b : X.Tm Γ A)
                     → -----------------------------------------------------------------
                       tyMorph (SX.IdTy A a b) ≡ SY.IdTy (tyMorph A) (tmMorph a) (tmMorph b)
 
-      preserves-reflId : {A : X.Ty Γ} (a : X.Tm Γ A)
+      preserves-reflId : {Γ : C .ob} {A : X.Ty Γ} (a : X.Tm Γ A)
                        → -----------------------------------------------
                          tmMorph (SX.reflId a) Y.≡Tm SY.reflId (tmMorph a)
 
     -- the context of the motive, over any path between the identity types with a
     -- free endpoint
-    preservesIdCtx : {A : X.Ty Γ} (a : X.Tm Γ A)
+    preservesIdCtx : {Γ : C .ob} {A : X.Ty Γ} (a : X.Tm Γ A)
                    → PathP (λ i → Y.Ty (preserves▹ Γ A i))
                            (tyMorph (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q))
                            (SY.IdTy (tyMorph A Y.[ Y.p ]Ty) (tmMorph a Y.[ Y.p ]Tm) Y.q)
@@ -57,7 +55,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     preservesIdCtx {Γ} {A} a e = preserves▹ (Γ X.▹ A) _ ∙ (λ i → preserves▹ Γ A i Y.▹ e i)
 
     field
-      preserves-Id-elim : {A : X.Ty Γ} (a : X.Tm Γ A) (P : X.Ty (SX.IdCtx A a))
+      preserves-Id-elim : {Γ : C .ob} {A : X.Ty Γ} (a : X.Tm Γ A) (P : X.Ty (SX.IdCtx A a))
                           (d : X.Tm Γ (P X.[ SX.reflSub a ]Ty))
                           (e : PathP (λ i → Y.Ty (preserves▹ Γ A i))
                                      (tyMorph (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q))
@@ -72,6 +70,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                           PathP (λ i → Y.Tm (preservesIdCtx a e i) (pP i))
                                 (tmMorph (SX.Id-elim a P d)) (SY.Id-elim (tmMorph a) P' d')
 
+  -- preservation is a property
   isPropId-Morphism : isProp Id-Morphism
   isPropId-Morphism a b i .Id-Morphism.preservesIdTy A x y =
     Y.isSetTy _ _ _ (a .Id-Morphism.preservesIdTy A x y) (b .Id-Morphism.preservesIdTy A x y) i
@@ -89,7 +88,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   module _ (FI : Id-Morphism) where
 
     opaque
-      IdR : (A : X.Ty Γ) (a b : X.Tm Γ A) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G) → TyR Γᴾ A AM
+      IdR : {Γ : C .ob} (A : X.Ty Γ) (a b : X.Tm Γ A) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G) → TyR Γᴾ A AM
           → (aM : Y.Tm G AM) → TmR Γᴾ a aM → (bM : Y.Tm G AM) → TmR Γᴾ b bM
           → TyR Γᴾ (SX.IdTy A a b) (SY.IdTy AM aM bM)
       IdR {Γ} A a b = J> J> λ aM aᴾ bM bᴾ → at aM (Y.≡Tm→≡ aᴾ) bM (Y.≡Tm→≡ bᴾ)
@@ -100,7 +99,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
           at = J> J> FI .Id-Morphism.preservesIdTy A a b
 
     -- the type of paths from `a`
-    IdFromR : {G : D .ob} (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR Γᴾ A AM)
+    IdFromR : {Γ : C .ob} {G : D .ob} (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR Γᴾ A AM)
               {a : X.Tm Γ A} {aM : Y.Tm G AM} → TmR Γᴾ a aM
             → TyR (▹R Γᴾ Aᴾ) (SX.IdTy (A X.[ X.p ]Ty) (a X.[ X.p ]Tm) X.q)
                   (SY.IdTy (AM Y.[ Y.p ]Ty) (aM Y.[ Y.p ]Tm) Y.q)

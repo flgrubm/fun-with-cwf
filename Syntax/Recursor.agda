@@ -427,25 +427,21 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
       cong (MΣ.ΣTy ⟦ A ⟧T) pB
     , (λ i → MΣ.pair {B = pB i} ⟦ a ⟧t (M.≡Tm→PathP pb (λ i → pB i M.[ M.⟨ ⟦ a ⟧t ⟩ ]Ty) i))
 
-  private
-    -- In the preservation laws for the eliminators the path of contexts is
-    -- `refl ∙ cong (G M.▹_) e` for a path `e` from a type to itself
-    ▹loop : {G : C.ob} {T : M.Ty G} (e : T ≡ T) → refl ≡ refl ∙ cong (G M.▹_) e
-    ▹loop {G} e = rUnit refl ∙ cong (λ e → refl ∙ cong (G M.▹_) e) (M.isSetTy _ _ _ refl e)
-
   ⟦⟧-⊥ : ⊥-Morphism ⟦⟧-morphism Syn⊥ M⊥
   ⟦⟧-⊥ .⊥-Morphism.preserves⊥Ty = refl
-  ⟦⟧-⊥ .⊥-Morphism.preserves-⊥-elim {Γ} A e {A'} =
+  ⟦⟧-⊥ .⊥-Morphism.preserves-⊥-elim {Γ} A {A'} =
+    -- the path of contexts is `refl ∙ refl`
     J (λ d _ → (pA : PathP (λ i → M.Ty (d i)) ⟦ A ⟧T A')
              → PathP (λ i → M.Tm (d i) (pA i)) (M⊥.⊥-elim ⟦ A ⟧T) (M⊥.⊥-elim A'))
       (λ pA i → M⊥.⊥-elim (pA i))
-      (▹loop e)
+      (rUnit refl)
 
   ⟦⟧-Bool : Bool-Morphism ⟦⟧-morphism SynBool MB
   ⟦⟧-Bool .Bool-Morphism.preservesBoolTy  = refl
   ⟦⟧-Bool .Bool-Morphism.preserves-Btrue  = M.reflTm
   ⟦⟧-Bool .Bool-Morphism.preserves-Bfalse = M.reflTm
-  ⟦⟧-Bool .Bool-Morphism.preserves-Bool-elim {Γ} A tf e {A'} pA {tf'} =
+  ⟦⟧-Bool .Bool-Morphism.preserves-Bool-elim {Γ} A tf {A'} pA {tf'} =
+    -- the path of contexts is `refl ∙ refl`
     J (λ d _ → (pA : PathP (λ i → M.Ty (d i)) ⟦ A ⟧T A')
              → ⟦ tf .fst ⟧t M.≡Tm tf' .fst
              → ⟦ tf .snd ⟧t M.≡Tm tf' .snd
@@ -454,9 +450,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
       (λ pA pt pf i → MB.Bool-elim (pA i)
                         ( M.≡Tm→PathP pt (λ i → pA i M.[ M.⟨ MB.Btrue ⟩ ]Ty) i
                         , M.≡Tm→PathP pf (λ i → pA i M.[ M.⟨ MB.Bfalse ⟩ ]Ty) i))
-      (▹loop e) pA
+      (rUnit refl) pA
 
   private
+    -- the paths of contexts in the preservation laws for the natural numbers
+    -- are `refl ∙ refl` and `refl ∙ _`
     Nat-elim-pres : {G : C.ob} (A : M.Ty (G M.▹ MN.NatTy))
                     (Az : M.Tm G (A M.[ M.⟨ MN.Nzero ⟩ ]Ty))
                     (As : M.Tm (G M.▹ MN.NatTy M.▹ A) (A M.[ MN.sucσ ]Ty))
@@ -476,13 +474,13 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-Nat : Nat-Morphism ⟦⟧-morphism SynNat MN
   ⟦⟧-Nat .Nat-Morphism.preservesNatTy  = refl
   ⟦⟧-Nat .Nat-Morphism.preserves-Nzero = M.reflTm
-  ⟦⟧-Nat .Nat-Morphism.preserves-Nsuc {Γ} e =
-    J (λ d _ → (es : PathP (λ i → M.Ty (d i)) (MN.NatTy M.[ M.p ]Ty) (MN.NatTy M.[ M.p ]Ty))
-             → PathP (λ i → M.Tm (d i) (es i)) MN.Nsuc MN.Nsuc)
-      (λ es → M.≡Tm→PathP M.reflTm es)
-      (▹loop e)
-  ⟦⟧-Nat .Nat-Morphism.preserves-Nat-elim {Γ} A Az As e {A'} pA pz es ps =
-    Nat-elim-pres ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t _ (▹loop e) A' pA _ (lUnit _) pz es ps
+  ⟦⟧-Nat .Nat-Morphism.preserves-Nsuc {Γ} =
+    J (λ d _ → (e : PathP (λ i → M.Ty (d i)) (MN.NatTy M.[ M.p ]Ty) (MN.NatTy M.[ M.p ]Ty))
+             → PathP (λ i → M.Tm (d i) (e i)) MN.Nsuc MN.Nsuc)
+      (λ e → M.≡Tm→PathP M.reflTm e)
+      (rUnit refl)
+  ⟦⟧-Nat .Nat-Morphism.preserves-Nat-elim {Γ} A Az As {A'} pA pz es ps =
+    Nat-elim-pres ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t _ (rUnit refl) A' pA _ (lUnit _) pz es ps
 
   ⟦⟧-Eq : (w : HasEq t) → Eq-Morphism ⟦⟧-morphism (SynEq w) (ME w)
   ⟦⟧-Eq w .Eq-Morphism.preservesEqTy A a b = refl

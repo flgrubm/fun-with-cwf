@@ -1,7 +1,6 @@
 module ACwF.Morphism.Base where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.GroupoidLaws using (rUnit)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
@@ -19,30 +18,21 @@ open NatTrans
 open Algebraic
 open Algebraic.CwF
 
--- (not private: the files on morphisms use the same names)
-variable
-  ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level
-
-module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
-
-  private
-    variable
-      Γ Δ : C .ob
-
-  record CwFMorphism (X : CwF C ℓTy ℓTm) (Y : CwF D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓTy' ℓTm'))))))) where
+module _ {ℓOb ℓHom ℓOb' ℓHom'} (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
+  record CwFMorphism {ℓTy ℓTm ℓTy' ℓTm'} (X : CwF C ℓTy ℓTm) (Y : CwF D ℓTy' ℓTm') : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓTy' ℓTm'))))))) where
     no-eta-equality
 
     field
       ctxMorph : Functor C D
-      tyMorph : X .Ty Γ → Y .Ty (ctxMorph .F-ob Γ)
-      tmMorph : {A : X .Ty Γ} → X .Tm Γ A → Y .Tm (ctxMorph .F-ob Γ) (tyMorph A)
+      tyMorph : {Γ : C .ob} → X .Ty Γ → Y .Ty (ctxMorph .F-ob Γ)
+      tmMorph : {Γ : C .ob} {A : X .Ty Γ} → X .Tm Γ A → Y .Tm (ctxMorph .F-ob Γ) (tyMorph A)
 
       preserves⟨⟩ : ctxMorph .F-ob (X .⟨⟩ .fst) ≡ Y .⟨⟩ .fst
 
-      preserves[]Ty : {A : X .Ty Γ} (σ : C [ Δ , Γ ])
+      preserves[]Ty : ∀ {Γ} {Δ} {A : X .Ty Γ} (σ : C [ Δ , Γ ])
         → tyMorph (X ._[_]Ty A σ) ≡ Y ._[_]Ty (tyMorph A) (ctxMorph .F-hom σ)
 
-      preserves[]Tm : {A : X .Ty Γ} {x : X .Tm Γ A} (σ : C [ Δ , Γ ])
+      preserves[]Tm : ∀ {Γ} {Δ} {A : X .Ty Γ} {x : X .Tm Γ A} (σ : C [ Δ , Γ ])
         → PathP (λ i → Y .Tm (ctxMorph .F-ob Δ) (preserves[]Ty {A = A} σ i))
           (tmMorph (X ._[_]Tm x σ))
           (Y ._[_]Tm (tmMorph x) (ctxMorph .F-hom σ))
@@ -50,12 +40,12 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
     field
       preserves▹ : ∀ Γ A → ctxMorph .F-ob (X ._▹_ Γ A) ≡ Y ._▹_ (ctxMorph .F-ob Γ) (tyMorph A)
 
-      preservesp : {A : X .Ty Γ}
+      preservesp : ∀ {Γ} {A : X .Ty Γ}
         → PathP (λ i → D [ preserves▹ Γ A i , ctxMorph .F-ob Γ ])
             (ctxMorph .F-hom (X .p))
             (Y .p)
 
-      preservesq : {A : X .Ty Γ}
+      preservesq : ∀ {Γ} {A : X .Ty Γ}
         → PathP (λ i → Y .Tm (preserves▹ Γ A i) ((preserves[]Ty (X .p) ◁ (λ j → Y ._[_]Ty (tyMorph A) (preservesp j))) i))
             (tmMorph (X .q))
             (Y .q)
@@ -69,24 +59,24 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
       F₀ : C .ob → D .ob
       F₀ = ctxMorph .F-ob
 
-      F₁ : C [ Δ , Γ ] → D [ F₀ Δ , F₀ Γ ]
+      F₁ : ∀ {Δ Γ} → C [ Δ , Γ ] → D [ F₀ Δ , F₀ Γ ]
       F₁ = ctxMorph .F-hom
 
       -- the laws for substitution and for the variable, as equalities of terms
-      preserves[]Tm' : {A : X.Ty Γ} (x : X.Tm Γ A) (σ : C [ Δ , Γ ])
+      preserves[]Tm' : ∀ {Γ Δ} {A : X.Ty Γ} (x : X.Tm Γ A) (σ : C [ Δ , Γ ])
         → tmMorph (x X.[ σ ]Tm) Y.≡Tm tmMorph x Y.[ F₁ σ ]Tm
       preserves[]Tm' x σ = preserves[]Ty σ , preserves[]Tm σ
 
-      preservesq' : {A : X.Ty Γ} → tmMorph (X.q {A = A}) Y.≡Tm[ preserves▹ Γ A ] Y.q
+      preservesq' : ∀ {Γ} {A : X.Ty Γ} → tmMorph (X.q {A = A}) Y.≡Tm[ preserves▹ Γ A ] Y.q
       preservesq' = _ , preservesq
 
     -- the action on terms respects equality of terms
-    tmMorph≡Tm : {A B : X.Ty Γ} {a : X.Tm Γ A} {b : X.Tm Γ B}
+    tmMorph≡Tm : ∀ {Γ} {A B : X.Ty Γ} {a : X.Tm Γ A} {b : X.Tm Γ B}
       → a X.≡Tm b
       → tmMorph a Y.≡Tm tmMorph b
     tmMorph≡Tm (e , h) = cong tyMorph e , congP (λ _ → tmMorph) h
 
-    preserves⟪⟫ : {A : X.Ty Γ} (σ : C [ Δ , Γ ]) (a : X.Tm Δ (A X.[ σ ]Ty))
+    preserves⟪⟫ : ∀ {Γ Δ} {A : X.Ty Γ} (σ : C [ Δ , Γ ]) (a : X.Tm Δ (A X.[ σ ]Ty))
       {a' : Y.Tm (F₀ Δ) (tyMorph A Y.[ F₁ σ ]Ty)}
       → tmMorph a Y.≡Tm a'
       → PathP (λ i → D [ F₀ Δ , preserves▹ Γ A i ])
@@ -102,7 +92,7 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
         Y.∙Tm pa'
         Y.∙Tm Y.symTm (Y.q⟪⟫ (F₁ σ) a'))
 
-    preserves⟨_⟩ : {A : X .Ty Γ} (a : X .Tm Γ A)
+    preserves⟨_⟩ : ∀ {Γ} {A : X .Ty Γ} (a : X .Tm Γ A)
       → PathP (λ i → D [ ctxMorph .F-ob Γ , preserves▹ Γ A i ])
           (ctxMorph .F-hom (X .⟨_⟩ a))
           (Y .⟨_⟩ (tmMorph a))
@@ -116,7 +106,7 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
         Y.∙Tm tmMorph≡Tm (X.q[⟨⟩]Tm a)
         Y.∙Tm Y.symTm (Y.q[⟨⟩]Tm (tmMorph a)))
 
-    preserves⁺ : {A : X .Ty Γ} (σ : C [ Δ , Γ ])
+    preserves⁺ : ∀ {Γ Δ} {A : X .Ty Γ} (σ : C [ Δ , Γ ])
       → PathP (λ i → D
             [ (preserves▹ Δ (X ._[_]Ty A σ) ∙ cong (Y ._▹_ (ctxMorph .F-ob Δ)) (preserves[]Ty σ)) i
             , preserves▹ Γ A i
@@ -145,71 +135,6 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
                    (F₁ X.p) Y.p
         pp = compPathP' {B = λ x → D [ x , F₀ Δ ]} preservesp (λ i → Y.p {A = E i})
 
--- | Paths between morphisms
-
--- Two morphisms of CwFs are equal as soon as their actions on contexts,
--- types and terms are, together with the two paths for the empty context and
--- for context extension.  The remaining laws are equations in sets.
-module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
-         {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F G : CwFMorphism C D X Y) where
-
-  open CwFMorphism
-
-  private
-    module X = Algebraic.CwF X
-    module Y = Algebraic.CwF Y
-    module F = CwFMorphism F
-    module G = CwFMorphism G
-
-    variable
-      Γ Δ : C .ob
-
-  module _
-    (c   : F.ctxMorph ≡ G.ctxMorph)
-    (ty  : ∀ {Γ} (A : X.Ty Γ) → PathP (λ i → Y.Ty (c i .F-ob Γ)) (F.tyMorph A) (G.tyMorph A))
-    (tm  : ∀ {Γ} {A : X.Ty Γ} (a : X.Tm Γ A)
-         → PathP (λ i → Y.Tm (c i .F-ob Γ) (ty A i)) (F.tmMorph a) (G.tmMorph a))
-    (emp : PathP (λ i → c i .F-ob (X.⟨⟩ .fst) ≡ Y.⟨⟩ .fst) F.preserves⟨⟩ G.preserves⟨⟩)
-    (ext : ∀ Γ A → PathP (λ i → c i .F-ob (Γ X.▹ A) ≡ c i .F-ob Γ Y.▹ ty A i)
-                         (F.preserves▹ Γ A) (G.preserves▹ Γ A))
-    where
-
-    private
-      s[]Ty : {A : X.Ty Γ} (σ : C [ Δ , Γ ])
-            → PathP (λ i → ty (A X.[ σ ]Ty) i ≡ ty A i Y.[ c i .F-hom σ ]Ty)
-                    (F.preserves[]Ty σ) (G.preserves[]Ty σ)
-      s[]Ty σ = isProp→PathP (λ i → Y.isSetTy _ _ _) _ _
-
-      s[]Tm : {A : X.Ty Γ} {x : X.Tm Γ A} (σ : C [ Δ , Γ ])
-            → PathP (λ i → PathP (λ j → Y.Tm (c i .F-ob Δ) (s[]Ty {A = A} σ i j))
-                                 (tm (x X.[ σ ]Tm) i) (tm x i Y.[ c i .F-hom σ ]Tm))
-                    (F.preserves[]Tm σ) (G.preserves[]Tm σ)
-      s[]Tm σ = isProp→PathP (λ i → isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _) _ _
-
-      sp : {A : X.Ty Γ}
-         → PathP (λ i → PathP (λ j → D [ ext Γ A i j , c i .F-ob Γ ]) (c i .F-hom (X.p {A = A})) Y.p)
-                 F.preservesp G.preservesp
-      sp = isProp→PathP (λ i → isOfHLevelPathP' 1 (D .isSetHom) _ _) _ _
-
-      sq : {A : X.Ty Γ}
-         → PathP (λ i → PathP (λ j → Y.Tm (ext Γ A i j)
-                                          ((s[]Ty {A = A} X.p i ◁ (λ j → ty A i Y.[ sp {Γ} {A} i j ]Ty)) j))
-                              (tm (X.q {A = A}) i) Y.q)
-                 F.preservesq G.preservesq
-      sq = isProp→PathP (λ i → isOfHLevelPathP' 1 (Y.isSetTm _ _) _ _) _ _
-
-    CwFMorphism≡ : F ≡ G
-    CwFMorphism≡ i .ctxMorph         = c i
-    CwFMorphism≡ i .tyMorph A        = ty A i
-    CwFMorphism≡ i .tmMorph a        = tm a i
-    CwFMorphism≡ i .preserves⟨⟩      = emp i
-    CwFMorphism≡ i .preserves[]Ty σ  = s[]Ty σ i
-    CwFMorphism≡ i .preserves[]Tm σ  = s[]Tm σ i
-    CwFMorphism≡ i .preserves▹ Γ A   = ext Γ A i
-    CwFMorphism≡ i .preservesp       = sp i
-    CwFMorphism≡ i .preservesq       = sq i
-
 -- | What a morphism preserves, over paths of contexts
 
 -- A context of the source is related to one of the target by a path from its
@@ -217,7 +142,8 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 -- operations of a CwF respect this.  Everything is stated for arbitrary
 -- paths and targets (given explicitly, each followed by its path) and proved
 -- by path induction: over constant paths it is a law of the morphism.
-module Over {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+module Over {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
+            {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
             {X : CwF C ℓTy ℓTm} {Y : CwF D ℓTy' ℓTm'} (F : CwFMorphism C D X Y) where
 
   open CwFMorphism F

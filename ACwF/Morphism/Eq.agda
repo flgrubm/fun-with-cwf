@@ -12,7 +12,8 @@ open import ACwF.Morphism.Base
 open Category
 open Functor
 
-module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
+         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
          (F : CwFMorphism C D X Y)
          (SX : Eq-Structure X) (SY : Eq-Structure Y) where
@@ -28,23 +29,21 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     F₀ : C .ob → D .ob
     F₀ = ctxMorph .F-ob
 
-  private
-    variable
-      Γ : C .ob
-
+  -- A morphism of CwFs preserves equality types
   record Eq-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 
     field
-      preservesEqTy : (A : X.Ty Γ) (a b : X.Tm Γ A)
+      preservesEqTy : {Γ : C .ob} (A : X.Ty Γ) (a b : X.Tm Γ A)
                     → -----------------------------------------------------------------
                       tyMorph (SX.EqTy A a b) ≡ SY.EqTy (tyMorph A) (tmMorph a) (tmMorph b)
 
-      preserves-eqIntro : {A : X.Ty Γ} {a b : X.Tm Γ A} (e : a ≡ b)
+      preserves-eqIntro : {Γ : C .ob} {A : X.Ty Γ} {a b : X.Tm Γ A} (e : a ≡ b)
                         → -------------------------------------------------------
                           tmMorph (SX.eqIntro e) Y.≡Tm SY.eqIntro (cong tmMorph e)
 
+  -- preservation is a property
   isPropEq-Morphism : isProp Eq-Morphism
   isPropEq-Morphism a b i .Eq-Morphism.preservesEqTy A x y =
     Y.isSetTy _ _ _ (a .Eq-Morphism.preservesEqTy A x y) (b .Eq-Morphism.preservesEqTy A x y) i

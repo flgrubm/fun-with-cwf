@@ -17,7 +17,8 @@ open import ACwF.Morphism.Nat
 open import ACwF.Morphism.Id
 open import ACwF.Morphism.Eq
 
-module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
+module _ {ℓOb ℓHom ℓOb' ℓHom' ℓTy ℓTm ℓTy' ℓTm' : Level}
+         {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
   -- A morphism of models of `t`: a morphism of CwFs that preserves the type
   -- formers

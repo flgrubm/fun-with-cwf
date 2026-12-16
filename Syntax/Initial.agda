@@ -22,6 +22,7 @@ open import ACwF.Eq
 open import ACwF.Id
 open import ACwF.Models
 open import ACwF.Morphism.Base
+open import ACwF.Morphism.Path
 open import ACwF.Morphism.Empty
 open import ACwF.Morphism.Bool
 open import ACwF.Morphism.Nat
@@ -117,7 +118,10 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     ⊥-elimR : (A : Ty (Γ ▹ ⊥Ty)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (Tᴾ : TyR Γᴾ ⊥Ty M⊥.⊥Ty)
               (AM : M.Ty (G M.▹ M⊥.⊥Ty)) → TyR (▹R Γᴾ Tᴾ) A AM
             → TmR (▹R Γᴾ Tᴾ) (⊥-elim A) (M⊥.⊥-elim AM)
-    ⊥-elimR A = J> λ Tᴾ AM Aᴾ → Aᴾ , F⊥.preserves-⊥-elim A Tᴾ Aᴾ
+    ⊥-elimR A =
+      J> canon F⊥.preserves⊥Ty
+               (λ Tᴾ → ∀ AM → TyR (▹R refl Tᴾ) A AM → TmR (▹R refl Tᴾ) (⊥-elim A) (M⊥.⊥-elim AM))
+               (λ AM Aᴾ → Aᴾ , F⊥.preserves-⊥-elim A Aᴾ)
 
     BoolR : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ BoolTy MB.BoolTy
     BoolR Γᴾ = FB.preservesBoolTy ◁ (λ i → MB.BoolTy {Γᴾ i})
@@ -134,8 +138,13 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
                → (tM : M.Tm G (AM M.[ M.⟨ MB.Btrue ⟩ ]Ty)) → TmR Γᴾ t tM
                → (fM : M.Tm G (AM M.[ M.⟨ MB.Bfalse ⟩ ]Ty)) → TmR Γᴾ f fM
                → TmR (▹R Γᴾ Tᴾ) (Bool-elim A t f) (MB.Bool-elim AM (tM , fM))
-    Bool-elimR A t f =
-      J> λ Tᴾ AM Aᴾ tM tᴾ fM fᴾ → Aᴾ , FB.preserves-Bool-elim A (t , f) Tᴾ Aᴾ tᴾ fᴾ
+    Bool-elimR {Γ = Γ} A t f =
+      J> canon FB.preservesBoolTy
+               (λ Tᴾ → ∀ AM → TyR (▹R refl Tᴾ) A AM
+                     → (tM : M.Tm (F₀ Γ) (AM M.[ M.⟨ MB.Btrue ⟩ ]Ty)) → TmR refl t tM
+                     → (fM : M.Tm (F₀ Γ) (AM M.[ M.⟨ MB.Bfalse ⟩ ]Ty)) → TmR refl f fM
+                     → TmR (▹R refl Tᴾ) (Bool-elim A t f) (MB.Bool-elim AM (tM , fM)))
+               (λ AM Aᴾ tM tᴾ fM fᴾ → Aᴾ , FB.preserves-Bool-elim A (t , f) Aᴾ tᴾ fᴾ)
 
     NatR : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ NatTy MN.NatTy
     NatR Γᴾ = FN.preservesNatTy ◁ (λ i → MN.NatTy {Γᴾ i})
@@ -144,11 +153,12 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     zeroR = J> FN.preserves-Nzero
 
     sucR : (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (Tᴾ : TyR Γᴾ NatTy MN.NatTy) → TmR (▹R Γᴾ Tᴾ) Nsuc MN.Nsuc
-    sucR {Γ = Γ} = J> λ Tᴾ → e Tᴾ , FN.preserves-Nsuc Tᴾ (e Tᴾ)
+    sucR {Γ = Γ} =
+      J> canon FN.preservesNatTy (λ Tᴾ → TmR (▹R refl Tᴾ) (Nsuc {Γ}) MN.Nsuc)
+               (e , FN.preserves-Nsuc e)
       where
-        e : (Tᴾ : TyR refl NatTy MN.NatTy)
-          → TyR (▹R refl Tᴾ) (NatTy {Γ} [ p ]Ty) (MN.NatTy M.[ M.p ]Ty)
-        e Tᴾ = []TyR Tᴾ (pR NatTy _ refl _ Tᴾ)
+        e : TyR (▹R refl FN.preservesNatTy) (NatTy {Γ} [ p ]Ty) (MN.NatTy M.[ M.p ]Ty)
+        e = []TyR FN.preservesNatTy (pR NatTy _ refl _ FN.preservesNatTy)
 
     Nat-elimR : (A : Ty (Γ ▹ NatTy)) (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
@@ -158,9 +168,15 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
               → (AsM : M.Tm (G M.▹ MN.NatTy M.▹ AM) (AM M.[ MN.sucσ ]Ty))
               → TmR (▹R (▹R Γᴾ Tᴾ) Aᴾ) As AsM
               → TmR (▹R Γᴾ Tᴾ) (Nat-elim A Az As) (MN.Nat-elim AM AzM AsM)
-    Nat-elimR A Az As =
-      J> λ Tᴾ AM Aᴾ AzM zᴾ AsM sᴾ →
-        Aᴾ , FN.preserves-Nat-elim A Az As Tᴾ Aᴾ zᴾ (sᴾ .fst) (sᴾ .snd)
+    Nat-elimR {Γ = Γ} A Az As =
+      J> canon FN.preservesNatTy
+               (λ Tᴾ → ∀ AM (Aᴾ : TyR (▹R refl Tᴾ) A AM)
+                     → (AzM : M.Tm (F₀ Γ) (AM M.[ M.⟨ MN.Nzero ⟩ ]Ty)) → TmR refl Az AzM
+                     → (AsM : M.Tm (F₀ Γ M.▹ MN.NatTy M.▹ AM) (AM M.[ MN.sucσ ]Ty))
+                     → TmR (▹R (▹R refl Tᴾ) Aᴾ) As AsM
+                     → TmR (▹R refl Tᴾ) (Nat-elim A Az As) (MN.Nat-elim AM AzM AsM))
+               (λ AM Aᴾ AzM zᴾ AsM sᴾ →
+                  Aᴾ , FN.preserves-Nat-elim A Az As Aᴾ zᴾ (sᴾ .fst) (sᴾ .snd))
 
   -- | Π-types
 

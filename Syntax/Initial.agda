@@ -15,25 +15,25 @@ open import Cubical.Categories.Functor
 open import Cubical.Data.Sigma
 
 open import ACwF.Base
-open import ACwF.Unit
 open import ACwF.Pi
 open import ACwF.Sigma
 open import ACwF.Empty
+open import ACwF.Unit
 open import ACwF.Bool
 open import ACwF.Nat
 open import ACwF.Eq
 open import ACwF.Id
 open import ACwF.Models
 open import ACwF.StrictMorphism.Base
+open import ACwF.StrictMorphism.Pi
+open import ACwF.StrictMorphism.Sigma
 open import ACwF.StrictMorphism.Empty
+open import ACwF.StrictMorphism.Unit
 open import ACwF.StrictMorphism.Bool
 open import ACwF.StrictMorphism.Nat
 open import ACwF.StrictMorphism.Eq
 open import ACwF.StrictMorphism.Id
 open import ACwF.StrictMorphism.Models
-open import ACwF.StrictMorphism.Unit
-open import ACwF.StrictMorphism.Pi
-open import ACwF.StrictMorphism.Sigma
 open import ACwF.Instances.Syn t
 
 open import Syntax.Base t
@@ -46,32 +46,32 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
                   (K : Model-Morphism t Syn N) where
 
   open Model N
-    renaming ( cwf to M ; Units to MU ; Πs to MΠ ; ⊥s to M⊥ ; Bools to MB ; Nats to MN
-             ; Σs to MΣ ; Eqs to ME ; Ids to MI )
+    renaming ( cwf to M ; Πs to MΠ ; Σs to MΣ ; ⊥s to M⊥ ; Units to MU ; Bools to MB
+             ; Nats to MN ; Eqs to ME ; Ids to MI )
   open Model-Morphism K using ()
-    renaming ( cwfMor to F ; Unitmor to FU ; Πmor to FΠ ; ⊥mor to F⊥ ; Boolmor to FB
-             ; Natmor to FN ; Σmor to FΣ ; Eqmor to FE ; Idmor to FI )
+    renaming ( cwfMor to F ; Πmor to FΠ ; Σmor to FΣ ; ⊥mor to F⊥ ; Unitmor to FU
+             ; Boolmor to FB ; Natmor to FN ; Eqmor to FE ; Idmor to FI )
 
   private
     module C = Category C
     module M = Algebraic.CwF M
     module S = Algebraic.CwF SynCwF
     module F = CwFMorphism F
-    module MU = Unit-Structure MU
-    module FU = Unit-Morphism FU
     module MΠ = Π-Structure MΠ
     module FΠ = Π-Morphism FΠ
+    module MΣ = Σ-Structure MΣ
+    module FΣ = Σ-Morphism FΣ
     module M⊥ = ⊥-Structure M⊥
     module F⊥ = ⊥-Morphism F⊥
     module S⊥ = ⊥-Structure Syn⊥
+    module MU = Unit-Structure MU
+    module FU = Unit-Morphism FU
     module MB = Bool-Structure MB
     module FB = Bool-Morphism FB
     module SB = Bool-Structure SynBool
     module MN = Nat-Structure MN
     module FN = Nat-Morphism FN
     module SN = Nat-Structure SynNat
-    module MΣ = Σ-Structure MΣ
-    module FΣ = Σ-Morphism FΣ
 
   open Functor
 
@@ -451,16 +451,16 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   -- The statements with the interpretation filled in form a motive for the
   -- induction principle of the syntax, and the cases above are its methods.
   private
-    ⟦_⟧C' = ⟦_⟧C N
-    ⟦_⟧S' = ⟦_⟧S N
-    ⟦_⟧T' = ⟦_⟧T N
-    ⟦_⟧t' = ⟦_⟧t N
+    ⟦_⟧Con' = ⟦_⟧Con N
+    ⟦_⟧Subst' = ⟦_⟧Subst N
+    ⟦_⟧Ty' = ⟦_⟧Ty N
+    ⟦_⟧Tm' = ⟦_⟧Tm N
 
   motive : Motive ℓOb ℓHom ℓTy (ℓTy ⊔ ℓTm)
-  motive .Motive.PC       Γ       = F₀ Γ ≡ ⟦ Γ ⟧C'
-  motive .Motive.PS       Δᴾ Γᴾ σ = SubR Δᴾ Γᴾ σ ⟦ σ ⟧S'
-  motive .Motive.PT       Γᴾ A    = TyR Γᴾ A ⟦ A ⟧T'
-  motive .Motive.Pt       Γᴾ a    = TmR Γᴾ a ⟦ a ⟧t'
+  motive .Motive.PC       Γ       = F₀ Γ ≡ ⟦ Γ ⟧Con'
+  motive .Motive.PS       Δᴾ Γᴾ σ = SubR Δᴾ Γᴾ σ ⟦ σ ⟧Subst'
+  motive .Motive.PT       Γᴾ A    = TyR Γᴾ A ⟦ A ⟧Ty'
+  motive .Motive.Pt       Γᴾ a    = TmR Γᴾ a ⟦ a ⟧Tm'
   motive .Motive.isPropPS = isOfHLevelPathP' 1 C.isSetHom _ _
   motive .Motive.isPropPT = isOfHLevelPathP' 1 (M.isSetTy _) _ _
   motive .Motive.isPropPt =
@@ -514,15 +514,15 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.Id-elimᴹ Γᴾ {w} Aᴾ {a} aᴾ {P} Pᴾ {d} dᴾ =
     Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 
-  open Elim motive methods renaming (elimC to obP; elimS to subP; elimT to tyP; elimt to tmE)
+  open Elim motive methods renaming (elimCon to obP; elimSubst to subP; elimTy to tyP; elimTm to tmE)
 
   -- | The path from `F` to the interpretation
 
   private
     tmP : {A : Ty Γ} (a : Tm Γ A)
-        → PathP (λ i → M.Tm (obP Γ i) (tyP A i)) (F.tmMorph a) ⟦ a ⟧t'
+        → PathP (λ i → M.Tm (obP Γ i) (tyP A i)) (F.tmMorph a) ⟦ a ⟧Tm'
     tmP {Γ = Γ} {A = A} a =
-      subst (λ S → PathP (λ i → M.Tm (obP Γ i) (S i)) (F.tmMorph a) ⟦ a ⟧t')
+      subst (λ S → PathP (λ i → M.Tm (obP Γ i) (S i)) (F.tmMorph a) ⟦ a ⟧Tm')
             (isOfHLevelPathP' 1 (M.isSetTy _) _ _ _ _)
             (tmE a .snd)
 

@@ -208,8 +208,11 @@ module _ {ℓHom : Level} where
                → As ((γ , n γ) , Velim (γ , n γ))
                ≡ Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))
       -- (codes form a set, so the composite lies over `refl` as well)
-      Velimβ-s n γ = subst (λ r → PathP (λ i → El (r i)) _ _) (isSetV⁰ _ _ _ refl)
-                           (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
+      Velimβ-s n γ =
+        subst (λ r → PathP (λ i → El (r i)) (As ((γ , n γ) , Velim (γ , n γ)))
+                           (Velim (γ , ℕVIso .Iso.inv (suc (ℕVIso .Iso.fun (n γ))))))
+              (isSetV⁰ _ _ _ refl)
+              (symP P2 ∙ElV P3 ∙ElV Velim-c γ (suc k) refl)
         where
           k : ℕ
           k = ℕVIso .Iso.fun (n γ)

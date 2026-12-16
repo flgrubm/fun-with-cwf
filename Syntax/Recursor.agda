@@ -163,7 +163,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
           → M.Tm ⟦ IdCtx w (A [ σ ]Ty) (a [ σ ]Tm) ⟧Con ⟦ IdFrom w a [ σ ⁺ ∘ p ]Ty ⟧Ty
     ⟦qId≡q⟧ : (w : HasId t) {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
               (e : IdFrom w a [ σ ⁺ ∘ p ]Ty ≡ IdFrom w (a [ σ ]Tm) [ p ]Ty)
-            → PathP (λ i → M.Tm ⟦ IdCtx w (A [ σ ]Ty) (a [ σ ]Tm) ⟧Con ⟦ e i ⟧Ty) ⟦ qId a σ ⟧Tm ⟦ q ⟧Tm
+            → PathP (λ i → M.Tm ⟦ IdCtx w (A [ σ ]Ty) (a [ σ ]Tm) ⟧Con ⟦ e i ⟧Ty)
+                    ⟦ qId a σ ⟧Tm ⟦ q ⟧Tm
     ⟦Id-elim⟧ : (w : HasId t) {A : Ty Γ} (a : Tm Γ A)
                     (P : Ty (IdCtx w A a))
                     (d : Tm Γ (P [ reflSub a ]Ty))
@@ -190,7 +191,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                  (eb : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
                  (pb : PathP (λ i → Tm Δ (eb i)) (b [ σ ]Tm) b')
                  (e : ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
-               → PathP (λ i → M.Tm ⟦ Δ ⟧Con ⟦ e i ⟧Ty) ⟦ pair a b [ σ ]Tm ⟧Tm ⟦ pair (a [ σ ]Tm) b' ⟧Tm
+               → PathP (λ i → M.Tm ⟦ Δ ⟧Con ⟦ e i ⟧Ty)
+                       ⟦ pair a b [ σ ]Tm ⟧Tm ⟦ pair (a [ σ ]Tm) b' ⟧Tm
     ⟦lam[]Tm⟧ : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
                 (e : ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
               → PathP (λ i → M.Tm ⟦ Δ ⟧Con ⟦ e i ⟧Ty) ⟦ lam f [ σ ]Tm ⟧Tm ⟦ lam (f [ σ ⁺ ]Tm) ⟧Tm
@@ -293,7 +295,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
   ⟦ a [ σ ]Tm ⟧Tm             = ⟦ a ⟧Tm M.[ ⟦ σ ⟧Subst ]Tm
   ⟦ [id]Tm a i ⟧Tm            = M.≡Tm→PathP (M.[id]Tm ⟦ a ⟧Tm) (M.[id]Ty _) i
-  ⟦ [][]Tm a σ' σ i ⟧Tm       = M.≡Tm→PathP (M.[][]Tm ⟦ a ⟧Tm ⟦ σ' ⟧Subst ⟦ σ ⟧Subst) (M.[][]Ty _ _ _) i
+  ⟦ [][]Tm a σ' σ i ⟧Tm       =
+    M.≡Tm→PathP (M.[][]Tm ⟦ a ⟧Tm ⟦ σ' ⟧Subst ⟦ σ ⟧Subst) (M.[][]Ty _ _ _) i
   ⟦ isSetTm a b e e' i j ⟧Tm  =
     M.isSetTm _ _ ⟦ a ⟧Tm ⟦ b ⟧Tm (λ j → ⟦ e j ⟧Tm) (λ j → ⟦ e' j ⟧Tm) i j
   ⟦ q ⟧Tm                     = M.q
@@ -397,7 +400,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                    {⟦ Az' ⟧Tm} ((λ i → ⟦ ez i ⟧Ty) , (λ i → ⟦ pz i ⟧Tm))
                    {⟦ As' ⟧Tm} ((λ i → ⟦ es i ⟧Ty) , (λ i → ⟦ ps i ⟧Tm))
   ⟦Bool-elim[]Tm⟧ {Γ} {Δ} A t f σ {t'} {f'} et pt ef pf =
-    MB.Bool-elim[]Tm {⟦ Γ ⟧Con} {⟦ Δ ⟧Con} ⟦ A ⟧Ty (⟦ t ⟧Tm , ⟦ f ⟧Tm) ⟦ σ ⟧Subst {⟦ t' ⟧Tm , ⟦ f' ⟧Tm}
+    MB.Bool-elim[]Tm {⟦ Γ ⟧Con} {⟦ Δ ⟧Con} ⟦ A ⟧Ty (⟦ t ⟧Tm , ⟦ f ⟧Tm) ⟦ σ ⟧Subst
+                 {⟦ t' ⟧Tm , ⟦ f' ⟧Tm}
                  ((λ i → ⟦ et i ⟧Ty) , (λ i → ⟦ pt i ⟧Tm)) ((λ i → ⟦ ef i ⟧Ty) , (λ i → ⟦ pf i ⟧Tm))
 
 

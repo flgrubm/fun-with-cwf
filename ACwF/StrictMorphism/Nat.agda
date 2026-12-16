@@ -59,7 +59,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
       preserves-Nsuc : (e : tyMorph (SX.NatTy {Γ}) ≡ SY.NatTy)
                        (es : PathP (λ i → Y.Ty (preserves▹Nat Γ e i))
                                    (tyMorph (SX.NatTy X.[ X.p ]Ty)) (SY.NatTy Y.[ Y.p ]Ty))
-                     → --------------------------------------------------------------
+                     → -------------------------------------------------------------------------
                        PathP (λ i → Y.Tm (preserves▹Nat Γ e i) (es i)) (tmMorph SX.Nsuc) SY.Nsuc
 
       preserves-Nat-elim : (A : X.Ty (Γ X.▹ SX.NatTy))
@@ -78,7 +78,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                                        (tyMorph (A X.[ SX.sucσ ]Ty)) (A' Y.[ SY.sucσ ]Ty))
                            (ps : PathP (λ i → Y.Tm (preserves▹Nat▹ Γ e A pA i) (es i))
                                        (tmMorph As) As')
-                         → -------------------------------------------------------------
+                         → --------------------------------------------------------------
                            PathP (λ i → Y.Tm (preserves▹Nat Γ e i) (pA i))
                                  (tmMorph (SX.Nat-elim A Az As)) (SY.Nat-elim A' Az' As')
 

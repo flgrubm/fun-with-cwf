@@ -1,4 +1,4 @@
--- Morphisms of models: morphisms of CwFs preserving all the type formers
+--Strict morphisms of models: morphisms of CwFs preserving all the type formers up to a path
 module ACwF.StrictMorphism.Models where
 
 open import Agda.Primitive using (_⊔_)
@@ -21,8 +21,6 @@ open import ACwF.StrictMorphism.Eq
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
-  -- A morphism of models of `t`: a morphism of CwFs that preserves the type
-  -- formers
   record Model-Morphism (t : Theory) (M : Model C t ℓTy ℓTm) (N : Model D t ℓTy' ℓTm')
          : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
@@ -45,8 +43,8 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
   open Model-Morphism
 
-  -- Two of them are equal as soon as their morphisms of CwFs are: preserving
-  -- a type former is a property
+  -- Two of them are equal as soon as their morphisms of CwFs are:
+  -- preserving a type former is a property
   Model-Morphism≡ : {t : Theory} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
                     {f g : Model-Morphism t M N} → f .cwfMor ≡ g .cwfMor → f ≡ g
   Model-Morphism≡ {M = M} {N} {f} {g} c = path

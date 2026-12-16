@@ -25,11 +25,10 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
     variable
       Γ Δ : C .ob
 
-  -- A strict morphism of CwFs: the empty context and context extension are
-  -- preserved up to equality (a path), not merely up to isomorphism. Over a
-  -- category with a set of objects this is preservation on the nose; over a
-  -- univalent category a path between objects is an isomorphism, so there it
-  -- is what is usually called a weak morphism.
+  -- A strict morphism of CwFs: the empty context and context
+  -- extension are preserved up to equality/path, not up to
+  -- isomorphism. Over a category with a set of objects this is
+  -- preservation on the nose
   record CwFMorphism (X : CwF C ℓTy ℓTm) (Y : CwF D ℓTy' ℓTm') :
                      Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
@@ -63,7 +62,7 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
                               ◁ (λ j → Y ._[_]Ty (tyMorph A) (preservesp j))) i))
                          (tmMorph (X .q)) (Y .q)
 
-    -- | Derived: the remaining operations are preserved
+    -- The remaining operations are preserved
 
     private
       module X = CwF X
@@ -135,7 +134,6 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
         E : tyMorph (A X.[ σ ]Ty) ≡ tyMorph A Y.[ F₁ σ ]Ty
         E = preserves[]Ty σ
 
-        -- the variable, along the second step of the domain's path
         qE : Y.q {A = tyMorph (A X.[ σ ]Ty)} Y.≡Tm[ cong (F₀ _ Y.▹_) E ] Y.q {A = tyMorph A Y.[ F₁ σ ]Ty}
         qE = (λ i → E i Y.[ Y.p ]Ty) , (λ i → Y.q {A = E i})
 
@@ -150,7 +148,7 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
 
 -- Two morphisms of CwFs are equal as soon as their actions on contexts,
 -- types and terms are, together with the two paths for the empty context and
--- for context extension. The remaining laws are equations in sets.
+-- for context extension
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
          (F G : CwFMorphism C D X Y) where

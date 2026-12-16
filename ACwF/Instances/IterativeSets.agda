@@ -18,6 +18,7 @@ open import ACwF.Sigma
 open import ACwF.Pi
 open import ACwF.Eq
 open import ACwF.Id
+open import ACwF.EqToId
 open import ACwF.Nat
 open import ACwF.Unit
 open import ACwF.Bool
@@ -79,17 +80,11 @@ module _ {ℓHom : Level} where
 
   open Σ-Structure
 
-  V-Σ-Structure : Σ-Structure {ℓHom = ℓHom} VCwF
-  V-Σ-Structure .ΣTy A B x              = Σ⁰ (A x) (λ y → B (x , y))
-  V-Σ-Structure .Σ[]Ty A B σ            = refl
-  V-Σ-Structure .ΣTmIso A B             = Σ-Π-Iso
-  V-Σ-Structure .pair[]Tm a _ σ pb' =
-    refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
-
-module _ {ℓHom : Level} where
-
-  open Algebraic
-  open CwF {ℓHom = ℓHom} VCwF
+  V-Σ-Structure : Σ-Structure VCwF
+  V-Σ-Structure .ΣTy A B x          = Σ⁰ (A x) (λ y → B (x , y))
+  V-Σ-Structure .Σ[]Ty A B σ        = refl
+  V-Σ-Structure .ΣTmIso A B         = Σ-Π-Iso
+  V-Σ-Structure .pair[]Tm a _ σ pb' = refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
 
   open Π-Structure
 
@@ -99,36 +94,18 @@ module _ {ℓHom : Level} where
   V-Π-Structure .ΠTmIso _ _        = invIso curryIso
   V-Π-Structure .lam[]Tm _ _       = refl , refl
 
-module _ {ℓHom : Level} where
-
-  open Algebraic
-  open CwF {ℓHom = ℓHom} VCwF
-
   open Eq-Structure
 
   V-Eq-Structure : Eq-Structure {ℓHom = ℓHom} VCwF
-  V-Eq-Structure .EqTy A a b x           = Id⁰ (A x) (a x) (b x)
-  V-Eq-Structure .Eq[]Ty _ _ _ _         = refl
-  V-Eq-Structure .EqTmIso _ _ _          = funExtIso
-  V-Eq-Structure .eqIntro[]Tm _ _        = refl , refl
+  V-Eq-Structure .EqTy A a b x    = Id⁰ (A x) (a x) (b x)
+  V-Eq-Structure .Eq[]Ty _ _ _ _  = refl
+  V-Eq-Structure .EqTmIso _ _ _   = funExtIso
+  V-Eq-Structure .eqIntro[]Tm _ _ = refl , refl
 
-  open Id-Structure
+  V-Id-Structure : Id-Structure VCwF
+  V-Id-Structure = Eq→Id V-Eq-Structure
 
-  -- elements of `Id⁰` are paths, so `reflId` is `refl` and the eliminator is `J`
-  V-Id-Structure : Id-Structure {ℓHom = ℓHom} VCwF
-  V-Id-Structure .IdTy A a b x                            = Id⁰ (A x) (a x) (b x)
-  V-Id-Structure .Id[]Ty _ _ _ _                          = refl
-  V-Id-Structure .reflId _ _                              = refl
-  V-Id-Structure .reflId[]Tm _ _                          = refl , refl
-  V-Id-Structure .reflId' _ _                             = refl
-  V-Id-Structure .reflId≡reflId' _                        = refl , refl
-  V-Id-Structure .qId _ _                                 = q
-  V-Id-Structure .qId≡q _ _                               = refl , refl
-  V-Id-Structure .Id-elim a P d ((x , y) , e)             = J (λ y e → El (P ((x , y) , e))) (d x) e
-  V-Id-Structure .Id-elimβ a P d                          = funExt λ x → JRefl (λ y e → El (P ((x , y) , e))) (d x)
-  V-Id-Structure .Id-elim[]Tm a P d σ dd' i ((x , y) , e) = J (λ y e → El (P ((σ x , y) , e))) (≡Tm→≡ dd' i x) e
-
-  V-⊥-Structure : ⊥-Structure {ℓHom = ℓHom} VCwF
+  V-⊥-Structure : ⊥-Structure VCwF
   V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
   V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
   V-⊥-Structure .⊥-Structure.q⊥ _      = q
@@ -145,28 +122,18 @@ module _ {ℓHom : Level} where
   V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
   V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl , refl
 
-  private
-    V-Bool-elim : ∀ {Γ} A
-      → Tm Γ (A [ ⟨ (λ _ → true*) ⟩ ]Ty) × Tm Γ (A [ ⟨ (λ _ → false*) ⟩ ]Ty)
-      → Tm (Γ ▹ (λ _ → bool⁰)) A
-    V-Bool-elim _ (_ , af) (x , lift false) = af x
-    V-Bool-elim _ (at , _) (x , lift true)  = at x
-
-    V-Bool-elimβ : ∀ {Γ} A tf
-      → (V-Bool-elim {Γ} A tf [ ⟨ (λ _ → true*) ⟩ ]Tm , V-Bool-elim A tf [ ⟨ (λ _ → false*) ⟩ ]Tm) ≡ tf
-    V-Bool-elimβ _ _ = refl
-
   V-Bool-Structure : Bool-Structure {ℓHom = ℓHom} VCwF
-  V-Bool-Structure .Bool-Structure.BoolTy _      = bool⁰
-  V-Bool-Structure .Bool-Structure.Bool[]Ty _    = refl
-  V-Bool-Structure .Bool-Structure.Btrue _       = true*
-  V-Bool-Structure .Bool-Structure.Bfalse _      = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm _   = refl , refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _  = refl , refl
-  V-Bool-Structure .Bool-Structure.qBool _       = q
-  V-Bool-Structure .Bool-Structure.qBool≡q _     = refl , refl
-  V-Bool-Structure .Bool-Structure.Bool-elim     = V-Bool-elim
-  V-Bool-Structure .Bool-Structure.Bool-elimβ    = V-Bool-elimβ
+  V-Bool-Structure .Bool-Structure.BoolTy _                                    = bool⁰
+  V-Bool-Structure .Bool-Structure.Bool[]Ty _                                  = refl
+  V-Bool-Structure .Bool-Structure.Btrue _                                     = true*
+  V-Bool-Structure .Bool-Structure.Bfalse _                                    = false*
+  V-Bool-Structure .Bool-Structure.Btrue[]Tm _                                 = refl , refl
+  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _                                = refl , refl
+  V-Bool-Structure .Bool-Structure.qBool _                                     = q
+  V-Bool-Structure .Bool-Structure.qBool≡q _                                   = refl , refl
+  V-Bool-Structure .Bool-Structure.Bool-elim _ (at , _) (x , lift true)        = at x
+  V-Bool-Structure .Bool-Structure.Bool-elim _ (_ , af) (x , lift false)       = af x
+  V-Bool-Structure .Bool-Structure.Bool-elimβ _ _                              = refl
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pt _ i (x , lift true)  = ≡Tm→≡ pt i x
   V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = ≡Tm→≡ pf i x
 
@@ -202,15 +169,22 @@ module _ {ℓHom : Level} where
   V-Nat-Structure .Nat-Structure.Nat-elim            = V-Nat-elim
   V-Nat-Structure .Nat-Structure.Nat-elimβ-z _ _ _   = refl
   V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ = refl , refl
-  -- the types of the cases agree strictly, so `pz` and `ps` are plain paths
   V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
     funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
--- | The V⁰ families model as a model of type theory without universes
-
 module _ {ℓ : Level} where
 
-  -- the extensional theory: equality types, and no identity types of its own
+  V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-TT₀ .Model.cwf   = VCwF
+  V-TT₀ .Model.Πs    = V-Π-Structure
+  V-TT₀ .Model.Σs    = V-Σ-Structure
+  V-TT₀ .Model.⊥s    = V-⊥-Structure
+  V-TT₀ .Model.Units = V-Unit-Structure
+  V-TT₀ .Model.Bools = V-Bool-Structure
+  V-TT₀ .Model.Nats  = V-Nat-Structure
+  V-TT₀ .Model.Eqs ()
+  V-TT₀ .Model.Ids ()
+
   V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
   V-ETT₀ .Model.cwf   = VCwF
   V-ETT₀ .Model.Πs    = V-Π-Structure
@@ -222,18 +196,6 @@ module _ {ℓ : Level} where
   V-ETT₀ .Model.Eqs _ = V-Eq-Structure
   V-ETT₀ .Model.Ids ()
 
-  -- the intensional theory: its identity types are the equality types
   V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
   V-ITT₀ = ETT₀→ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ V-ETT₀
 
-  -- the core theory
-  V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-TT₀ .Model.cwf   = VCwF
-  V-TT₀ .Model.Πs    = V-Π-Structure
-  V-TT₀ .Model.Σs    = V-Σ-Structure
-  V-TT₀ .Model.⊥s    = V-⊥-Structure
-  V-TT₀ .Model.Units = V-Unit-Structure
-  V-TT₀ .Model.Bools = V-Bool-Structure
-  V-TT₀ .Model.Nats  = V-Nat-Structure
-  V-TT₀ .Model.Eqs ()
-  V-TT₀ .Model.Ids ()

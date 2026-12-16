@@ -1,5 +1,7 @@
 module ACwF.Morphism.Nat where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 
@@ -15,8 +17,7 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y)
-         (SX : Nat-Structure X) (SY : Nat-Structure Y) where
+         (F : CwFMorphism C D X Y) (SX : Nat-Structure X) (SY : Nat-Structure Y) where
 
   open CwFMorphism F
 
@@ -46,15 +47,15 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                  → F₀ (Γ X.▹ SX.NatTy X.▹ A) ≡ F₀ Γ Y.▹ SY.NatTy Y.▹ A'
   preserves▹Nat▹ Γ e A pA = preserves▹ (Γ X.▹ SX.NatTy) A ∙ (λ i → preserves▹Nat Γ e i Y.▹ pA i)
 
-  record Nat-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  record Nat-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
 
     field
       preservesNatTy  : tyMorph (SX.NatTy {Γ}) ≡ SY.NatTy
+
       preserves-Nzero : tmMorph (SX.Nzero {Γ}) Y.≡Tm SY.Nzero
 
-      -- over any path between the natural numbers, and between the types
       preserves-Nsuc : (e : tyMorph (SX.NatTy {Γ}) ≡ SY.NatTy)
                        (es : PathP (λ i → Y.Ty (preserves▹Nat Γ e i))
                                    (tyMorph (SX.NatTy X.[ X.p ]Ty)) (SY.NatTy Y.[ Y.p ]Ty))
@@ -75,7 +76,8 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                            {As' : Y.Tm (F₀ Γ Y.▹ SY.NatTy Y.▹ A') (A' Y.[ SY.sucσ ]Ty)}
                            (es : PathP (λ i → Y.Ty (preserves▹Nat▹ Γ e A pA i))
                                        (tyMorph (A X.[ SX.sucσ ]Ty)) (A' Y.[ SY.sucσ ]Ty))
-                           (ps : PathP (λ i → Y.Tm (preserves▹Nat▹ Γ e A pA i) (es i)) (tmMorph As) As')
+                           (ps : PathP (λ i → Y.Tm (preserves▹Nat▹ Γ e A pA i) (es i))
+                                       (tmMorph As) As')
                          → -------------------------------------------------------------
                            PathP (λ i → Y.Tm (preserves▹Nat Γ e i) (pA i))
                                  (tmMorph (SX.Nat-elim A Az As)) (SY.Nat-elim A' Az' As')

@@ -4,12 +4,11 @@ open import ACwF.Models using (Theory; HasId; HasEq)
 module Syntax.Syn (t : Theory) where
 
 open import Cubical.Foundations.Prelude
-
-open import Cubical.Data.Sigma
+open import Cubical.Foundations.Isomorphism
 
 open import Cubical.Categories.Category
 
-open import Cubical.Foundations.Isomorphism
+open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt)
 
 open import ACwF.Base
@@ -22,6 +21,7 @@ open import ACwF.Nat
 open import ACwF.Eq
 open import ACwF.Id
 open import ACwF.Models
+
 open import Syntax.Base t
 
 -- | The category of contexts and substitutions
@@ -43,7 +43,7 @@ private
     Γ Δ Θ : Con
 
   -- The paths of types that the two computation rules for the variable lie
-  -- over.  (The syntax states them over any path.)
+  -- over. (The syntax states them over any path.)
   [p][⁺]Ty : {A : Ty Γ} (B : Ty Γ) (σ : Subst Δ Γ)
            → B [ p {A = A} ]Ty [ σ ⁺ ]Ty ≡ B [ σ ]Ty [ p ]Ty
   [p][⁺]Ty B σ = sym ([][]Ty B (σ ⁺) p) ∙ cong (B [_]Ty) (p∘⁺ σ) ∙ [][]Ty B p σ
@@ -145,7 +145,8 @@ Syn⊥ : ⊥-Structure SynCwF
 Syn⊥ .⊥-Structure.⊥Ty        = ⊥Ty
 Syn⊥ .⊥-Structure.⊥[]Ty      = ⊥[]Ty
 Syn⊥ .⊥-Structure.q⊥         = q⊥
-Syn⊥ .⊥-Structure.q⊥≡q σ     = ⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p) , q⊥≡q σ (⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p))
+Syn⊥ .⊥-Structure.q⊥≡q σ     =
+  ⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p) , q⊥≡q σ (⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p))
 Syn⊥ .⊥-Structure.⊥-elim     = ⊥-elim
 Syn⊥ .⊥-Structure.⊥-elim[]Tm = ⊥-elim[]Tm
 
@@ -206,7 +207,7 @@ private
   module S = CwF SynCwF
 
 -- The proof of an equality type from an equality is reflexivity,
--- transported.  It is opaque, with the equation that says so: the transport
+-- transported. It is opaque, with the equation that says so: the transport
 -- is in a family of terms of the syntax, and nothing should compute with it.
 opaque
   eqIntroS : (w : HasEq t) {A : Ty Γ} {a b : Tm Γ A} → a ≡ b → Tm Γ (EqTy w A a b)

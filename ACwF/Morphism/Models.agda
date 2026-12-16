@@ -1,6 +1,8 @@
 -- Morphisms of models: morphisms of CwFs preserving all the type formers
 module ACwF.Morphism.Models where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 
@@ -22,8 +24,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
   -- A morphism of models of `t`: a morphism of CwFs that preserves the type
   -- formers
   record Model-Morphism (t : Theory) (M : Model C t ℓTy ℓTm) (N : Model D t ℓTy' ℓTm')
-         : Type (ℓ-max (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))
-                       (ℓ-max (ℓ-max ℓOb' ℓHom') (ℓ-max ℓTy' ℓTm'))) where
+         : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
 

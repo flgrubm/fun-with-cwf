@@ -1,5 +1,7 @@
 module ACwF.Morphism.Unit where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 
 open import Cubical.Categories.Category
@@ -14,8 +16,7 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y)
-         (SX : Unit-Structure X) (SY : Unit-Structure Y) where
+         (F : CwFMorphism C D X Y) (SX : Unit-Structure X) (SY : Unit-Structure Y) where
 
   open CwFMorphism F
 
@@ -33,7 +34,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 
   -- A morphism of CwFs preserves the unit type (its element is then
   -- preserved automatically, by η)
-  record Unit-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  record Unit-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
 

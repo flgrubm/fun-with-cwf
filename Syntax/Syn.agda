@@ -8,6 +8,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
+open import Cubical.Categories.Limits.Terminal
 
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Unit using (tt)
@@ -199,6 +200,7 @@ SynΣ .Σ-Structure.ΣTmIso A B =
       (λ ab → ΣPathP (Σβ₁ (ab .fst) (ab .snd) , Σβ₂ (ab .fst) (ab .snd))) Ση
 SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
   Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
+
 
 -- | Equality types
 

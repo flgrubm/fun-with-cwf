@@ -5,11 +5,13 @@ module Syntax.Initial (t : Theory) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.GroupoidLaws using (rUnit)
 
 open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
+open import Cubical.Categories.Limits.Terminal
 
 open import ACwF.Base
 open import ACwF.Unit

@@ -36,15 +36,16 @@ open import Syntax.NatSingle
 open import Syntax.IdSingle
 
 -- The target of the interpretation: a category with a CwF structure and the
--- structure for each type former of the theory.  It is one record, so that
--- the definitions below have few parameters: every definition in a module is
--- abstracted over the parameters of the module, and every use of one is
--- applied to all of them, which is what type checking spends its time on if
--- there are many.
-record Structures {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓTm : Level)
-       : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))) where
+-- structure for each type former of the theory.  It is one record, levels
+-- and category included, so that the definitions below have a single
+-- parameter: every definition in a module is abstracted over the parameters
+-- of the module, and every use of one is applied to all of them, which is
+-- what type checking spends its time on if there are many.
+record Structures : Typeω where
   no-eta-equality
   field
+    {ℓOb ℓHom ℓTy ℓTm} : Level
+    {C}   : Category ℓOb ℓHom
     cwf   : Algebraic.CwF C ℓTy ℓTm
     Units : Unit-Structure cwf
     Πs    : Π-Structure cwf
@@ -55,9 +56,9 @@ record Structures {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓT
     Eqs   : HasEq t → Eq-Structure cwf
     Ids   : HasId t → Id-Structure cwf
 
-module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm) where
+module _ (N : Structures) where
 
-  open Structures N
+  open Structures N using (C)
     renaming ( cwf to M ; Units to MU ; Πs to MΠ ; ⊥s to M⊥ ; Bools to MB ; Nats to MN
              ; Σs to MΣ ; Eqs to ME ; Ids to MI )
 

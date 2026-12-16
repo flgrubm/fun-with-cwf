@@ -50,9 +50,9 @@ open import Syntax.ElimProp t
 -- involving that morphism.  The equations live in sets, so they are the
 -- convenient form for proofs; the paths are what a path of morphisms of
 -- CwFs is made of.
-module Coe {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm) where
+module Coe (N : Structures) where
 
-  open Structures N renaming (cwf to M)
+  open Structures N using (C) renaming (cwf to M)
 
   private
     module C = Category C
@@ -146,8 +146,9 @@ module Coe {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : S
 
 -- A morphism of CwFs from the syntax that preserves the structure for each
 -- type former, as one record (for the same reason as `Structures`)
-record Morphism {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm)
-       : Type (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm)) where
+record Morphism (N : Structures)
+       : Type (ℓ-max (ℓ-max (Structures.ℓOb N) (Structures.ℓHom N))
+                     (ℓ-max (Structures.ℓTy N) (Structures.ℓTm N))) where
   no-eta-equality
   open Structures N
   field
@@ -161,9 +162,9 @@ record Morphism {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (
     Eqmor   : (w : HasEq t) → Eq-Morphism cwfMor (SynEq w) (Eqs w)
     Idmor   : (w : HasId t) → Id-Morphism cwfMor (SynId w) (Ids w)
 
-module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm) (K : Morphism N) where
+module Uniqueness (N : Structures) (K : Morphism N) where
 
-  open Structures N
+  open Structures N using (ℓOb; ℓHom; ℓTy; ℓTm; C)
     renaming ( cwf to M ; Units to MU ; Πs to MΠ ; ⊥s to M⊥ ; Bools to MB ; Nats to MN
              ; Σs to MΣ ; Eqs to ME ; Ids to MI )
   open Morphism K using ()
@@ -1201,7 +1202,11 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     ⟦_⟧T' = ⟦_⟧T N
     ⟦_⟧t' = ⟦_⟧t N
 
-  motive : Motive ℓOb ℓHom ℓTy (ℓ-max ℓTy ℓTm)
+  motive : Motive
+  motive .Motive.ℓC       = ℓOb
+  motive .Motive.ℓS       = ℓHom
+  motive .Motive.ℓT       = ℓTy
+  motive .Motive.ℓt       = ℓ-max ℓTy ℓTm
   motive .Motive.PC       Γ       = F₀ Γ ≡ ⟦ Γ ⟧C'
   motive .Motive.PS       Δᴾ Γᴾ σ = SubE Δᴾ Γᴾ σ ⟦ σ ⟧S'
   motive .Motive.PT       Γᴾ A    = TyE Γᴾ A ⟦ A ⟧T'

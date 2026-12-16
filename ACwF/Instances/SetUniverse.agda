@@ -70,11 +70,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
     UCwF .p∘⟨⟩≡id a        = funExt λ x → fstPairSigma _ _
     UCwF .q[⟨⟩]Tm {A = A} a = (funExt λ x → cong A (fstPairSigma _ _)) , (funExt λ x → sndPairSigma _ _)
     UCwF .⟪_,_⟫ σ a x      = pairSigma (σ x) (a x)
-    UCwF .p⟪⟫ σ a          = funExt λ x → fstPairSigma _ _
-    UCwF .q⟪⟫ {A = A} σ a  = (funExt λ x → cong A (fstPairSigma _ _)) , (funExt λ x → sndPairSigma _ _)
-    UCwF .⟪⟫∘ σ' σ a (e , pa') i x =
-      pairSigma (σ (σ' x)) (ElPathP SU {e = λ j → e j x} {e' = refl} (λ j → pa' j x) (~ i))
-    UCwF .⟪p,q⟫ A          = funExt λ x → ηSigma _
+    UCwF .⟪⟫≡⁺∘⟨⟩ σ a      =
+      funExt λ x → cong₂ pairSigma (sym (cong σ (fstPairSigma x (a x)))) (symP (sndPairSigma x (a x)))
 
   module U-Σ
     where

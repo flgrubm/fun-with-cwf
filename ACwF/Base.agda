@@ -20,7 +20,6 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   Ctx = Category.ob C
 
-  -- potentially rename
   _⟶_ : (Δ Γ : Ctx) → Type ℓHom
   Δ ⟶ Γ = C [ Δ , Γ ]
 
@@ -38,7 +37,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
       -- Empty context
       ⟨⟩ : Terminal C
 
-      -- | Types
+      -- Types
 
       Ty : (Γ : Ctx) → Type ℓTy
 
@@ -56,7 +55,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
              → -------------------------------------------
                A [ σ ∘ σ' ]Ty ≡ (A [ σ ]Ty ) [ σ' ]Ty
 
-      -- | Terms
+      -- Terms
 
       Tm : (Γ : Ctx) (A : Ty Γ) → Type ℓTm
 
@@ -66,11 +65,10 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
              → -----------------------------------
                Tm Δ (A [ σ ]Ty)
 
-    -- Equality of terms whose types are only equal up to a path. As
-    -- types form a set, the path is irrelevant and the relation is a
-    -- proposition. Laws stated with it never have to name a coercion
-    -- path: whoever proves one picks the path and whoever uses one
-    -- gets it over any path they like through ≡Tm→PathP.
+    -- Equality of terms whose types are only equal up to a path. Laws
+    -- stated with it never have to name a coercion path: whoever
+    -- proves one picks the path and whoever uses one gets it over any
+    -- path they like through ≡Tm→PathP.
     infix 4 _≡Tm_
 
     _≡Tm_ : {A B : Ty Γ} → Tm Γ A → Tm Γ B → Type (ℓ-max ℓTy ℓTm)
@@ -85,8 +83,8 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
              → ------------------------------------------------
                a [ σ ∘ σ' ]Tm ≡Tm a [ σ ]Tm [ σ' ]Tm
 
-      -- | Context extension
-
+    -- Context extension
+    field
       _▹_ : (Γ : Ctx) (A : Ty Γ) → Ctx
 
       p : {A : Ty Γ} → Γ ▹ A ⟶ Γ
@@ -97,7 +95,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     infix  40 _[_]Tm
     infixl 30 _▹_
 
-    -- | Single substitutions calculus
+    -- Single substitution calculus
     field
       _⁺ : {A : Ty Γ} (σ : Δ ⟶ Γ)
          → ----------------------
@@ -140,33 +138,18 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
                 q [ ⟨ a ⟩ ]Tm ≡Tm a
 
 
-    -- Pairing; this is redundant data, but included for convenience (e.g. to define Id types)
+    -- Pairing: this is redundant data, but included for convenience (e.g. to define Id types)
     field
       ⟪_,_⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
             → ---------------------------------------------
               Δ ⟶ Γ ▹ A
 
-      p⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
-          → ---------------------------------------------
-            p ∘ ⟪ σ , a ⟫ ≡ σ
-
-      q⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
-          → ---------------------------------------------
-            q [ ⟪ σ , a ⟫ ]Tm ≡Tm a
-
-      ⟪⟫∘ : {A : Ty Γ} (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
-            -- Used to present a[σ'] so that we don't need subst/transport
-            {a' : Tm Θ (A [ σ ∘ σ' ]Ty)}
-          → a' ≡Tm a [ σ' ]Tm
-          → -------------------------------
-            ⟪ σ , a ⟫ ∘ σ' ≡ ⟪ σ ∘ σ' , a' ⟫
-
-      ⟪p,q⟫ : (A : Ty Γ)
-            → ------------------------
-              ⟪ p {A = A} , q ⟫ ≡ id
+      ⟪⟫≡⁺∘⟨⟩ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+              → --------------------------
+                ⟪ σ , a ⟫ ≡ σ ⁺ ∘ ⟨ a ⟩
 
 
-    -- | Reasoning with `_≡Tm_`
+    -- | Derived properties
 
     -- `Ty Γ` is a set, so a dependent path of terms may be reindexed along *any*
     -- other type-path with the same endpoints.
@@ -223,6 +206,42 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     [p][⁺]Tm b σ =
       symTm ([][]Tm b (σ ⁺) p) ∙Tm cong[]Tm reflTm (p∘⁺ σ) ∙Tm [][]Tm b p σ
 
+    -- | The laws of pairing
+
+    p⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+        → ---------------------------------------------
+          p ∘ ⟪ σ , a ⟫ ≡ σ
+    p⟪⟫ σ a =
+        cong (p ∘_) (⟪⟫≡⁺∘⟨⟩ σ a)
+      ∙ ⋆Assoc ⟨ a ⟩ (σ ⁺) p ∙ cong (_∘ ⟨ a ⟩) (p∘⁺ σ) ∙ sym (⋆Assoc ⟨ a ⟩ p σ)
+      ∙ cong (σ ∘_) (p∘⟨⟩≡id a) ∙ ⋆IdL σ
+
+    q⟪⟫ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+        → ---------------------------------------------
+          q [ ⟪ σ , a ⟫ ]Tm ≡Tm a
+    q⟪⟫ σ a =
+          cong[]Tm reflTm (⟪⟫≡⁺∘⟨⟩ σ a)
+      ∙Tm [][]Tm q ⟨ a ⟩ (σ ⁺) ∙Tm cong[]Tm (q[⁺]Tm σ) refl ∙Tm q[⟨⟩]Tm a
+
+    ⟪⟫∘ : {A : Ty Γ} (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
+          -- Used to present a[σ'] so that we don't need subst/transport
+          {a' : Tm Θ (A [ σ ∘ σ' ]Ty)}
+        → a' ≡Tm a [ σ' ]Tm
+        → -------------------------------
+          ⟪ σ , a ⟫ ∘ σ' ≡ ⟪ σ ∘ σ' , a' ⟫
+    ⟪⟫∘ {A = A} σ' σ a {a'} h =
+        cong (_∘ σ') (⟪⟫≡⁺∘⟨⟩ σ a)
+      ∙ sym (⋆Assoc σ' ⟨ a ⟩ (σ ⁺))
+      ∙ cong (σ ⁺ ∘_) (⟨⟩∘ a σ')
+      ∙ ⋆Assoc ⟨ a [ σ' ]Tm ⟩ (σ' ⁺) (σ ⁺)
+      ∙ (λ i → ∘⁺ σ' σ (~ i) ∘ ⟨ ≡Tm→PathP h ([][]Ty A σ' σ) (~ i) ⟩)
+      ∙ sym (⟪⟫≡⁺∘⟨⟩ (σ ∘ σ') a')
+
+    ⟪p,q⟫ : (A : Ty Γ)
+          → ------------------------
+            ⟪ p {A = A} , q ⟫ ≡ id
+    ⟪p,q⟫ A = ⟪⟫≡⁺∘⟨⟩ p q ∙ p⁺∘⟨q⟩≡id
+
     -- | Extensionality for substitutions into `Γ ▹ A`
 
     -- every substitution into `Γ ▹ A` is a pairing
@@ -251,18 +270,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
         r : PathP (λ i → Tm Δ (A [ e i ]Ty)) _ _
         r = ≡Tm→PathP (qτ ∙Tm h ∙Tm symTm qτ') _
 
-    -- pairing is weakening followed by instantiation
-    ⟪⟫≡⁺∘⟨⟩ : {A : Ty Γ} (σ : Δ ⟶ Γ) (a : Tm Δ (A [ σ ]Ty))
-            → --------------------------
-              ⟪ σ , a ⟫ ≡ σ ⁺ ∘ ⟨ a ⟩
-    ⟪⟫≡⁺∘⟨⟩ σ a =
-      ⟪⟫-ext ( p⟪⟫ σ a
-             ∙ sym ( ⋆Assoc ⟨ a ⟩ (σ ⁺) p ∙ cong (_∘ ⟨ a ⟩) (p∘⁺ σ) ∙ sym (⋆Assoc ⟨ a ⟩ p σ)
-                   ∙ cong (σ ∘_) (p∘⟨⟩≡id a) ∙ ⋆IdL σ))
-             ( q⟪⟫ σ a
-             ∙Tm symTm ([][]Tm q ⟨ a ⟩ (σ ⁺) ∙Tm cong[]Tm (q[⁺]Tm σ) refl ∙Tm q[⟨⟩]Tm a))
-
-    -- | Equality of terms over a path of contexts
+    -- Equality of terms over a path of contexts
 
     -- Contexts need not form a set, so the path between them is given; the
     -- path between the types is still immaterial
@@ -328,12 +336,7 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
 
   open CwF
 
-  -- | Two CwFs on the same base category are equal as soon as their
-  -- *computational* parts agree: the empty context, types and terms with their
-  -- substitution, context extension with its projection, generic variable,
-  -- weakening and sections.  Everything else — the h-level fields and all the
-  -- laws and coherences — is a proposition (equations in the sets `Ty`, `Tm`
-  -- and `C [_,_]`), hence transported for free by `isProp→PathP`.
+  -- Two CwFs on the same base category are equal as soon as their data agree
   module _ {ℓTy ℓTm : Level} (Cw Cw' : CwF ℓTy ℓTm)
     (⟨⟩≡ : Cw .⟨⟩ .fst ≡ Cw' .⟨⟩ .fst)
     (Ty≡ : Cw .Ty ≡ Cw' .Ty)
@@ -359,11 +362,6 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     where
 
     private
-      -- The propositional fields, in dependency order: each one is stated as a
-      -- `PathP` over the computational data above and filled by `isProp→PathP`.
-      -- They are defined *before* the record so that no clause of
-      -- `makeACwFPath` refers to `makeACwFPath` itself.
-
       isSetTy≡ : PathP (λ i → (Γ : Ctx) → isSet (Ty≡ i Γ))
                        (Cw .isSetTy) (Cw' .isSetTy)
       isSetTy≡ = isProp→PathP (λ i → isPropΠ λ _ → isPropIsSet) _ _
@@ -458,35 +456,12 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
       q[⟨⟩]Tm≡ = isProp→PathP
         (λ i → isPropImplicitΠ2 λ _ _ → isPropΠ λ _ → isPropEqTm i _ _) _ _
 
-      p⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
-                          (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
-                        → p≡ i {A = A} ∘ ⟪⟫≡ i {A = A} σ a ≡ σ)
-                   (Cw .p⟪⟫) (Cw' .p⟪⟫)
-      p⟪⟫≡ = isProp→PathP
+      ⟪⟫≡⁺∘⟨⟩≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
+                              (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
+                            → ⟪⟫≡ i {A = A} σ a ≡ ⁺≡ i σ ∘ ⟨⟩'≡ i a)
+                       (Cw .⟪⟫≡⁺∘⟨⟩) (Cw' .⟪⟫≡⁺∘⟨⟩)
+      ⟪⟫≡⁺∘⟨⟩≡ = isProp→PathP
         (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isSetHom _ _) _ _
-
-      q⟪⟫≡ : PathP (λ i → {Γ Δ : Ctx} {A : Ty≡ i Γ}
-                          (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
-                        → EqTm i ([]Tm≡ i (q≡ i {A = A}) (⟪⟫≡ i {A = A} σ a)) a)
-                   (Cw .q⟪⟫) (Cw' .q⟪⟫)
-      q⟪⟫≡ = isProp→PathP
-        (λ i → isPropImplicitΠ3 λ _ _ _ → isPropΠ2 λ _ _ → isPropEqTm i _ _) _ _
-
-      ⟪⟫∘≡ : PathP (λ i → {Γ Θ Δ : Ctx} {A : Ty≡ i Γ}
-                          (σ' : Θ ⟶ Δ) (σ : Δ ⟶ Γ) (a : Tm≡ i Δ ([]Ty≡ i A σ))
-                          {a' : Tm≡ i Θ ([]Ty≡ i A (σ ∘ σ'))}
-                        → EqTm i a' ([]Tm≡ i a σ')
-                        → ⟪⟫≡ i {A = A} σ a ∘ σ' ≡ ⟪⟫≡ i {A = A} (σ ∘ σ') a')
-                   (Cw .⟪⟫∘) (Cw' .⟪⟫∘)
-      ⟪⟫∘≡ = isProp→PathP
-        (λ i → isPropImplicitΠ4 λ _ _ _ _ → isPropΠ3 λ _ _ _ →
-                 isPropImplicitΠ λ _ → isPropΠ λ _ → isSetHom _ _) _ _
-
-      ⟪p,q⟫≡ : PathP (λ i → {Γ : Ctx} (A : Ty≡ i Γ)
-                          → ⟪⟫≡ i {A = A} (p≡ i {A = A}) (q≡ i {A = A}) ≡ id)
-                     (Cw .⟪p,q⟫) (Cw' .⟪p,q⟫)
-      ⟪p,q⟫≡ = isProp→PathP
-        (λ i → isPropImplicitΠ λ _ → isPropΠ λ _ → isSetHom _ _) _ _
 
     makeACwFPath : Cw ≡ Cw'
     makeACwFPath i .⟨⟩ =
@@ -515,8 +490,5 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
     makeACwFPath i .p∘⟨⟩≡id   = p∘⟨⟩≡id≡ i
     makeACwFPath i .q[⟨⟩]Tm   = q[⟨⟩]Tm≡ i
     makeACwFPath i .⟪_,_⟫     = ⟪⟫≡ i
-    makeACwFPath i .p⟪⟫       = p⟪⟫≡ i
-    makeACwFPath i .q⟪⟫       = q⟪⟫≡ i
-    makeACwFPath i .⟪⟫∘       = ⟪⟫∘≡ i
-    makeACwFPath i .⟪p,q⟫     = ⟪p,q⟫≡ i
+    makeACwFPath i .⟪⟫≡⁺∘⟨⟩   = ⟪⟫≡⁺∘⟨⟩≡ i
 

@@ -505,16 +505,17 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 
   open Elim motive methods
+    renaming (elimCon to obP; elimSubst to subP; elimTy to tyP; elimTm to tmE)
 
   -- | The path from F to the interpretation
 
   private
     tmP : {A : Ty Γ} (a : Tm Γ A)
-        → PathP (λ i → M.Tm (elimCon Γ i) (elimTy A i)) (F.tmMorph a) ⟦ a ⟧Tm'
+        → PathP (λ i → M.Tm (obP Γ i) (tyP A i)) (F.tmMorph a) ⟦ a ⟧Tm'
     tmP {Γ = Γ} {A = A} a =
-      subst (λ S → PathP (λ i → M.Tm (elimCon Γ i) (S i)) (F.tmMorph a) ⟦ a ⟧Tm')
+      subst (λ S → PathP (λ i → M.Tm (obP Γ i) (S i)) (F.tmMorph a) ⟦ a ⟧Tm')
             (isOfHLevelPathP' 1 (M.isSetTy _) _ _ _ _)
-            (elimTm a .snd)
+            (tmE a .snd)
 
   -- A path of morphisms of CwFs is determined by its action on contexts,
   -- substitutions, types and terms and by the two paths for the empty
@@ -523,9 +524,9 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     unique : F ≡ ⟦⟧-morphism N
     unique =
       CwFMorphism≡ F (⟦⟧-morphism N)
-        (Functor≡ elimCon elimSubst) elimTy tmP
+        (Functor≡ obP subP) tyP tmP
         (λ i j → F.preserves⟨⟩ (i ∨ j))
-        (λ Γ A i j → compPath-filler' (F.preserves▹ Γ A) (λ k → elimCon Γ k M.▹ elimTy A k) (~ j) i)
+        (λ Γ A i j → compPath-filler' (F.preserves▹ Γ A) (λ k → obP Γ k M.▹ tyP A k) (~ j) i)
 
 -- | The syntax is the initial model: the space of model morphisms from Syn to N is contractible
 

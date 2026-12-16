@@ -424,7 +424,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-morphism .preserves[]Tm _ = refl
   ⟦⟧-morphism .preserves▹ _ _  = refl
   ⟦⟧-morphism .preservesp      = refl
-  ⟦⟧-morphism .preservesq      = M.reindex {e = refl} refl
+  ⟦⟧-morphism .preservesq      = M.≡Tm→PathP M.reflTm _
 
   -- ... and of the type formers
   ⟦⟧-Π : Π-Morphism ⟦⟧-morphism SynΠ MΠ

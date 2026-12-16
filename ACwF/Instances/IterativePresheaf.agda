@@ -32,6 +32,13 @@ private opaque
   unit⁰-opaque-contr : ∀ {ℓ} x → x ≡ tt-opaque {ℓ}
   unit⁰-opaque-contr x = isPropUnit* x tt-opaque
 
+-- codes form a set, so a dependent path in `El` can be moved onto any
+-- other path of codes with the same endpoints
+private
+  reElV : {ℓ : Level} {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
+        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
+  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
+
 module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
   open Algebraic (PRESHEAFV C ℓV)
   private abstract
@@ -208,4 +215,11 @@ module _ {ℓob ℓhom ℓV : Level} (C : Category ℓob ℓhom) where
                     (A .F-hom (f , refl) (M .N-ob (I , x) tt-opaque))
       snd≡ x = funExt⁻ (F-hom-PathP A (f , _) (f , refl) refl (λ i → J , fst≡ x i) refl)
                        (M .N-ob (I , x) tt-opaque)
-  Psh-CwF .CwF.⟪⟫≡⁺∘⟨⟩ σ M = makeNatTransPath refl
+  Psh-CwF .CwF.p⟪⟫ σ M = makeNatTransPath refl
+  Psh-CwF .CwF.q⟪⟫ {A = A} σ M =
+    Functor≡ (λ c → refl) (λ f → F-hom-PathP A _ _ refl refl refl) ,
+    makeNatTransPathP refl _ (λ i x u → M .N-ob x (unit⁰-opaque-contr u (~ i)))
+  Psh-CwF .CwF.⟪⟫∘ σ' σ M (e , pa') =
+    makeNatTransPath (funExt λ I → funExt λ x → ΣPathP (refl ,
+      reElV {p = λ i → e (~ i) .F-ob (I , x)} {q = refl} (λ i → pa' (~ i) .N-ob (I , x) tt-opaque)))
+  Psh-CwF .CwF.⟪p,q⟫ A = makeNatTransPath refl

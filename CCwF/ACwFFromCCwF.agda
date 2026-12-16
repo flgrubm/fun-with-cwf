@@ -299,20 +299,26 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
               → p ∘ pairing σ a ≡ σ
     p∘pairing σ a = cong fst (invChar σ a)
 
-    -- pairing is weakening followed by a section
-    pairing≡wk∘ext : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ])
-                   → pairing σ a ≡ wk σ ∘ ext a
-    pairing≡wk∘ext σ a =
-      ctxExtη ( p∘pairing σ a
-              ∙ sym ( ⋆Assoc (ext a) (wk σ) p
-                    ∙ ⟨⟩⋆⟨ p∘wk σ ⟩
-                    ∙ sym (⋆Assoc (ext a) p σ)
-                    ∙ ⟨ p∘ext a ⟩⋆⟨⟩
-                    ∙ ⋆IdL σ))
-              ( qvInv σ a
-              ∙Tm symTm ( qv[]∘ (wk σ) (ext a)
-                        ∙Tm cong[]Tm (qvWk σ) (ext a)
-                        ∙Tm q[ext] a))
+    q[pairing] : {A : Ty[ Γ ]} (σ : Hom[ Δ , Γ ]) (a : Tm[ Δ , A [ σ ]Ty ])
+               → q [ pairing σ a ]Tm ≡Tm a
+    q[pairing] σ a = qv[]≡ (pairing σ a) ∙Tm qvInv σ a
+
+    pairing∘ : {A : Ty[ Γ ]} (σ' : Hom[ Θ , Δ ]) (σ : Hom[ Δ , Γ ])
+               (a : Tm[ Δ , A [ σ ]Ty ]) {a' : Tm[ Θ , A [ σ ∘ σ' ]Ty ]}
+             → a' ≡Tm a [ σ' ]Tm
+             → pairing σ a ∘ σ' ≡ pairing (σ ∘ σ') a'
+    pairing∘ σ' σ a {a'} pa' =
+      ctxExtη ( ⋆Assoc σ' (pairing σ a) p
+              ∙ ⟨⟩⋆⟨ p∘pairing σ a ⟩
+              ∙ sym (p∘pairing (σ ∘ σ') a'))
+              ( qv[]∘ (pairing σ a) σ'
+              ∙Tm cong[]Tm (qvInv σ a) σ'
+              ∙Tm symTm pa'
+              ∙Tm symTm (qvInv (σ ∘ σ') a'))
+
+    pairingPQ : {A : Ty[ Γ ]} → pairing (p {A = A}) q ≡ id
+    pairingPQ =
+      ctxExtη (p∘pairing p q ∙ sym (⋆IdL p)) (qvInv p q ∙Tm symTm qvId)
 
   open Algebraic.CwF hiding (_[_]Ty ; _[_]Tm)
 
@@ -352,4 +358,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} (C : Category ℓOb ℓHom) (X : Cat
   CCwF→ACwF .id⁺ = idWk
 
   CCwF→ACwF .⟪_,_⟫ = pairing
-  CCwF→ACwF .⟪⟫≡⁺∘⟨⟩ = pairing≡wk∘ext
+  CCwF→ACwF .p⟪⟫ = p∘pairing
+  CCwF→ACwF .q⟪⟫ = q[pairing]
+  CCwF→ACwF .⟪⟫∘ = pairing∘
+  CCwF→ACwF .⟪p,q⟫ A = pairingPQ

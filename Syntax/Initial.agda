@@ -53,10 +53,10 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
              ; Boolmor to FB ; Natmor to FN ; Eqmor to FE ; Idmor to FI )
 
   private
-    module C = Category C
-    module M = Algebraic.CwF M
-    module S = Algebraic.CwF SynCwF
-    module F = CwFMorphism F
+    module C  = Category C
+    module M  = Algebraic.CwF M
+    module S  = Algebraic.CwF SynCwF
+    module F  = CwFMorphism F
     module MΠ = Π-Structure MΠ
     module FΠ = Π-Morphism FΠ
     module MΣ = Σ-Structure MΣ
@@ -87,22 +87,12 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
       Γ Δ Θ : Con
       G GΔ GΘ : C.ob
 
-  -- | The statements
-
-  -- That `F` and the interpretation agree is a path for contexts, and for
-  -- everything else a path over the paths of the contexts involved (`TyR`,
-  -- `SubR`, `TmR`). The statements are over arbitrary such paths and
-  -- arbitrary targets (given explicitly, each followed by its path), so the
-  -- cases of the induction can be proved one at a time, by path induction:
-  -- over the constant path each case is a law of `F`.
   TyR : (Γᴾ : F₀ Γ ≡ G) (A : Ty Γ) (AM : M.Ty G) → Type ℓTy
   TyR Γᴾ A AM = PathP (λ i → M.Ty (Γᴾ i)) (F.tyMorph A) AM
 
   SubR : (Δᴾ : F₀ Δ ≡ GΔ) (Γᴾ : F₀ Γ ≡ G) (σ : Subst Δ Γ) (σM : C [ GΔ , G ]) → Type ℓHom
   SubR Δᴾ Γᴾ σ σM = PathP (λ i → C [ Δᴾ i , Γᴾ i ]) (F₁ σ) σM
 
-  -- (for terms the path between the types is part of the statement, and
-  -- immaterial)
   TmR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} (a : Tm Γ A) {AM : M.Ty G} (aM : M.Tm G AM)
       → Type (ℓTy ⊔ ℓTm)
   TmR Γᴾ a aM = F.tmMorph a M.≡Tm[ Γᴾ ] aM
@@ -111,7 +101,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   ▹R : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} → TyR Γᴾ A AM → F₀ (Γ ▹ A) ≡ G M.▹ AM
   ▹R {Γ = Γ} Γᴾ {A} Aᴾ = F.preserves▹ Γ A ∙ (λ i → Γᴾ i M.▹ Aᴾ i)
 
-  -- Over constant paths `▹R` is a path followed by `refl`
+  -- Over constant paths ▹R is a path followed by refl
   ∙refl : {ℓ : Level} {x y : C.ob} {d : x ≡ y} (P : x ≡ y → Type ℓ) → P d → P (d ∙ refl)
   ∙refl {d = d} P = subst P (rUnit d)
 
@@ -280,12 +270,12 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
          → TmR (▹R Γᴾ Aᴾ) f fM → TmR Γᴾ (lam f) (MΠ.lam fM)
     lamR f = J> J> λ fM fᴾ → FΠ.preserves-lam f (unTm fᴾ .fst) (unTm fᴾ .snd)
 
-    -- `app` is preserved because `lam` is, and they are inverse
+    -- app is preserved because lam is, and they are inverse
     appR : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΠTy A B)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G)
            (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM) (BM : M.Ty (G M.▹ AM)) → TyR (▹R Γᴾ Aᴾ) B BM
          → (tM : M.Tm G (MΠ.ΠTy AM BM)) → TmR Γᴾ t tM → TmR (▹R Γᴾ Aᴾ) (app t) (MΠ.app tM)
     appR {Γ = Γ} {A} {B} t = J> J> λ BM Bᴾ tM tᴾ →
-      let -- the image of `app t`, moved to the type `BM`
+      let -- the image of app t, moved to the type BM
           Bᴾ' = unTy Bᴾ
           u   = transport (λ i → M.Tm (F.preserves▹ Γ A i) (Bᴾ' i)) (F.tmMorph (app t))
           uᴾ  = transport-filler (λ i → M.Tm (F.preserves▹ Γ A i) (Bᴾ' i)) (F.tmMorph (app t))
@@ -323,7 +313,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
        → TmR Γᴾ (π₁ t) (MΣ.π₁ tM) × TmR Γᴾ (π₂ t) (MΣ.π₂ tM)
     πR {Γ = Γ} {A} {B} t = J> J> λ BM Bᴾ tM tᴾ →
       let a  = F.tmMorph (π₁ t)
-          -- the image of `π₂ t`, moved to the type `BM [ ⟨ a ⟩ ]`
+          -- the image of π₂ t, moved to the type BM [ ⟨ a ⟩ ]
           e  = []TyR Bᴾ (⟨⟩R (π₁ t) _ refl _ refl a M.reflTm)
           b  = subst (M.Tm (F₀ Γ)) e (F.tmMorph (π₂ t))
           bᴾ = M.symTm (M.subst≡Tm e (F.tmMorph (π₂ t)))
@@ -386,7 +376,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
              → TyR refl (SI.IdTy A a b) (I.IdTy (F.tyMorph A) aM bM)
           at = J> J> FId.preservesIdTy A a b
 
-    -- the type of paths from `a`
+    -- the type of paths from a
     IdFromR : {G : C.ob} (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM)
               {a : Tm Γ A} {aM : M.Tm G AM} → TmR Γᴾ a aM
             → TyR (▹R Γᴾ Aᴾ) (SI.IdTy (A [ p ]Ty) (a [ p ]Tm) q)
@@ -425,7 +415,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
           EM : M.Ty (F₀ Γ M.▹ F.tyMorph A)
           EM = I.IdTy (F.tyMorph A M.[ M.p ]Ty) (aF M.[ M.p ]Tm) M.q
 
-          -- for any path in the place of `preserves▹ Γ A ∙ refl`
+          -- for any path in the place of preserves▹ Γ A ∙ refl
           Goal : F₀ (Γ ▹ A) ≡ F₀ Γ M.▹ F.tyMorph A → Type (ℓTy ⊔ ℓTm)
           Goal c = (Eᴾ : PathP (λ i → M.Ty (c i)) (F.tyMorph (IdFrom w a)) EM)
                    (PM : M.Ty (I.IdCtx (F.tyMorph A) aF))
@@ -449,7 +439,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   -- | The induction
 
   -- The statements with the interpretation filled in form a motive for the
-  -- induction principle of the syntax, and the cases above are its methods.
+  -- induction principle of the syntax and the cases above are its methods.
   private
     ⟦_⟧Con' = ⟦_⟧Con N
     ⟦_⟧Subst' = ⟦_⟧Subst N
@@ -517,7 +507,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   open Elim motive methods
     renaming (elimCon to obP; elimSubst to subP; elimTy to tyP; elimTm to tmE)
 
-  -- | The path from `F` to the interpretation
+  -- | The path from F to the interpretation
 
   private
     tmP : {A : Ty Γ} (a : Tm Γ A)
@@ -528,9 +518,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
             (tmE a .snd)
 
   -- A path of morphisms of CwFs is determined by its action on contexts,
-  -- substitutions, types and terms, and by the two paths for the empty
-  -- context and for context extension. (Opaque, so that its end points are
-  -- read off its type and not computed.)
+  -- substitutions, types and terms and by the two paths for the empty
+  -- context and for context extension
   opaque
     unique : F ≡ ⟦⟧-morphism N
     unique =
@@ -539,7 +528,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
         (λ i j → F.preserves⟨⟩ (i ∨ j))
         (λ Γ A i j → compPath-filler' (F.preserves▹ Γ A) (λ k → obP Γ k M.▹ tyP A k) (~ j) i)
 
--- | The syntax is the initial model
+-- | The syntax is the initial model: the space of model morphisms from Syn to N is contractible
 
 Syn-initial : {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
             → isContr (Model-Morphism t Syn N)

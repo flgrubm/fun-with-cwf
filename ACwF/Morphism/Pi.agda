@@ -21,6 +21,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 
   private
     module X = Algebraic.CwF X
+    module Y = Algebraic.CwF Y
     module SX = Π-Structure SX
     module SY = Π-Structure SY
 

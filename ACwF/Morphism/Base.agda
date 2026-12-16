@@ -2,13 +2,20 @@ module ACwF.Morphism.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Foundations.GroupoidLaws using (rUnit)
+open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
 open import Cubical.Categories.NaturalTransformation
+open import Cubical.Categories.Presheaf.Morphism
+open import Cubical.Categories.Instances.Sets
+open import Cubical.Categories.Instances.Elements
+open import Cubical.Categories.Instances.Elements.Properties
 open import ACwF.Base
 
 open Category
 open Functor
+open NatTrans
 open Algebraic
 open Algebraic.CwF
 
@@ -198,3 +205,131 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     CwFMorphism≡ i .preserves▹ Γ A   = ext Γ A i
     CwFMorphism≡ i .preservesp       = sp i
     CwFMorphism≡ i .preservesq       = sq i
+
+-- | What a morphism preserves, over paths of contexts
+
+-- A context of the source is related to one of the target by a path from its
+-- image, and types, terms and substitutions by paths over such paths.  The
+-- operations of a CwF respect this.  Everything is stated for arbitrary
+-- paths and targets (given explicitly, each followed by its path) and proved
+-- by path induction: over constant paths it is a law of the morphism.
+module Over {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+            {X : CwF C ℓTy ℓTm} {Y : CwF D ℓTy' ℓTm'} (F : CwFMorphism C D X Y) where
+
+  open CwFMorphism F
+
+  private
+    module X = CwF X
+    module Y = CwF Y
+
+    F₀ : C .ob → D .ob
+    F₀ = ctxMorph .F-ob
+
+    F₁ : ∀ {Δ Γ} → C [ Δ , Γ ] → D [ F₀ Δ , F₀ Γ ]
+    F₁ = ctxMorph .F-hom
+
+    variable
+      Γ Δ Θ : C .ob
+      G GΔ GΘ : D .ob
+
+  TyR : (Γᴾ : F₀ Γ ≡ G) (A : X.Ty Γ) (AM : Y.Ty G) → Type ℓTy'
+  TyR Γᴾ A AM = PathP (λ i → Y.Ty (Γᴾ i)) (tyMorph A) AM
+
+  SubR : (Δᴾ : F₀ Δ ≡ GΔ) (Γᴾ : F₀ Γ ≡ G) (σ : C [ Δ , Γ ]) (σM : D [ GΔ , G ]) → Type ℓHom'
+  SubR Δᴾ Γᴾ σ σM = PathP (λ i → D [ Δᴾ i , Γᴾ i ]) (F₁ σ) σM
+
+  -- (for terms the path between the types is part of the statement, and
+  -- immaterial)
+  TmR : (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} (a : X.Tm Γ A) {AM : Y.Ty G} (aM : Y.Tm G AM)
+      → Type (ℓ-max ℓTy' ℓTm')
+  TmR Γᴾ a aM = tmMorph a Y.≡Tm[ Γᴾ ] aM
+
+  -- context extension
+  ▹R : (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} → TyR Γᴾ A AM → F₀ (Γ X.▹ A) ≡ G Y.▹ AM
+  ▹R {Γ = Γ} Γᴾ {A} Aᴾ = preserves▹ Γ A ∙ (λ i → Γᴾ i Y.▹ Aᴾ i)
+
+  -- Over constant paths `▹R` is a path followed by `refl`
+  ∙refl : {ℓ : Level} {x y : D .ob} {d : x ≡ y} (P : x ≡ y → Type ℓ) → P d → P (d ∙ refl)
+  ∙refl {d = d} P = subst P (rUnit d)
+
+  unTy : {x y : D .ob} {d : x ≡ y} {S : Y.Ty x} {T : Y.Ty y}
+       → PathP (λ i → Y.Ty ((d ∙ refl) i)) S T → PathP (λ i → Y.Ty (d i)) S T
+  unTy {d = d} {S} {T} = subst (λ e → PathP (λ i → Y.Ty (e i)) S T) (sym (rUnit d))
+
+  unTm : {x y : D .ob} {d : x ≡ y} {S : Y.Ty x} {T : Y.Ty y} {a : Y.Tm x S} {b : Y.Tm y T}
+       → a Y.≡Tm[ d ∙ refl ] b → a Y.≡Tm[ d ] b
+  unTm {d = d} {a = a} {b} = subst (λ e → a Y.≡Tm[ e ] b) (sym (rUnit d))
+
+  -- Types form a set, so a statement about a path between two types holds
+  -- for all of them if it holds for one
+  canon : {ℓ : Level} {x : D .ob} {S T : Y.Ty x} (c : S ≡ T) (P : S ≡ T → Type ℓ)
+        → P c → (e : S ≡ T) → P e
+  canon c P u e = subst P (Y.isSetTy _ _ _ c e) u
+
+  opaque
+    idR : (Γᴾ : F₀ Γ ≡ G) → SubR Γᴾ Γᴾ (C .id) (D .id)
+    idR Γᴾ = ctxMorph .F-id ◁ (λ i → D .id {Γᴾ i})
+
+    ⋆R : {Θᴾ : F₀ Θ ≡ GΘ} {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G}
+         {τ : C [ Θ , Δ ]} {τM : D [ GΘ , GΔ ]} {σ : C [ Δ , Γ ]} {σM : D [ GΔ , G ]}
+       → SubR Θᴾ Δᴾ τ τM → SubR Δᴾ Γᴾ σ σM → SubR Θᴾ Γᴾ (τ ⋆⟨ C ⟩ σ) (τM ⋆⟨ D ⟩ σM)
+    ⋆R {τ = τ} {σ = σ} τᴾ σᴾ = ctxMorph .F-seq τ σ ◁ (λ i → τᴾ i ⋆⟨ D ⟩ σᴾ i)
+
+    []TyR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : C [ Δ , Γ ]} {σM : D [ GΔ , G ]}
+            {A : X.Ty Γ} {AM : Y.Ty G}
+          → TyR Γᴾ A AM → SubR Δᴾ Γᴾ σ σM → TyR Δᴾ (A X.[ σ ]Ty) (AM Y.[ σM ]Ty)
+    []TyR {σ = σ} Aᴾ σᴾ = preserves[]Ty σ ◁ (λ i → Aᴾ i Y.[ σᴾ i ]Ty)
+
+    []TmR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : C [ Δ , Γ ]} {σM : D [ GΔ , G ]}
+            {A : X.Ty Γ} {a : X.Tm Γ A} {AM : Y.Ty G} {aM : Y.Tm G AM}
+          → TmR Γᴾ a aM → SubR Δᴾ Γᴾ σ σM → TmR Δᴾ (a X.[ σ ]Tm) (aM Y.[ σM ]Tm)
+    []TmR {σ = σ} {a = a} (S , h) σᴾ =
+      (preserves[]Ty σ , preserves[]Tm σ) Y.◁Tm ((λ i → S i Y.[ σᴾ i ]Ty) , (λ i → h i Y.[ σᴾ i ]Tm))
+
+    pR : (A : X.Ty Γ) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G) (Aᴾ : TyR Γᴾ A AM)
+       → SubR (▹R Γᴾ Aᴾ) Γᴾ X.p Y.p
+    pR {Γ = Γ} A = J> J> ∙refl (λ e → PathP (λ i → D [ e i , F₀ Γ ]) (F₁ X.p) Y.p) preservesp
+
+    qR : (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR Γᴾ A AM) → TmR (▹R Γᴾ Aᴾ) X.q Y.q
+    qR {Γ = Γ} Γᴾ {A} Aᴾ =
+      Y._∙Tm[]_ {e = preserves▹ Γ A} {e' = λ i → Γᴾ i Y.▹ Aᴾ i}
+        ((preserves[]Ty X.p ◁ (λ j → tyMorph A Y.[ preservesp j ]Ty)) , preservesq)
+        ((λ i → Aᴾ i Y.[ Y.p ]Ty) , (λ i → Y.q {A = Aᴾ i}))
+
+    ⟨⟩R : {A : X.Ty Γ} (a : X.Tm Γ A) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G)
+          (Aᴾ : TyR Γᴾ A AM) (aM : Y.Tm G AM)
+        → TmR Γᴾ a aM → SubR Γᴾ (▹R Γᴾ Aᴾ) X.⟨ a ⟩ Y.⟨ aM ⟩
+    ⟨⟩R {Γ = Γ} {A} a = J> J> λ aM aᴾ → at aM (Y.≡Tm→≡ aᴾ)
+      where
+        at : (aM : Y.Tm (F₀ Γ) (tyMorph A)) → tmMorph a ≡ aM
+           → SubR refl (▹R refl refl) X.⟨ a ⟩ Y.⟨ aM ⟩
+        at = J> ∙refl (λ e → PathP (λ i → D [ F₀ Γ , e i ]) (F₁ X.⟨ a ⟩) Y.⟨ tmMorph a ⟩)
+                      preserves⟨ a ⟩
+
+    ⁺R : (A : X.Ty Γ) (σ : C [ Δ , Γ ]) (G : D .ob) (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G)
+         (Aᴾ : TyR Γᴾ A AM) (GΔ : D .ob) (Δᴾ : F₀ Δ ≡ GΔ) (σM : D [ GΔ , G ])
+         (σᴾ : SubR Δᴾ Γᴾ σ σM) (Tᴾ : TyR Δᴾ (A X.[ σ ]Ty) (AM Y.[ σM ]Ty))
+       → SubR (▹R Δᴾ Tᴾ) (▹R Γᴾ Aᴾ) (X._⁺ σ) (Y._⁺ σM)
+    ⁺R {Γ = Γ} {Δ = Δ} A σ =
+      J> J> J> J>
+        canon (preserves[]Ty σ)
+              (λ Tᴾ → SubR (▹R refl Tᴾ) (▹R refl refl) (X._⁺ σ) (Y._⁺ (F₁ σ)))
+              (∙refl (λ e → PathP (λ i → D [ ▹R refl {A X.[ σ ]Ty} (preserves[]Ty σ) i , e i ])
+                                  (F₁ (X._⁺ σ)) (Y._⁺ (F₁ σ)))
+                     (preserves⁺ σ))
+
+    ⟪⟫R : {A : X.Ty Γ} (σ : C [ Δ , Γ ]) (a : X.Tm Δ (A X.[ σ ]Ty)) (G : D .ob)
+          (Γᴾ : F₀ Γ ≡ G) (AM : Y.Ty G) (Aᴾ : TyR Γᴾ A AM) (GΔ : D .ob) (Δᴾ : F₀ Δ ≡ GΔ)
+          (σM : D [ GΔ , G ]) (σᴾ : SubR Δᴾ Γᴾ σ σM) (aM : Y.Tm GΔ (AM Y.[ σM ]Ty))
+        → TmR Δᴾ a aM → SubR Δᴾ (▹R Γᴾ Aᴾ) (X.⟪_,_⟫ σ a) (Y.⟪_,_⟫ σM aM)
+    ⟪⟫R {Γ = Γ} {Δ = Δ} σ a =
+      J> J> J> J> λ aM aᴾ →
+        ∙refl (λ e → PathP (λ i → D [ F₀ Δ , e i ]) (F₁ (X.⟪_,_⟫ σ a)) (Y.⟪_,_⟫ (F₁ σ) aM))
+              (preserves⟪⟫ σ a aᴾ)
+
+    -- a term that is equal to the variable
+    qVar : (Γᴾ : F₀ Γ ≡ G) {A : X.Ty Γ} {AM : Y.Ty G} (Aᴾ : TyR Γᴾ A AM)
+           {S : X.Ty (Γ X.▹ A)} {x : X.Tm (Γ X.▹ A) S} {SM : Y.Ty (G Y.▹ AM)}
+           {xM : Y.Tm (G Y.▹ AM) SM}
+         → x X.≡Tm X.q → xM Y.≡Tm Y.q → TmR (▹R Γᴾ Aᴾ) x xM
+    qVar Γᴾ Aᴾ e eM = tmMorph≡Tm e Y.◁Tm (qR Γᴾ Aᴾ Y.▷Tm Y.symTm eM)

@@ -5,7 +5,6 @@ module Syntax.Initial (t : Theory) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
-open import Cubical.Foundations.GroupoidLaws using (rUnit)
 
 open import Cubical.Data.Sigma
 
@@ -88,111 +87,11 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
 
   -- That `F` and the interpretation agree is a path for contexts, and for
   -- everything else a path over the paths of the contexts involved (`TyR`,
-  -- `SubR`, `TmR`).  The statements are over arbitrary such paths and
-  -- arbitrary targets (given explicitly, each followed by its path), so the
-  -- cases of the induction can be proved one at a time, by path induction:
-  -- over the constant path each case is a law of `F`.
-  TyR : (Γᴾ : F₀ Γ ≡ G) (A : Ty Γ) (AM : M.Ty G) → Type ℓTy
-  TyR Γᴾ A AM = PathP (λ i → M.Ty (Γᴾ i)) (F.tyMorph A) AM
-
-  SubR : (Δᴾ : F₀ Δ ≡ GΔ) (Γᴾ : F₀ Γ ≡ G) (σ : Subst Δ Γ) (σM : C [ GΔ , G ]) → Type ℓHom
-  SubR Δᴾ Γᴾ σ σM = PathP (λ i → C [ Δᴾ i , Γᴾ i ]) (F₁ σ) σM
-
-  -- (for terms the path between the types is part of the statement, and
-  -- immaterial)
-  TmR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} (a : Tm Γ A) {AM : M.Ty G} (aM : M.Tm G AM)
-      → Type (ℓ-max ℓTy ℓTm)
-  TmR Γᴾ a aM = F.tmMorph a M.≡Tm[ Γᴾ ] aM
-
-  -- context extension
-  ▹R : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} → TyR Γᴾ A AM → F₀ (Γ ▹ A) ≡ G M.▹ AM
-  ▹R {Γ = Γ} Γᴾ {A} Aᴾ = F.preserves▹ Γ A ∙ (λ i → Γᴾ i M.▹ Aᴾ i)
-
-  -- Over constant paths `▹R` is a path followed by `refl`
-  ∙refl : {ℓ : Level} {x y : C.ob} {d : x ≡ y} (P : x ≡ y → Type ℓ) → P d → P (d ∙ refl)
-  ∙refl {d = d} P = subst P (rUnit d)
-
-  unTy : {x y : C.ob} {d : x ≡ y} {S : M.Ty x} {T : M.Ty y}
-       → PathP (λ i → M.Ty ((d ∙ refl) i)) S T → PathP (λ i → M.Ty (d i)) S T
-  unTy {d = d} {S} {T} = subst (λ e → PathP (λ i → M.Ty (e i)) S T) (sym (rUnit d))
-
-  unTm : {x y : C.ob} {d : x ≡ y} {S : M.Ty x} {T : M.Ty y} {a : M.Tm x S} {b : M.Tm y T}
-       → a M.≡Tm[ d ∙ refl ] b → a M.≡Tm[ d ] b
-  unTm {d = d} {a = a} {b} = subst (λ e → a M.≡Tm[ e ] b) (sym (rUnit d))
-
-  -- Types form a set, so a statement about a path between two types holds
-  -- for all of them if it holds for one
-  canon : {ℓ : Level} {x : C.ob} {S T : M.Ty x} (c : S ≡ T) (P : S ≡ T → Type ℓ)
-        → P c → (e : S ≡ T) → P e
-  canon c P u e = subst P (M.isSetTy _ _ _ c e) u
-
-  opaque
-    idR : (Γᴾ : F₀ Γ ≡ G) → SubR Γᴾ Γᴾ id (C.id)
-    idR Γᴾ = F.ctxMorph .F-id ◁ (λ i → C.id {Γᴾ i})
-
-    ⋆R : {Θᴾ : F₀ Θ ≡ GΘ} {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G}
-         {τ : Subst Θ Δ} {τM : C [ GΘ , GΔ ]} {σ : Subst Δ Γ} {σM : C [ GΔ , G ]}
-       → SubR Θᴾ Δᴾ τ τM → SubR Δᴾ Γᴾ σ σM → SubR Θᴾ Γᴾ (σ ∘ τ) (τM ⋆⟨ C ⟩ σM)
-    ⋆R {τ = τ} {σ = σ} τᴾ σᴾ = F.ctxMorph .F-seq τ σ ◁ (λ i → τᴾ i ⋆⟨ C ⟩ σᴾ i)
-
-    []TyR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : Subst Δ Γ} {σM : C [ GΔ , G ]}
-            {A : Ty Γ} {AM : M.Ty G}
-          → TyR Γᴾ A AM → SubR Δᴾ Γᴾ σ σM → TyR Δᴾ (A [ σ ]Ty) (AM M.[ σM ]Ty)
-    []TyR {σ = σ} Aᴾ σᴾ = F.preserves[]Ty σ ◁ (λ i → Aᴾ i M.[ σᴾ i ]Ty)
-
-    []TmR : {Δᴾ : F₀ Δ ≡ GΔ} {Γᴾ : F₀ Γ ≡ G} {σ : Subst Δ Γ} {σM : C [ GΔ , G ]}
-            {A : Ty Γ} {a : Tm Γ A} {AM : M.Ty G} {aM : M.Tm G AM}
-          → TmR Γᴾ a aM → SubR Δᴾ Γᴾ σ σM → TmR Δᴾ (a [ σ ]Tm) (aM M.[ σM ]Tm)
-    []TmR {σ = σ} {a = a} (S , h) σᴾ =
-      (F.preserves[]Ty σ , F.preserves[]Tm σ) M.◁Tm ((λ i → S i M.[ σᴾ i ]Ty) , (λ i → h i M.[ σᴾ i ]Tm))
-
-    pR : (A : Ty Γ) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
-       → SubR (▹R Γᴾ Aᴾ) Γᴾ p M.p
-    pR {Γ = Γ} A = J> J> ∙refl (λ e → PathP (λ i → C [ e i , F₀ Γ ]) (F₁ p) M.p) F.preservesp
-
-    qR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM) → TmR (▹R Γᴾ Aᴾ) q M.q
-    qR {Γ = Γ} Γᴾ {A} Aᴾ =
-      M._∙Tm[]_ {e = F.preserves▹ Γ A} {e' = λ i → Γᴾ i M.▹ Aᴾ i}
-        ((F.preserves[]Ty p ◁ (λ j → F.tyMorph A M.[ F.preservesp j ]Ty)) , F.preservesq)
-        ((λ i → Aᴾ i M.[ M.p ]Ty) , (λ i → M.q {A = Aᴾ i}))
-
-    ⟨⟩R : {A : Ty Γ} (a : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G)
-          (Aᴾ : TyR Γᴾ A AM) (aM : M.Tm G AM)
-        → TmR Γᴾ a aM → SubR Γᴾ (▹R Γᴾ Aᴾ) ⟨ a ⟩ M.⟨ aM ⟩
-    ⟨⟩R {Γ = Γ} {A} a = J> J> λ aM aᴾ → at aM (M.≡Tm→≡ aᴾ)
-      where
-        at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-           → SubR refl (▹R refl refl) ⟨ a ⟩ M.⟨ aM ⟩
-        at = J> ∙refl (λ e → PathP (λ i → C [ F₀ Γ , e i ]) (F₁ ⟨ a ⟩) M.⟨ F.tmMorph a ⟩)
-                      F.preserves⟨ a ⟩
-
-    ⁺R : (A : Ty Γ) (σ : Subst Δ Γ) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G)
-         (Aᴾ : TyR Γᴾ A AM) (GΔ : C.ob) (Δᴾ : F₀ Δ ≡ GΔ) (σM : C [ GΔ , G ])
-         (σᴾ : SubR Δᴾ Γᴾ σ σM) (Tᴾ : TyR Δᴾ (A [ σ ]Ty) (AM M.[ σM ]Ty))
-       → SubR (▹R Δᴾ Tᴾ) (▹R Γᴾ Aᴾ) (σ ⁺) (M._⁺ σM)
-    ⁺R {Γ = Γ} {Δ = Δ} A σ =
-      J> J> J> J>
-        canon (F.preserves[]Ty σ)
-              (λ Tᴾ → SubR (▹R refl Tᴾ) (▹R refl refl) (σ ⁺) (M._⁺ (F₁ σ)))
-              (∙refl (λ e → PathP (λ i → C [ ▹R refl {A [ σ ]Ty} (F.preserves[]Ty σ) i , e i ])
-                                  (F₁ (σ ⁺)) (M._⁺ (F₁ σ)))
-                     (F.preserves⁺ σ))
-
-    ⟪⟫R : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty)) (G : C.ob)
-          (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM) (GΔ : C.ob) (Δᴾ : F₀ Δ ≡ GΔ)
-          (σM : C [ GΔ , G ]) (σᴾ : SubR Δᴾ Γᴾ σ σM) (aM : M.Tm GΔ (AM M.[ σM ]Ty))
-        → TmR Δᴾ a aM → SubR Δᴾ (▹R Γᴾ Aᴾ) (⟪ σ , a ⟫) (M.⟪_,_⟫ σM aM)
-    ⟪⟫R {Γ = Γ} {Δ = Δ} σ a =
-      J> J> J> J> λ aM aᴾ →
-        ∙refl (λ e → PathP (λ i → C [ F₀ Δ , e i ]) (F₁ (⟪ σ , a ⟫)) (M.⟪_,_⟫ (F₁ σ) aM))
-              (F.preserves⟪⟫ σ a aᴾ)
-
-    -- a term that is equal to the variable
-    qVar : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM)
-           {S : Ty (Γ ▹ A)} {x : Tm (Γ ▹ A) S} {SM : M.Ty (G M.▹ AM)}
-           {xM : M.Tm (G M.▹ AM) SM}
-         → x S.≡Tm q → xM M.≡Tm M.q → TmR (▹R Γᴾ Aᴾ) x xM
-    qVar Γᴾ Aᴾ e eM = F.tmMorph≡Tm e M.◁Tm (qR Γᴾ Aᴾ M.▷Tm M.symTm eM)
+  -- `SubR`, `TmR` of `Over F`).  The statements are over arbitrary such paths
+  -- and arbitrary targets, so the cases of the induction can be proved one at
+  -- a time, by path induction: over the constant path each case is a law of
+  -- `F`.  The cases for the CwF structure are those of `Over F`.
+  open Over F
 
   opaque
     !R : (Γᴾ : F₀ Γ ≡ G) → SubR Γᴾ F.preserves⟨⟩ ! (M.⟨⟩ .snd G .fst)
@@ -371,26 +270,6 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
       module SI  = Id-Structure (SynId w)
 
     opaque
-      IdR : (A : Ty Γ) (a b : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) → TyR Γᴾ A AM
-          → (aM : M.Tm G AM) → TmR Γᴾ a aM → (bM : M.Tm G AM) → TmR Γᴾ b bM
-          → TyR Γᴾ (SI.IdTy A a b) (I.IdTy AM aM bM)
-      IdR {Γ} A a b = J> J> λ aM aᴾ bM bᴾ → at aM (M.≡Tm→≡ aᴾ) bM (M.≡Tm→≡ bᴾ)
-        where
-          at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-             → (bM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph b ≡ bM
-             → TyR refl (SI.IdTy A a b) (I.IdTy (F.tyMorph A) aM bM)
-          at = J> J> FId.preservesIdTy A a b
-
-    -- the type of paths from `a`
-    IdFromR : {G : C.ob} (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} {AM : M.Ty G} (Aᴾ : TyR Γᴾ A AM)
-              {a : Tm Γ A} {aM : M.Tm G AM} → TmR Γᴾ a aM
-            → TyR (▹R Γᴾ Aᴾ) (SI.IdTy (A [ p ]Ty) (a [ p ]Tm) q)
-                  (I.IdTy (AM M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q)
-    IdFromR Γᴾ {A} Aᴾ {a} aᴾ =
-      IdR (A [ p ]Ty) (a [ p ]Tm) q _ (▹R Γᴾ Aᴾ) _ ([]TyR Aᴾ (pR A _ Γᴾ _ Aᴾ))
-           _ ([]TmR aᴾ (pR A _ Γᴾ _ Aᴾ)) _ (qR Γᴾ Aᴾ)
-
-    opaque
       reflIdR : {A : Ty Γ} (a : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) → TyR Γᴾ A AM
               → (aM : M.Tm G AM) → TmR Γᴾ a aM
               → TmR Γᴾ (reflId {w = w} a) (I.reflId aM) × TmR Γᴾ (reflId' {w = w} a) (I.reflId' aM)
@@ -497,14 +376,14 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.π₂ᴹ Γᴾ Aᴾ Bᴾ {t} tᴾ            = πR t _ Γᴾ _ Aᴾ _ Bᴾ _ tᴾ .snd
   methods .Methods.Eqᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = EqR w A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
   methods .Methods.reflEqᴹ Γᴾ {w} Aᴾ {a} aᴾ       = reflEqR w a _ Γᴾ _ Aᴾ _ aᴾ
-  methods .Methods.Idᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = IdR w A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
+  methods .Methods.Idᴹ Γᴾ w {A} Aᴾ {a} {b} aᴾ bᴾ  = IdR F (SynId w) (MI w) (FI w) A a b _ Γᴾ _ Aᴾ _ aᴾ _ bᴾ
   methods .Methods.reflIdᴹ Γᴾ {w} Aᴾ {a} aᴾ       = reflIdR w a _ Γᴾ _ Aᴾ _ aᴾ .fst
   methods .Methods.reflId'ᴹ Γᴾ {w} Aᴾ {a} aᴾ      = reflIdR w a _ Γᴾ _ Aᴾ _ aᴾ .snd
   methods .Methods.qIdᴹ Δᴾ Γᴾ {w} Aᴾ {a} aᴾ {σ} σᴾ =
-    qVar (▹R Δᴾ ([]TyR Aᴾ σᴾ)) (IdFromR w Δᴾ ([]TyR Aᴾ σᴾ) ([]TmR aᴾ σᴾ))
+    qVar (▹R Δᴾ ([]TyR Aᴾ σᴾ)) (IdFromR F (SynId w) (MI w) (FI w) Δᴾ ([]TyR Aᴾ σᴾ) ([]TmR aᴾ σᴾ))
          (Id-Structure.qId≡q (SynId w) a σ) (Id-Structure.qId≡q (MI w) _ _)
   methods .Methods.Id-elimᴹ Γᴾ {w} Aᴾ {a} aᴾ {P} Pᴾ {d} dᴾ =
-    Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
+    Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR F (SynId w) (MI w) (FI w) Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 
   open Elim motive methods renaming (elimC to obP; elimS to subP; elimT to tyP; elimt to tmE)
 

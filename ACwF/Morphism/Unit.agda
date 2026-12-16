@@ -20,6 +20,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   open CwFMorphism F
 
   private
+    module X = Algebraic.CwF X
     module Y = Algebraic.CwF Y
     module SX = Unit-Structure SX
     module SY = Unit-Structure SY

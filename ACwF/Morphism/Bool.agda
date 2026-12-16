@@ -1,14 +1,11 @@
 module ACwF.Morphism.Bool where
 
-open import Agda.Primitive using (_⊔_)
-
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
+open import Cubical.Data.Sigma
 
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
-
-open import Cubical.Data.Sigma
 
 open import ACwF.Base
 open import ACwF.Bool
@@ -19,7 +16,8 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y) (SX : Bool-Structure X) (SY : Bool-Structure Y) where
+         (F : CwFMorphism C D X Y)
+         (SX : Bool-Structure X) (SY : Bool-Structure Y) where
 
   open CwFMorphism F
 
@@ -41,17 +39,16 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
                  → F₀ (Γ X.▹ SX.BoolTy) ≡ F₀ Γ Y.▹ SY.BoolTy
   preserves▹Bool Γ e = preserves▹ Γ SX.BoolTy ∙ cong (F₀ Γ Y.▹_) e
 
-  record Bool-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
+  record Bool-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
 
     no-eta-equality
 
     field
       preservesBoolTy  : tyMorph (SX.BoolTy {Γ}) ≡ SY.BoolTy
-
       preserves-Btrue  : tmMorph (SX.Btrue {Γ}) Y.≡Tm SY.Btrue
-
       preserves-Bfalse : tmMorph (SX.Bfalse {Γ}) Y.≡Tm SY.Bfalse
 
+      -- over any path between the booleans
       preserves-Bool-elim : (A : X.Ty (Γ X.▹ SX.BoolTy))
                             (tf : X.Tm Γ (A X.[ X.⟨ SX.Btrue ⟩ ]Ty) × X.Tm Γ (A X.[ X.⟨ SX.Bfalse ⟩ ]Ty))
                             (e : tyMorph SX.BoolTy ≡ SY.BoolTy)

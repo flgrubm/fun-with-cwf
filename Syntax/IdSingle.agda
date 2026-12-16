@@ -37,6 +37,31 @@ module IdSingle {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (
   wk≡ : {A : M.Ty G} (a : M.Tm G A) (σ : C [ G' , G ]) → _⁺Id {a = a} σ ≡ wkS a σ
   wk≡ a σ = M.⟪⟫≡⁺∘⟨⟩ (σ M.⁺ C.∘ M.p) (qId a σ)
 
+  -- the substitution into the context of the motive commutes with weakening
+  reflSub-nat : {A : M.Ty G} (a : M.Tm G A) (σ : C [ G' , G ])
+              → reflSub a C.∘ σ ≡ _⁺Id {a = a} σ C.∘ reflSub (a M.[ σ ]Tm)
+  reflSub-nat a σ = M.⟪⟫-ext e1 e2
+    where
+      a' = a M.[ σ ]Tm
+
+      e1 : M.p C.∘ (reflSub a C.∘ σ) ≡ M.p C.∘ (_⁺Id {a = a} σ C.∘ reflSub a')
+      e1 = C.⋆Assoc σ (reflSub a) M.p
+         ∙ cong (C._∘ σ) (M.p⟪⟫ M.⟨ a ⟩ (reflId' a))
+         ∙ M.⟨⟩∘ a σ
+         ∙ sym ( C.⋆Assoc (reflSub a') (_⁺Id {a = a} σ) M.p
+               ∙ cong (C._∘ reflSub a') (M.p⟪⟫ (σ M.⁺ C.∘ M.p) (qId a σ))
+               ∙ sym (C.⋆Assoc (reflSub a') M.p (σ M.⁺))
+               ∙ cong (σ M.⁺ C.∘_) (M.p⟪⟫ M.⟨ a' ⟩ (reflId' a')))
+
+      e2 : M.q M.[ reflSub a C.∘ σ ]Tm M.≡Tm M.q M.[ _⁺Id {a = a} σ C.∘ reflSub a' ]Tm
+      e2 =       M.[][]Tm M.q σ (reflSub a)
+           M.∙Tm M.cong[]Tm (M.q⟪⟫ M.⟨ a ⟩ (reflId' a) M.∙Tm M.symTm (reflId≡reflId' a)) refl
+           M.∙Tm reflId[]Tm a σ
+           M.∙Tm M.symTm (       M.[][]Tm M.q (reflSub a') (_⁺Id {a = a} σ)
+                           M.∙Tm M.cong[]Tm (M.q⟪⟫ (σ M.⁺ C.∘ M.p) (qId a σ) M.∙Tm qId≡q a σ) refl
+                           M.∙Tm M.q⟪⟫ M.⟨ a' ⟩ (reflId' a')
+                           M.∙Tm M.symTm (reflId≡reflId' a'))
+
   -- the method, retyped (opaque, so that comparing two eliminators does not
   -- unfold the proof of `refl≡`)
   opaque

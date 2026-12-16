@@ -514,8 +514,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.Id-elimᴹ Γᴾ {w} Aᴾ {a} aᴾ {P} Pᴾ {d} dᴾ =
     Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 
-  open Elim motive methods
-    renaming (elimCon to obP; elimSubst to subP; elimTy to tyP; elimTm to tmE)
+  open Elim motive methods renaming (elimCon to obP; elimSubst to subP; elimTy to tyP; elimTm to tmE)
 
   -- | The path from `F` to the interpretation
 

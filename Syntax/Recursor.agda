@@ -19,19 +19,19 @@ open import ACwF.Nat
 open import ACwF.Eq
 open import ACwF.Id
 open import ACwF.Models
-open import ACwF.StrictMorphism.Base
-open import ACwF.StrictMorphism.Models
-open import ACwF.StrictMorphism.Empty
-open import ACwF.StrictMorphism.Bool
-open import ACwF.StrictMorphism.Nat
-open import ACwF.StrictMorphism.Eq
-open import ACwF.StrictMorphism.Id
-open import ACwF.StrictMorphism.Unit
-open import ACwF.StrictMorphism.Pi
-open import ACwF.StrictMorphism.Sigma
-open import ACwF.Instances.Syn t
+open import ACwF.Morphism.Base
+open import ACwF.Morphism.Models
+open import ACwF.Morphism.Empty
+open import ACwF.Morphism.Bool
+open import ACwF.Morphism.Nat
+open import ACwF.Morphism.Eq
+open import ACwF.Morphism.Id
+open import ACwF.Morphism.Unit
+open import ACwF.Morphism.Pi
+open import ACwF.Morphism.Sigma
 
 open import Syntax.Base t
+open import Syntax.Syn t
 
 -- The interpretation of the syntax in a model `N`. (The model is one
 -- parameter: every definition in a module is abstracted over the parameters

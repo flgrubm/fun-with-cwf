@@ -1,4 +1,4 @@
-module ACwF.StrictMorphism.Bool where
+module ACwF.Morphism.Bool where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -12,7 +12,7 @@ open import Cubical.Data.Sigma
 
 open import ACwF.Base
 open import ACwF.Bool
-open import ACwF.StrictMorphism.Base
+open import ACwF.Morphism.Base
 
 open Category
 open Functor

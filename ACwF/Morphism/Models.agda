@@ -1,5 +1,5 @@
 -- Morphisms of models: morphisms of CwFs preserving all the type formers
-module ACwF.StrictMorphism.Models where
+module ACwF.Morphism.Models where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -9,15 +9,15 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Categories.Category
 
 open import ACwF.Models
-open import ACwF.StrictMorphism.Base
-open import ACwF.StrictMorphism.Pi
-open import ACwF.StrictMorphism.Sigma
-open import ACwF.StrictMorphism.Empty
-open import ACwF.StrictMorphism.Unit
-open import ACwF.StrictMorphism.Bool
-open import ACwF.StrictMorphism.Nat
-open import ACwF.StrictMorphism.Id
-open import ACwF.StrictMorphism.Eq
+open import ACwF.Morphism.Base
+open import ACwF.Morphism.Pi
+open import ACwF.Morphism.Sigma
+open import ACwF.Morphism.Empty
+open import ACwF.Morphism.Unit
+open import ACwF.Morphism.Bool
+open import ACwF.Morphism.Nat
+open import ACwF.Morphism.Id
+open import ACwF.Morphism.Eq
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 

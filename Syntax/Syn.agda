@@ -1,7 +1,7 @@
 -- The syntactic model: the syntax forms a model of type theory
 open import ACwF.Models using (Theory; HasId; HasEq)
 
-module ACwF.Instances.Syn (t : Theory) where
+module Syntax.Syn (t : Theory) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism

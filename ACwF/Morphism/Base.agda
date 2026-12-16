@@ -1,4 +1,4 @@
-module ACwF.StrictMorphism.Base where
+module ACwF.Morphism.Base where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -25,11 +25,6 @@ module _ (C : Category ℓOb ℓHom) (D : Category ℓOb' ℓHom') where
     variable
       Γ Δ : C .ob
 
-  -- A strict morphism of CwFs: the empty context and context extension are
-  -- preserved up to equality (a path), not merely up to isomorphism. Over a
-  -- category with a set of objects this is preservation on the nose; over a
-  -- univalent category a path between objects is an isomorphism, so there it
-  -- is what is usually called a weak morphism.
   record CwFMorphism (X : CwF C ℓTy ℓTm) (Y : CwF D ℓTy' ℓTm') :
                      Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 

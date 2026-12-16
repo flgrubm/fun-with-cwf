@@ -44,12 +44,12 @@ record Model {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (t : Theory) (�
 
   field
     cwf   : Algebraic.CwF C ℓTy ℓTm
-    Units : Unit-Structure cwf
     Πs    : Π-Structure cwf
+    Σs    : Σ-Structure cwf
     ⊥s    : ⊥-Structure cwf
+    Units : Unit-Structure cwf
     Bools : Bool-Structure cwf
     Nats  : Nat-Structure cwf
-    Σs    : Σ-Structure cwf
     Eqs   : HasEq t → Eq-Structure cwf
     Ids   : HasId t → Id-Structure cwf
 
@@ -68,11 +68,11 @@ module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓTm : Level
   -- Every model of extensional type theory is a model of intensional type theory
   ETT₀→ITT₀ : ETT₀ → ITT₀
   ETT₀→ITT₀ M .Model.cwf   = M .Model.cwf
-  ETT₀→ITT₀ M .Model.Units = M .Model.Units
   ETT₀→ITT₀ M .Model.Πs    = M .Model.Πs
+  ETT₀→ITT₀ M .Model.Σs    = M .Model.Σs
   ETT₀→ITT₀ M .Model.⊥s    = M .Model.⊥s
+  ETT₀→ITT₀ M .Model.Units = M .Model.Units
   ETT₀→ITT₀ M .Model.Bools = M .Model.Bools
   ETT₀→ITT₀ M .Model.Nats  = M .Model.Nats
-  ETT₀→ITT₀ M .Model.Σs    = M .Model.Σs
   ETT₀→ITT₀ M .Model.Eqs ()
   ETT₀→ITT₀ M .Model.Ids _ = Eq→Id (M .Model.Eqs tt)

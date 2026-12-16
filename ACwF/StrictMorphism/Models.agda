@@ -16,8 +16,8 @@ open import ACwF.StrictMorphism.Empty
 open import ACwF.StrictMorphism.Unit
 open import ACwF.StrictMorphism.Bool
 open import ACwF.StrictMorphism.Nat
-open import ACwF.StrictMorphism.Id
 open import ACwF.StrictMorphism.Eq
+open import ACwF.StrictMorphism.Id
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
@@ -32,12 +32,12 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
     field
       cwfMor  : CwFMorphism C D M.cwf N.cwf
-      Unitmor : Unit-Morphism cwfMor M.Units N.Units
       Πmor    : Π-Morphism cwfMor M.Πs N.Πs
+      Σmor    : Σ-Morphism cwfMor M.Σs N.Σs
       ⊥mor    : ⊥-Morphism cwfMor M.⊥s N.⊥s
+      Unitmor : Unit-Morphism cwfMor M.Units N.Units
       Boolmor : Bool-Morphism cwfMor M.Bools N.Bools
       Natmor  : Nat-Morphism cwfMor M.Nats N.Nats
-      Σmor    : Σ-Morphism cwfMor M.Σs N.Σs
       Eqmor   : (w : HasEq t) → Eq-Morphism cwfMor (M.Eqs w) (N.Eqs w)
       Idmor   : (w : HasId t) → Id-Morphism cwfMor (M.Ids w) (N.Ids w)
 
@@ -54,15 +54,15 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
       path : f ≡ g
       path i .cwfMor  = c i
+      path i .Πmor    = isProp→PathP (λ i → isPropΠ-Morphism (c i) M.Πs N.Πs) (f .Πmor) (g .Πmor) i
+      path i .Σmor    = isProp→PathP (λ i → isPropΣ-Morphism (c i) M.Σs N.Σs) (f .Σmor) (g .Σmor) i
+      path i .⊥mor    = isProp→PathP (λ i → isProp⊥-Morphism (c i) M.⊥s N.⊥s) (f .⊥mor) (g .⊥mor) i
       path i .Unitmor =
         isProp→PathP (λ i → isPropUnit-Morphism (c i) M.Units N.Units) (f .Unitmor) (g .Unitmor) i
-      path i .Πmor    = isProp→PathP (λ i → isPropΠ-Morphism (c i) M.Πs N.Πs) (f .Πmor) (g .Πmor) i
-      path i .⊥mor    = isProp→PathP (λ i → isProp⊥-Morphism (c i) M.⊥s N.⊥s) (f .⊥mor) (g .⊥mor) i
       path i .Boolmor =
         isProp→PathP (λ i → isPropBool-Morphism (c i) M.Bools N.Bools) (f .Boolmor) (g .Boolmor) i
       path i .Natmor  =
         isProp→PathP (λ i → isPropNat-Morphism (c i) M.Nats N.Nats) (f .Natmor) (g .Natmor) i
-      path i .Σmor    = isProp→PathP (λ i → isPropΣ-Morphism (c i) M.Σs N.Σs) (f .Σmor) (g .Σmor) i
       path i .Eqmor   =
         isProp→PathP (λ i → isPropΠ λ w → isPropEq-Morphism (c i) (M.Eqs w) (N.Eqs w))
                      (f .Eqmor) (g .Eqmor) i

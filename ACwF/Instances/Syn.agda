@@ -14,10 +14,10 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt)
 
 open import ACwF.Base
-open import ACwF.Unit
 open import ACwF.Pi
 open import ACwF.Sigma
 open import ACwF.Empty
+open import ACwF.Unit
 open import ACwF.Bool
 open import ACwF.Nat
 open import ACwF.Eq
@@ -89,21 +89,21 @@ SynCwF .CwF.⟪⟫≡⁺∘⟨⟩           = ⟪⟫≡⁺∘⟨⟩
 
 -- The type formers
 
-SynUnit : Unit-Structure SynCwF
-SynUnit .Unit-Structure.UnitTy               = UnitTy
-SynUnit .Unit-Structure.Unit[]Ty             = Unit[]Ty
-SynUnit .Unit-Structure.UnitTmIso .Iso.fun _ = tt
-SynUnit .Unit-Structure.UnitTmIso .Iso.inv _ = unit
-SynUnit .Unit-Structure.UnitTmIso .Iso.sec _ = refl
-SynUnit .Unit-Structure.UnitTmIso .Iso.ret t = sym (Unitη t)
-SynUnit .Unit-Structure.unit[]Tm σ           = Unit[]Ty σ , unit[]Tm σ (Unit[]Ty σ)
-
 SynΠ : Π-Structure SynCwF
 SynΠ .Π-Structure.ΠTy        = ΠTy
 SynΠ .Π-Structure.Π[]Ty      = Π[]Ty
 SynΠ .Π-Structure.ΠTmIso A B = iso app lam Πβ Πη
 SynΠ .Π-Structure.lam[]Tm {A = A} {B} f σ =
   Π[]Ty A B σ , lam[]Tm f σ (Π[]Ty A B σ)
+
+SynΣ : Σ-Structure SynCwF
+SynΣ .Σ-Structure.ΣTy        = ΣTy
+SynΣ .Σ-Structure.Σ[]Ty      = Σ[]Ty
+SynΣ .Σ-Structure.ΣTmIso A B =
+  iso (λ t → π₁ t , π₂ t) (λ ab → pair (ab .fst) (ab .snd))
+      (λ ab → ΣPathP (Σβ₁ (ab .fst) (ab .snd) , Σβ₂ (ab .fst) (ab .snd))) Ση
+SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
+  Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
 
 Syn⊥ : ⊥-Structure SynCwF
 Syn⊥ .⊥-Structure.⊥Ty        = ⊥Ty
@@ -113,6 +113,15 @@ Syn⊥ .⊥-Structure.q⊥≡q σ     =
   ⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p) , q⊥≡q σ (⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p))
 Syn⊥ .⊥-Structure.⊥-elim     = ⊥-elim
 Syn⊥ .⊥-Structure.⊥-elim[]Tm = ⊥-elim[]Tm
+
+SynUnit : Unit-Structure SynCwF
+SynUnit .Unit-Structure.UnitTy               = UnitTy
+SynUnit .Unit-Structure.Unit[]Ty             = Unit[]Ty
+SynUnit .Unit-Structure.UnitTmIso .Iso.fun _ = tt
+SynUnit .Unit-Structure.UnitTmIso .Iso.inv _ = unit
+SynUnit .Unit-Structure.UnitTmIso .Iso.sec _ = refl
+SynUnit .Unit-Structure.UnitTmIso .Iso.ret t = sym (Unitη t)
+SynUnit .Unit-Structure.unit[]Tm σ           = Unit[]Ty σ , unit[]Tm σ (Unit[]Ty σ)
 
 SynBool : Bool-Structure SynCwF
 SynBool .Bool-Structure.BoolTy       = BoolTy
@@ -155,15 +164,6 @@ SynNat .Nat-Structure.Nat-elimβ-s A Az As n = e , Nat-elimβ-s A Az As n e
       ∙ cong (A [_]Ty) (assoc suc⁺ p pr ∙ cong (suc⁺ ∘_) (CwF.p⟪⟫ SynCwF ⟨ n ⟩ _))
 SynNat .Nat-Structure.Nat-elim[]Tm A Az As σ (ez , pz) (es , ps) =
   Nat-elim[]Tm A Az As σ ez pz es ps
-
-SynΣ : Σ-Structure SynCwF
-SynΣ .Σ-Structure.ΣTy        = ΣTy
-SynΣ .Σ-Structure.Σ[]Ty      = Σ[]Ty
-SynΣ .Σ-Structure.ΣTmIso A B =
-  iso (λ t → π₁ t , π₂ t) (λ ab → pair (ab .fst) (ab .snd))
-      (λ ab → ΣPathP (Σβ₁ (ab .fst) (ab .snd) , Σβ₂ (ab .fst) (ab .snd))) Ση
-SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
-  Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
 
 -- Equality types
 
@@ -235,11 +235,11 @@ SynId w .Id-Structure.Id-elim[]Tm a P d σ (ed , pd) = Id-elim[]Tm a P d σ ed p
 
 Syn : Model SynCat t ℓ-zero ℓ-zero
 Syn .Model.cwf   = SynCwF
-Syn .Model.Units = SynUnit
 Syn .Model.Πs    = SynΠ
+Syn .Model.Σs    = SynΣ
 Syn .Model.⊥s    = Syn⊥
+Syn .Model.Units = SynUnit
 Syn .Model.Bools = SynBool
 Syn .Model.Nats  = SynNat
-Syn .Model.Σs    = SynΣ
 Syn .Model.Eqs   = SynEq
 Syn .Model.Ids   = SynId

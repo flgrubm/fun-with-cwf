@@ -21,9 +21,7 @@ open import ACwF.Bool
 open import ACwF.Nat
 open import ACwF.Eq
 open import ACwF.Id
-open import ACwF.Models
 open import ACwF.Morphism.Base
-open import ACwF.Morphism.Models
 open import ACwF.Morphism.Empty
 open import ACwF.Morphism.Bool
 open import ACwF.Morphism.Nat
@@ -34,14 +32,32 @@ open import ACwF.Morphism.Pi
 open import ACwF.Morphism.Sigma
 open import Syntax.Base t
 open import Syntax.Syn t
+open import Syntax.NatSingle
+open import Syntax.IdSingle
 
--- The interpretation of the syntax in a model `N`.  (The model is one
--- parameter: every definition in a module is abstracted over the parameters
--- of the module, and every use of one is applied to all of them, which is
--- what type checking spends its time on if there are many.)
-module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm) where
+-- The target of the interpretation: a category with a CwF structure and the
+-- structure for each type former of the theory.  It is one record, so that
+-- the definitions below have few parameters: every definition in a module is
+-- abstracted over the parameters of the module, and every use of one is
+-- applied to all of them, which is what type checking spends its time on if
+-- there are many.
+record Structures {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓTm : Level)
+       : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))) where
+  no-eta-equality
+  field
+    cwf   : Algebraic.CwF C ℓTy ℓTm
+    Units : Unit-Structure cwf
+    Πs    : Π-Structure cwf
+    ⊥s    : ⊥-Structure cwf
+    Bools : Bool-Structure cwf
+    Nats  : Nat-Structure cwf
+    Σs    : Σ-Structure cwf
+    Eqs   : HasEq t → Eq-Structure cwf
+    Ids   : HasId t → Id-Structure cwf
 
-  open Model N
+module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Structures C ℓTy ℓTm) where
+
+  open Structures N
     renaming ( cwf to M ; Units to MU ; Πs to MΠ ; ⊥s to M⊥ ; Bools to MB ; Nats to MN
              ; Σs to MΣ ; Eqs to ME ; Ids to MI )
 
@@ -56,9 +72,44 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     module MΣ = Σ-Structure MΣ
     module ME (w : HasEq t) = Eq-Structure (ME w)
     module MI (w : HasId t) = Id-Structure (MI w)
+    module IS (w : HasId t) = IdSingle M (MI w)
     module S = Algebraic.CwF SynCwF
+    module NS = NatSingle M MN
 
+  -- The syntax has no pairing: its weakening into `Γ ▹ ⊥Ty` is
+  -- `σ ⁺⊥`, where the model's is `⟪ σ ∘ p , q⊥ σ ⟫`.  So the
+  -- stability law of the model's eliminator has to be moved along the equation
+  -- between the two.
   private
+    ⊥-elim[]' : {G G' : C.ob} (AM : M.Ty (G M.▹ M⊥.⊥Ty)) (σM : C [ G' , G ])
+              → M⊥.⊥-elim AM M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ M⊥.q⊥ σM ⟩ ]Tm
+              ≡ M⊥.⊥-elim (AM M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ M⊥.q⊥ σM ⟩ ]Ty)
+    ⊥-elim[]' AM σM =
+      M.≡Tm→≡ (      M.cong[]Tm M.reflTm (sym wk≡)
+               M.∙Tm M.≡→≡Tm (M⊥.⊥-elim[]Tm AM σM)
+               M.∙Tm ((λ i → AM M.[ wk≡ i ]Ty) , (λ i → M⊥.⊥-elim (AM M.[ wk≡ i ]Ty))))
+      where
+        wk≡ : σM M⊥.⁺⊥ ≡ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ M⊥.q⊥ σM ⟩
+        wk≡ = M.⟪⟫≡⁺∘⟨⟩ (σM C.∘ M.p) (M⊥.q⊥ σM)
+
+    -- the same for the booleans, by path induction on that equation
+    Bool-elim[]' : {G G' : C.ob} (AM : M.Ty (G M.▹ MB.BoolTy))
+                   (tf : M.Tm G (AM M.[ M.⟨ MB.Btrue ⟩ ]Ty) × M.Tm G (AM M.[ M.⟨ MB.Bfalse ⟩ ]Ty))
+                   (σM : C [ G' , G ])
+                   {tf' : M.Tm G' (AM M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ MB.qBool σM ⟩ ]Ty M.[ M.⟨ MB.Btrue ⟩ ]Ty)
+                        × M.Tm G' (AM M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ MB.qBool σM ⟩ ]Ty M.[ M.⟨ MB.Bfalse ⟩ ]Ty)}
+                 → tf .fst M.[ σM ]Tm M.≡Tm tf' .fst
+                 → tf .snd M.[ σM ]Tm M.≡Tm tf' .snd
+                 → MB.Bool-elim AM tf M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ MB.qBool σM ⟩ ]Tm
+                 ≡ MB.Bool-elim (AM M.[ (σM C.∘ M.p) M.⁺ C.∘ M.⟨ MB.qBool σM ⟩ ]Ty) tf'
+    Bool-elim[]' {G} {G'} AM tf σM {tf'} =
+      J (λ w _ → {tf' : M.Tm G' (AM M.[ w ]Ty M.[ M.⟨ MB.Btrue ⟩ ]Ty) × M.Tm G' (AM M.[ w ]Ty M.[ M.⟨ MB.Bfalse ⟩ ]Ty)}
+               → tf .fst M.[ σM ]Tm M.≡Tm tf' .fst
+               → tf .snd M.[ σM ]Tm M.≡Tm tf' .snd
+               → MB.Bool-elim AM tf M.[ w ]Tm ≡ MB.Bool-elim (AM M.[ w ]Ty) tf')
+        (λ pt pf → MB.Bool-elim[]Tm AM tf σM pt pf)
+        (M.⟪⟫≡⁺∘⟨⟩ (σM C.∘ M.p) (MB.qBool σM)) {tf'}
+
     -- uniqueness of equality proofs in the form of the syntax
     Eqη' : (w : HasEq t) {G : C.ob} {A : M.Ty G} {a b : M.Tm G A} (x : M.Tm G (ME.EqTy w A a b))
          → PathP (λ i → M.Tm G (ME.EqTy w A a (ME.eqElim w x i))) (ME.eqIntro w refl) x
@@ -93,21 +144,21 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
       M.≡Tm→PathP (MΣ.pair[]Tm aM bM σM (ebM , pbM)) eM
 
     Nsuc[]M : (G D : C.ob) (σM : C [ D , G ])
-              (eM : MN.NatTy M.[ M.p ]Ty M.[ σM MN.⁺Nat ]Ty ≡ MN.NatTy M.[ M.p ]Ty)
-            → PathP (λ i → M.Tm (D M.▹ MN.NatTy) (eM i)) (MN.Nsuc M.[ σM MN.⁺Nat ]Tm) MN.Nsuc
-    Nsuc[]M G D σM eM = M.≡Tm→PathP (MN.Nsuc[]Tm σM) eM
+              (eM : MN.NatTy M.[ M.p ]Ty M.[ NS.wkS σM ]Ty ≡ MN.NatTy M.[ M.p ]Ty)
+            → PathP (λ i → M.Tm (D M.▹ MN.NatTy) (eM i)) (MN.Nsuc M.[ NS.wkS σM ]Tm) MN.Nsuc
+    Nsuc[]M G D σM eM = M.≡Tm→PathP (NS.Nsuc[]S σM) eM
 
     Nat-elimβ-sM : (G : C.ob) (AM : M.Ty (G M.▹ MN.NatTy))
                    (AzM : M.Tm G (AM M.[ M.⟨ MN.Nzero ⟩ ]Ty))
-                   (AsM : M.Tm (G M.▹ MN.NatTy M.▹ AM) (AM M.[ MN.sucσ ]Ty))
+                   (AsM : M.Tm (G M.▹ MN.NatTy M.▹ AM) (AM M.[ NS.sucS C.∘ M.p ]Ty))
                    (nM : M.Tm G MN.NatTy)
-                   (eM : AM M.[ MN.sucσ ]Ty
-                            M.[ M.⟪_,_⟫ M.⟨ nM ⟩ (MN.Nat-elim AM AzM AsM M.[ M.⟨ nM ⟩ ]Tm) ]Ty
-                       ≡ AM M.[ MN.suc⁺ C.∘ M.⟨ nM ⟩ ]Ty)
+                   (eM : AM M.[ NS.sucS C.∘ M.p ]Ty
+                            M.[ M.⟨ nM ⟩ M.⁺ C.∘ M.⟨ NS.Nat-elimS AM AzM AsM M.[ M.⟨ nM ⟩ ]Tm ⟩ ]Ty
+                       ≡ AM M.[ NS.sucS C.∘ M.⟨ nM ⟩ ]Ty)
                  → PathP (λ i → M.Tm G (eM i))
-                         (AsM M.[ M.⟪_,_⟫ M.⟨ nM ⟩ (MN.Nat-elim AM AzM AsM M.[ M.⟨ nM ⟩ ]Tm) ]Tm)
-                         (MN.Nat-elim AM AzM AsM M.[ MN.suc⁺ C.∘ M.⟨ nM ⟩ ]Tm)
-    Nat-elimβ-sM G AM AzM AsM nM eM = M.≡Tm→PathP (MN.Nat-elimβ-s AM AzM AsM nM) eM
+                         (AsM M.[ M.⟨ nM ⟩ M.⁺ C.∘ M.⟨ NS.Nat-elimS AM AzM AsM M.[ M.⟨ nM ⟩ ]Tm ⟩ ]Tm)
+                         (NS.Nat-elimS AM AzM AsM M.[ NS.sucS C.∘ M.⟨ nM ⟩ ]Tm)
+    Nat-elimβ-sM G AM AzM AsM nM eM = M.≡Tm→PathP (NS.Nat-elimβ-sS AM AzM AsM nM) eM
 
     qId≡qM : (w : HasId t) (G D : C.ob) (AM : M.Ty G) (aM : M.Tm G AM) (σM : C [ D , G ])
              (eM : MI.IdTy w (AM M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q M.[ σM M.⁺ C.∘ M.p ]Ty
@@ -129,9 +180,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   private
     ⟦⁺⟧ : {Γ Δ : Con} (A : Ty Γ) (σ : Subst Δ Γ) → C [ ⟦ Δ ▹ A [ σ ]Ty ⟧C , ⟦ Γ ▹ A ⟧C ]
 
-    ⟦⟪⟫⟧ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty)) → C [ ⟦ Δ ⟧C , ⟦ Γ ▹ A ⟧C ]
-    ⟦⟪⟫≡⁺∘⟨⟩⟧ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
-              → ⟦ ⟪ σ , a ⟫ ⟧S ≡ ⟦ σ ⁺ ∘ ⟨ a ⟩ ⟧S
     ⟦⟨⟩∘⟧ : {Γ Δ : Con} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
           → ⟦ ⟨ a ⟩ ∘ σ ⟧S ≡ ⟦ σ ⁺ ∘ ⟨ a [ σ ]Tm ⟩ ⟧S
     ⟦p⁺∘⟨q⟩≡id⟧ : {Γ : Con} {A : Ty Γ} → ⟦ p ⁺ ∘ ⟨ q ⟩ ⟧S ≡ ⟦ id {Γ ▹ A} ⟧S
@@ -245,8 +293,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦ p ⟧S                       = M.p
   ⟦ _⁺ {A = A} σ ⟧S            = ⟦⁺⟧ A σ
   ⟦ ⟨ a ⟩ ⟧S                   = M.⟨ ⟦ a ⟧t ⟩
-  ⟦ ⟪ σ , a ⟫ ⟧S               = ⟦⟪⟫⟧ σ a
-  ⟦ ⟪⟫≡⁺∘⟨⟩ σ a i ⟧S           = ⟦⟪⟫≡⁺∘⟨⟩⟧ σ a i
   ⟦ ⟨⟩∘ a σ i ⟧S               = ⟦⟨⟩∘⟧ a σ i
   ⟦ p⁺∘⟨q⟩≡id i ⟧S             = ⟦p⁺∘⟨q⟩≡id⟧ i
   ⟦ ∘⁺ σ' σ i ⟧S               = ⟦∘⁺⟧ σ' σ i
@@ -347,8 +393,6 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   -- | The helpers
 
   ⟦⁺⟧ {Γ} {Δ} A σ          = M._⁺ {Γ = ⟦ Γ ⟧C} {Δ = ⟦ Δ ⟧C} {A = ⟦ A ⟧T} ⟦ σ ⟧S
-  ⟦⟪⟫⟧ σ a                 = M.⟪_,_⟫ ⟦ σ ⟧S ⟦ a ⟧t
-  ⟦⟪⟫≡⁺∘⟨⟩⟧ σ a            = M.⟪⟫≡⁺∘⟨⟩ ⟦ σ ⟧S ⟦ a ⟧t
   ⟦⟨⟩∘⟧ {Γ} {Δ} {A} a σ    = M.⟨⟩∘ {Γ = ⟦ Γ ⟧C} {Δ = ⟦ Δ ⟧C} {A = ⟦ A ⟧T} ⟦ a ⟧t ⟦ σ ⟧S
   ⟦p⁺∘⟨q⟩≡id⟧ {Γ} {A}      = M.p⁺∘⟨q⟩≡id {Γ = ⟦ Γ ⟧C} {A = ⟦ A ⟧T}
   ⟦∘⁺⟧ {Γ} {Δ} {Θ} {A} σ' σ =
@@ -366,27 +410,27 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦qId⟧ {Γ} {Δ} w {A} a σ  = MI.qId w {Γ = ⟦ Γ ⟧C} {Δ = ⟦ Δ ⟧C} {A = ⟦ A ⟧T} ⟦ a ⟧t ⟦ σ ⟧S
   ⟦qId≡q⟧ {Γ} {Δ} w {A} a σ e =
     qId≡qM w ⟦ Γ ⟧C ⟦ Δ ⟧C ⟦ A ⟧T ⟦ a ⟧t ⟦ σ ⟧S (λ i → ⟦ e i ⟧T)
-  ⟦Id-elim⟧ {Γ} w {A} a P d  = MI.Id-elim w {⟦ Γ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t
-  ⟦Id-elimβ⟧ {Γ} w {A} a P d = MI.Id-elimβ w {⟦ Γ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t
+  ⟦Id-elim⟧ {Γ} w {A} a P d  = IS.Id-elimS w {⟦ Γ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t
+  ⟦Id-elimβ⟧ {Γ} w {A} a P d = IS.Id-elimβS w {⟦ Γ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t
   ⟦Id-elim[]Tm⟧ {Γ} {Δ} w {A} a P d σ {d'} ed pd =
-    MI.Id-elim[]Tm w {⟦ Γ ⟧C} {⟦ Δ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t ⟦ σ ⟧S {⟦ d' ⟧t}
+    IS.Id-elim[]S w {⟦ Γ ⟧C} {⟦ Δ ⟧C} {⟦ A ⟧T} ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t ⟦ σ ⟧S {⟦ d' ⟧t}
                   ((λ i → ⟦ ed i ⟧T) , (λ i → ⟦ pd i ⟧t))
   ⟦Σ[]Ty⟧ {Γ} {Δ} A B σ    = MΣ.Σ[]Ty {Γ = ⟦ Γ ⟧C} {Δ = ⟦ Δ ⟧C} ⟦ A ⟧T ⟦ B ⟧T ⟦ σ ⟧S
   ⟦pair[]Tm⟧ {Γ} {Δ} {A} {B} a b σ {b'} eb pb e =
     pair[]M ⟦ Γ ⟧C ⟦ Δ ⟧C ⟦ A ⟧T ⟦ B ⟧T ⟦ a ⟧t ⟦ b ⟧t ⟦ σ ⟧S ⟦ b' ⟧t
             (λ i → ⟦ eb i ⟧T) (λ i → ⟦ pb i ⟧t) (λ i → ⟦ e i ⟧T)
-  ⟦⊥-elim[]Tm⟧ {Γ} {Δ} A σ = M⊥.⊥-elim[]Tm {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T ⟦ σ ⟧S
+  ⟦⊥-elim[]Tm⟧ {Γ} {Δ} A σ = ⊥-elim[]' {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T ⟦ σ ⟧S
   ⟦Nsuc[]Tm⟧ {Γ} {Δ} σ e   = Nsuc[]M ⟦ Γ ⟧C ⟦ Δ ⟧C ⟦ σ ⟧S (λ i → ⟦ e i ⟧T)
-  ⟦Nat-elim⟧ {Γ} A Az As    = MN.Nat-elim {⟦ Γ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t
-  ⟦Nat-elimβ-z⟧ {Γ} A Az As = MN.Nat-elimβ-z {⟦ Γ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t
+  ⟦Nat-elim⟧ {Γ} A Az As    = NS.Nat-elimS {⟦ Γ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t
+  ⟦Nat-elimβ-z⟧ {Γ} A Az As = NS.Nat-elimβ-zS {⟦ Γ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t
   ⟦Nat-elimβ-s⟧ {Γ} A Az As n e =
     Nat-elimβ-sM ⟦ Γ ⟧C ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t ⟦ n ⟧t (λ i → ⟦ e i ⟧T)
   ⟦Nat-elim[]Tm⟧ {Γ} {Δ} A Az As σ {Az'} ez pz {As'} es ps =
-    MN.Nat-elim[]Tm {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t ⟦ σ ⟧S
+    NS.Nat-elim[]S {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T ⟦ Az ⟧t ⟦ As ⟧t ⟦ σ ⟧S
                    {⟦ Az' ⟧t} ((λ i → ⟦ ez i ⟧T) , (λ i → ⟦ pz i ⟧t))
                    {⟦ As' ⟧t} ((λ i → ⟦ es i ⟧T) , (λ i → ⟦ ps i ⟧t))
   ⟦Bool-elim[]Tm⟧ {Γ} {Δ} A t f σ {t'} {f'} et pt ef pf =
-    MB.Bool-elim[]Tm {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T (⟦ t ⟧t , ⟦ f ⟧t) ⟦ σ ⟧S {⟦ t' ⟧t , ⟦ f' ⟧t}
+    Bool-elim[]' {⟦ Γ ⟧C} {⟦ Δ ⟧C} ⟦ A ⟧T (⟦ t ⟧t , ⟦ f ⟧t) ⟦ σ ⟧S {⟦ t' ⟧t , ⟦ f' ⟧t}
                  ((λ i → ⟦ et i ⟧T) , (λ i → ⟦ pt i ⟧t)) ((λ i → ⟦ ef i ⟧T) , (λ i → ⟦ pf i ⟧t))
 
   -- | The interpretation is a morphism of CwFs, and it preserves everything
@@ -457,19 +501,19 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     -- are `refl ∙ refl` and `refl ∙ _`
     Nat-elim-pres : {G : C.ob} (A : M.Ty (G M.▹ MN.NatTy))
                     (Az : M.Tm G (A M.[ M.⟨ MN.Nzero ⟩ ]Ty))
-                    (As : M.Tm (G M.▹ MN.NatTy M.▹ A) (A M.[ MN.sucσ ]Ty))
+                    (As : M.Tm (G M.▹ MN.NatTy M.▹ A) (A M.[ NS.sucS C.∘ M.p ]Ty))
                     (d : G M.▹ MN.NatTy ≡ G M.▹ MN.NatTy) (hd : refl ≡ d)
                     (A' : M.Ty (G M.▹ MN.NatTy)) (pA : PathP (λ i → M.Ty (d i)) A A')
                     (D : G M.▹ MN.NatTy M.▹ A ≡ G M.▹ MN.NatTy M.▹ A') (hD : (λ i → d i M.▹ pA i) ≡ D)
                     {Az' : M.Tm G (A' M.[ M.⟨ MN.Nzero ⟩ ]Ty)}
                   → Az M.≡Tm Az'
                   → {As' : M.Tm (G M.▹ MN.NatTy M.▹ A') (A' M.[ MN.sucσ ]Ty)}
-                    (es : PathP (λ i → M.Ty (D i)) (A M.[ MN.sucσ ]Ty) (A' M.[ MN.sucσ ]Ty))
+                    (es : PathP (λ i → M.Ty (D i)) (A M.[ NS.sucS C.∘ M.p ]Ty) (A' M.[ MN.sucσ ]Ty))
                     (ps : PathP (λ i → M.Tm (D i) (es i)) As As')
-                  → PathP (λ i → M.Tm (d i) (pA i)) (MN.Nat-elim A Az As) (MN.Nat-elim A' Az' As')
+                  → PathP (λ i → M.Tm (d i) (pA i)) (NS.Nat-elimS A Az As) (MN.Nat-elim A' Az' As')
     Nat-elim-pres A Az As =
       J> (J> (J> λ pz es ps →
-        cong₂ (MN.Nat-elim A) (M.≡Tm→≡ pz) (M.≡Tm→≡ (es , ps))))
+        cong₂ (MN.Nat-elim A) (M.≡Tm→≡ pz) (M.≡Tm→≡ (NS.As←≡ As M.∙Tm (es , ps)))))
 
   ⟦⟧-Nat : Nat-Morphism ⟦⟧-morphism SynNat MN
   ⟦⟧-Nat .Nat-Morphism.preservesNatTy  = refl
@@ -493,7 +537,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     -- the path of contexts in the preservation law for the eliminator of
     -- identity types is `refl ∙ _`, over a loop of types
     Id-elim-pres : (w : HasId t) {G : C.ob} {A : M.Ty G} (a : M.Tm G A)
-                   (P : M.Ty (MI.IdCtx w A a)) (d : M.Tm G (P M.[ MI.reflSub w a ]Ty))
+                   (P : M.Ty (MI.IdCtx w A a)) (d : M.Tm G (P M.[ IS.reflS w a ]Ty))
                    (e : MI.IdTy w (A M.[ M.p ]Ty) (a M.[ M.p ]Tm) M.q
                       ≡ MI.IdTy w (A M.[ M.p ]Ty) (a M.[ M.p ]Tm) M.q)
                    (he : refl ≡ e)
@@ -501,25 +545,12 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
                    (P' : M.Ty (MI.IdCtx w A a)) (pP : PathP (λ i → M.Ty (D i)) P P')
                    {d' : M.Tm G (P' M.[ MI.reflSub w a ]Ty)}
                  → d M.≡Tm d'
-                 → PathP (λ i → M.Tm (D i) (pP i)) (MI.Id-elim w a P d) (MI.Id-elim w a P' d')
+                 → PathP (λ i → M.Tm (D i) (pP i)) (IS.Id-elimS w a P d) (MI.Id-elim w a P' d')
     Id-elim-pres w a P d =
-      J> (J> (J> λ pd → cong (MI.Id-elim w a P) (M.≡Tm→≡ pd)))
+      J> (J> (J> λ pd → cong (MI.Id-elim w a P) (M.≡Tm→≡ (IS.d←≡ w d M.∙Tm pd))))
 
   ⟦⟧-Id : (w : HasId t) → Id-Morphism ⟦⟧-morphism (SynId w) (MI w)
   ⟦⟧-Id w .Id-Morphism.preservesIdTy A a b = refl
   ⟦⟧-Id w .Id-Morphism.preserves-reflId a  = M.reflTm
   ⟦⟧-Id w .Id-Morphism.preserves-Id-elim a P d e {P'} pP pd =
     Id-elim-pres w ⟦ a ⟧t ⟦ P ⟧T ⟦ d ⟧t e (M.isSetTy _ _ _ refl e) _ (lUnit _) P' pP pd
-
-  -- | The interpretation, as a morphism of models
-
-  ⟦⟧-model : Model-Morphism t Syn N
-  ⟦⟧-model .Model-Morphism.cwfMor  = ⟦⟧-morphism
-  ⟦⟧-model .Model-Morphism.Unitmor = ⟦⟧-Unit
-  ⟦⟧-model .Model-Morphism.Πmor    = ⟦⟧-Π
-  ⟦⟧-model .Model-Morphism.⊥mor    = ⟦⟧-⊥
-  ⟦⟧-model .Model-Morphism.Boolmor = ⟦⟧-Bool
-  ⟦⟧-model .Model-Morphism.Natmor  = ⟦⟧-Nat
-  ⟦⟧-model .Model-Morphism.Σmor    = ⟦⟧-Σ
-  ⟦⟧-model .Model-Morphism.Eqmor   = ⟦⟧-Eq
-  ⟦⟧-model .Model-Morphism.Idmor   = ⟦⟧-Id

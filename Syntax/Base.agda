@@ -69,11 +69,6 @@ data Subst where
       → PathP (λ i → Subst (Γ ▹ [id]Ty' A i) (Γ ▹ A)) (id' ⁺) id
   p∘⁺ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) → p {A = A} ∘ σ ⁺ ≡ σ ∘ p
   p∘⟨⟩≡id : {Γ : Con} {A : Ty Γ} (a : Tm Γ A) → p ∘ ⟨ a ⟩ ≡ id
-  -- pairing: weakening followed by instantiation.  (It is a constructor, and
-  -- not defined, so that it is interpreted by the pairing of a model.)
-  ⟪_,_⟫ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty')) → Subst Δ (Γ ▹ A)
-  ⟪⟫≡⁺∘⟨⟩ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty'))
-          → ⟪ σ , a ⟫ ≡ σ ⁺ ∘ ⟨ a ⟩
 
 id'  = id
 _∘'_ = _∘_
@@ -122,11 +117,13 @@ _[_]Ty' = _[_]Ty
 
 -- | Derived notions
 
--- The substitutions that the rules for the eliminators mention are defined
--- with pairing.  They are made of terms, so they can only be defined after
--- those; the terms are stated with them.
+-- Pairing is defined from `_⁺` and `⟨_⟩`, and with it the substitutions that
+-- the rules for the eliminators mention.  They are made of terms, so they can
+-- only be defined after those; the terms are stated with them.
 
 infix 30 _⁺⊥ _⁺Bool _⁺Nat _⁺Id
+
+⟪_,_⟫ : {Γ Δ : Con} {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty)) → Subst Δ (Γ ▹ A)
 
 -- weakening into a context extended by the empty type, the booleans or the
 -- natural numbers
@@ -321,6 +318,7 @@ q'      = q
 
 -- | The derived notions, defined
 
+⟪ σ , a ⟫ = σ ⁺ ∘ ⟨ a ⟩
 
 σ ⁺⊥    = ⟪ σ ∘ p , q⊥ σ ⟫
 σ ⁺Bool = ⟪ σ ∘ p , qBool σ ⟫

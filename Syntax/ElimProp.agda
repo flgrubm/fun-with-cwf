@@ -68,9 +68,6 @@ module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
 
       ⟨⟩ᴹ : ∀ {Γ} {A : Ty Γ} (Γᴾ : PC Γ) (Aᴾ : PT Γᴾ A) {a : Tm Γ A}
           → Pt Γᴾ a → PS Γᴾ (▹ᴹ Γᴾ Aᴾ) ⟨ a ⟩
-      ⟪⟫ᴹ : ∀ {Γ Δ} (Δᴾ : PC Δ) (Γᴾ : PC Γ) {A : Ty Γ} (Aᴾ : PT Γᴾ A)
-            {σ : Subst Δ Γ} (σᴾ : PS Δᴾ Γᴾ σ) {a : Tm Δ (A [ σ ]Ty)}
-          → Pt Δᴾ a → PS Δᴾ (▹ᴹ Γᴾ Aᴾ) ⟪ σ , a ⟫
 
       -- the unit type
       Unitᴹ : ∀ {Γ} (Γᴾ : PC Γ) → PT Γᴾ UnitTy
@@ -164,11 +161,11 @@ module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
 
     -- | The derived substitutions
 
-    -- weakening followed by instantiation
-    ⁺⟨⟩ᴹ : ∀ {Γ Δ} (Δᴾ : PC Δ) (Γᴾ : PC Γ) {A : Ty Γ} (Aᴾ : PT Γᴾ A)
-           {σ : Subst Δ Γ} (σᴾ : PS Δᴾ Γᴾ σ) {a : Tm Δ (A [ σ ]Ty)}
-         → Pt Δᴾ a → PS Δᴾ (▹ᴹ Γᴾ Aᴾ) (σ ⁺ ∘ ⟨ a ⟩)
-    ⁺⟨⟩ᴹ Δᴾ Γᴾ Aᴾ σᴾ aᴾ =
+    -- pairing
+    ⟪⟫ᴹ : ∀ {Γ Δ} (Δᴾ : PC Δ) (Γᴾ : PC Γ) {A : Ty Γ} (Aᴾ : PT Γᴾ A)
+          {σ : Subst Δ Γ} (σᴾ : PS Δᴾ Γᴾ σ) {a : Tm Δ (A [ σ ]Ty)}
+        → Pt Δᴾ a → PS Δᴾ (▹ᴹ Γᴾ Aᴾ) ⟪ σ , a ⟫
+    ⟪⟫ᴹ Δᴾ Γᴾ Aᴾ σᴾ aᴾ =
       ∘ᴹ Δᴾ (▹ᴹ Δᴾ ([]Tyᴹ Δᴾ Γᴾ Aᴾ σᴾ)) (▹ᴹ Γᴾ Aᴾ)
          (⁺ᴹ Δᴾ Γᴾ Aᴾ σᴾ) (⟨⟩ᴹ Δᴾ ([]Tyᴹ Δᴾ Γᴾ Aᴾ σᴾ) aᴾ)
 
@@ -269,11 +266,6 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
   -- case at hand, which is what the termination checker needs to see.
   private
     ⁺H : (A : Ty Γ) (σ : Subst Δ Γ) → PS (elimC (Δ ▹ A [ σ ]Ty)) (elimC (Γ ▹ A)) (_⁺ {A = A} σ)
-    ⟪⟫H : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
-        → PS (elimC Δ) (elimC (Γ ▹ A)) ⟪ σ , a ⟫
-    ⟪⟫≡⁺∘⟨⟩H : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
-             → PathP (λ i → PS (elimC Δ) (elimC (Γ ▹ A)) (⟪⟫≡⁺∘⟨⟩ σ a i))
-                     (elimS ⟪ σ , a ⟫) (elimS (σ ⁺ ∘ ⟨ a ⟩))
     ⟨⟩∘H : {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
          → PathP (λ i → PS (elimC Δ) (elimC (Γ ▹ A)) (⟨⟩∘ a σ i))
                  (elimS (⟨ a ⟩ ∘ σ)) (elimS (σ ⁺ ∘ ⟨ a [ σ ]Tm ⟩))
@@ -403,8 +395,6 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                    (λ i j → isPropPS)
                    (λ i → elimS σ) (λ i → elimS τ) (λ j → elimS (e j)) (λ j → elimS (e' j)) i j
   elimS (!η {Γ} σ i) = pathS (elimC Γ) εᴹ (!η σ) (elimS σ) (!ᴹ (elimC Γ)) i
-  elimS ⟪ σ , a ⟫         = ⟪⟫H σ a
-  elimS (⟪⟫≡⁺∘⟨⟩ σ a i)   = ⟪⟫≡⁺∘⟨⟩H σ a i
   elimS (⟨⟩∘ a σ i)       = ⟨⟩∘H a σ i
   elimS (p⁺∘⟨q⟩≡id i)     = p⁺∘⟨q⟩≡idH i
   elimS (∘⁺ σ' σ i)       = ∘⁺H σ' σ i
@@ -593,24 +583,17 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
 
   ⁺H {Γ = Γ} {Δ = Δ} A σ = ⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
 
-  ⟪⟫H {Γ = Γ} {Δ = Δ} {A = A} σ a = ⟪⟫ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a)
-
-  ⟪⟫≡⁺∘⟨⟩H {Γ = Γ} {Δ = Δ} {A = A} σ a =
-    pathS (elimC Δ) (▹ᴹ (elimC Γ) (elimT A)) (⟪⟫≡⁺∘⟨⟩ σ a)
-          (⟪⟫ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a))
-          (⁺⟨⟩ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a))
-
   ⟨⟩∘H {Γ = Γ} {Δ = Δ} {A = A} a σ =
     pathS (elimC Δ) (▹ᴹ (elimC Γ) (elimT A)) (⟨⟩∘ a σ)
           (∘ᴹ (elimC Δ) (elimC Γ) (▹ᴹ (elimC Γ) (elimT A))
               (⟨⟩ᴹ (elimC Γ) (elimT A) (elimt a)) (elimS σ))
-          (⁺⟨⟩ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
-                ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)))
+          (⟪⟫ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
+               ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)))
 
   p⁺∘⟨q⟩≡idH {Γ = Γ} {A = A} =
     let ΓA = ▹ᴹ (elimC Γ) (elimT A) in
     pathS ΓA ΓA (p⁺∘⟨q⟩≡id {A = A})
-          (⁺⟨⟩ᴹ ΓA (elimC Γ) (elimT A) (pᴹ (elimC Γ) (elimT A)) (qᴹ (elimC Γ) (elimT A)))
+          (⟪⟫ᴹ ΓA (elimC Γ) (elimT A) (pᴹ (elimC Γ) (elimT A)) (qᴹ (elimC Γ) (elimT A)))
           (idᴹ ΓA)
 
   ∘⁺H {Γ = Γ} {Θ = Θ} {Δ = Δ} {A = A} σ' σ =

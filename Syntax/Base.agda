@@ -1,4 +1,5 @@
--- The syntax of type theory, as a QIIT for the theory t
+-- The syntax of type theory, as a quotient inductive-inductive type
+-- for the theory `t`
 open import ACwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.Base (t : Theory) where
@@ -21,7 +22,7 @@ private
 -- Agda brings the constructors of a mutual family into scope one type at a
 -- time, but the constructors of these four types refer to each other in
 -- both directions. So the ones that are needed early are first declared under
--- primed names and defined to be the constructors once those exist. The
+-- primed names, and defined to be the constructors once those exist. The
 -- primed names are not meant to be used: they unfold to the real ones.
 private
   infixr 9  _∘'_
@@ -72,7 +73,8 @@ data Subst where
       → PathP (λ i → Subst (Γ ▹ [id]Ty' A i) (Γ ▹ A)) (id' ⁺) id
   p∘⁺ : {A : Ty Γ} (σ : Subst Δ Γ) → p {A = A} ∘ σ ⁺ ≡ σ ∘ p
   p∘⟨⟩≡id : {A : Ty Γ} (a : Tm Γ A) → p ∘ ⟨ a ⟩ ≡ id
-  -- pairing: weakening followed by instantiation
+  -- pairing: weakening followed by instantiation. (It is a constructor, and
+  -- not defined, so that it is interpreted by the pairing of a model.)
   ⟪_,_⟫ : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty')) → Subst Δ (Γ ▹ A)
   ⟪⟫≡⁺∘⟨⟩ : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty'))
           → ⟪ σ , a ⟫ ≡ σ ⁺ ∘ ⟨ a ⟩
@@ -89,35 +91,34 @@ data Ty where
   [][]Ty  : (A : Ty Γ) (σ' : Subst Θ Δ) (σ : Subst Δ Γ)
           → A [ σ ∘ σ' ]Ty ≡ A [ σ ]Ty [ σ' ]Ty
   isSetTy : isSet (Ty Γ)
-  -- Π-types
-  ΠTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
-  Π[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-        → ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
-  -- Σ-types
-  ΣTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
-  Σ[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-        → ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
-  -- the empty type
-  ⊥Ty   : Ty Γ
-  ⊥[]Ty : (σ : Subst Δ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
   -- the unit type
   UnitTy   : Ty Γ
   Unit[]Ty : (σ : Subst Δ Γ) → UnitTy [ σ ]Ty ≡ UnitTy
+  -- the empty type
+  ⊥Ty   : Ty Γ
+  ⊥[]Ty : (σ : Subst Δ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
   -- the booleans
   BoolTy   : Ty Γ
   Bool[]Ty : (σ : Subst Δ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
   -- the natural numbers
   NatTy   : Ty Γ
   Nat[]Ty : (σ : Subst Δ Γ) → NatTy [ σ ]Ty ≡ NatTy
-  -- equality types, in the theories that have them
-  EqTy   : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
-  Eq[]Ty : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
-         → EqTy w A a b [ σ ]Ty ≡ EqTy w (A [ σ ]Ty') (a [ σ ]Tm') (b [ σ ]Tm')
+  -- Σ-types
+  ΣTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
+  Σ[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+        → ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
   -- identity types, in the theories that have them
   IdTy   : (w : HasId t) (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
   Id[]Ty : (w : HasId t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
          → IdTy w A a b [ σ ]Ty ≡ IdTy w (A [ σ ]Ty') (a [ σ ]Tm') (b [ σ ]Tm')
-
+  -- equality types, in the theories that have them
+  EqTy   : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
+  Eq[]Ty : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
+         → EqTy w A a b [ σ ]Ty ≡ EqTy w (A [ σ ]Ty') (a [ σ ]Tm') (b [ σ ]Tm')
+  -- Π-types
+  ΠTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
+  Π[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+        → ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
 
 _[_]Ty' = _[_]Ty
 [id]Ty' = [id]Ty
@@ -131,7 +132,8 @@ _[_]Ty' = _[_]Ty
 
 infix 30 _⁺⊥ _⁺Bool _⁺Nat _⁺Id
 
--- weakening into a context extended by the empty, bool or nat
+-- weakening into a context extended by the empty type, the booleans or the
+-- natural numbers
 _⁺⊥    : (σ : Subst Δ Γ) → Subst (Δ ▹ ⊥Ty) (Γ ▹ ⊥Ty)
 _⁺Bool : (σ : Subst Δ Γ) → Subst (Δ ▹ BoolTy) (Γ ▹ BoolTy)
 _⁺Nat  : (σ : Subst Δ Γ) → Subst (Δ ▹ NatTy) (Γ ▹ NatTy)
@@ -140,14 +142,15 @@ _⁺Nat  : (σ : Subst Δ Γ) → Subst (Δ ▹ NatTy) (Γ ▹ NatTy)
 suc⁺ : Subst (Γ ▹ NatTy) (Γ ▹ NatTy)
 sucσ : {A : Ty (Γ ▹ NatTy)} → Subst (Γ ▹ NatTy ▹ A) (Γ ▹ NatTy)
 
--- the type of paths from a to the last variable and the context of the motive of the eliminator of identity types
+-- the type of paths from `a` to the last variable, and the context of the
+-- motive of the eliminator of identity types
 IdFrom : (w : HasId t) {A : Ty Γ} (a : Tm Γ A) → Ty (Γ ▹ A)
 IdFrom w {A} a = IdTy w (A [ p ]Ty) (a [ p ]Tm') q'
 
 IdCtx : (w : HasId t) (A : Ty Γ) (a : Tm Γ A) → Con
 IdCtx {Γ} w A a = Γ ▹ A ▹ IdFrom w a
 
--- the substitution γ ↦ (γ , a , refl) and weakening into IdCtx
+-- the substitution γ ↦ (γ , a , refl), and weakening into `IdCtx`
 reflSub : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) → Subst Γ (IdCtx w A a)
 _⁺Id    : {w : HasId t} {A : Ty Γ} {a : Tm Γ A} (σ : Subst Δ Γ)
         → Subst (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm')) (IdCtx w A a)
@@ -169,32 +172,11 @@ data Tm where
   q[⟨⟩]Tm : {A : Ty Γ} (a : Tm Γ A)
             (e : A [ p ]Ty [ ⟨ a ⟩ ]Ty ≡ A)
           → PathP (λ i → Tm Γ (e i)) (q [ ⟨ a ⟩ ]Tm) a
-  -- Π-types
-  lam : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → Tm Γ (ΠTy A B)
-  app : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → Tm (Γ ▹ A) B
-  Πβ  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → app (lam f) ≡ f
-  Πη  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → lam (app F) ≡ F
-  lam[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
-            (e : ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
-          → PathP (λ i → Tm Δ (e i)) (lam f [ σ ]Tm) (lam (f [ σ ⁺ ]Tm))
-  -- Σ-types
-  pair : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → Tm Γ (ΣTy A B)
-  π₁   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ A
-  π₂   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ (B [ ⟨ π₁ t ⟩ ]Ty)
-  Σβ₁  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → π₁ (pair a b) ≡ a
-  Σβ₂  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → PathP (λ i → Tm Γ (B [ ⟨ Σβ₁ a b i ⟩ ]Ty)) (π₂ (pair a b)) b
-  Ση   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B))
-       → pair (π₁ t) (π₂ t) ≡ t
-  pair[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-             (σ : Subst Δ Γ)
-             {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
-             (eb : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
-             (pb : PathP (λ i → Tm Δ (eb i)) (b [ σ ]Tm) b')
-             (e : ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
-           → PathP (λ i → Tm Δ (e i)) (pair a b [ σ ]Tm) (pair (a [ σ ]Tm) b')
+  -- the unit type
+  unit     : Tm Γ UnitTy
+  Unitη    : (t : Tm Γ UnitTy) → t ≡ unit
+  unit[]Tm : (σ : Subst Δ Γ) (e : UnitTy [ σ ]Ty ≡ UnitTy)
+           → PathP (λ i → Tm Δ (e i)) (unit [ σ ]Tm) unit
   -- the empty type: the variable retyped for the weakening `σ ⁺⊥` (Forded),
   -- and the eliminator, stable under that weakening
   q⊥   : (σ : Subst Δ Γ) → Tm (Δ ▹ ⊥Ty) (⊥Ty [ σ ∘ p ]Ty)
@@ -203,11 +185,6 @@ data Tm where
   ⊥-elim : (A : Ty (Γ ▹ ⊥Ty)) → Tm (Γ ▹ ⊥Ty) A
   ⊥-elim[]Tm : (A : Ty (Γ ▹ ⊥Ty)) (σ : Subst Δ Γ)
              → ⊥-elim A [ σ ⁺⊥ ]Tm ≡ ⊥-elim (A [ σ ⁺⊥ ]Ty)
-  -- the unit type
-  unit     : Tm Γ UnitTy
-  Unitη    : (t : Tm Γ UnitTy) → t ≡ unit
-  unit[]Tm : (σ : Subst Δ Γ) (e : UnitTy [ σ ]Ty ≡ UnitTy)
-           → PathP (λ i → Tm Δ (e i)) (unit [ σ ]Tm) unit
   -- the booleans: the two elements, the variable retyped for the weakening
   -- `σ ⁺Bool` (Forded), and the eliminator, stable under that weakening
   Btrue      : Tm Γ BoolTy
@@ -278,15 +255,32 @@ data Tm where
                  (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
                              (As [ (σ ⁺Nat) ⁺ ]Tm) As')
                → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'
-  -- equality types: reflexivity, equality reflection, and uniqueness of
-  -- equality proofs
-  reflEq  : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqTy w A a a)
-  reflect : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b)) → a ≡ b
-  Eqη     : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b))
-          → PathP (λ i → Tm Γ (EqTy w A a (reflect e i))) (reflEq a) e
-  reflEq[]Tm : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
-               (e : EqTy w A a a [ σ ]Ty ≡ EqTy w (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
-             → PathP (λ i → Tm Δ (e i)) (reflEq a [ σ ]Tm) (reflEq (a [ σ ]Tm))
+  -- Π-types
+  lam : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → Tm Γ (ΠTy A B)
+  app : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → Tm (Γ ▹ A) B
+  Πβ  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → app (lam f) ≡ f
+  Πη  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → lam (app F) ≡ F
+  lam[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
+            (e : ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+          → PathP (λ i → Tm Δ (e i)) (lam f [ σ ]Tm) (lam (f [ σ ⁺ ]Tm))
+  -- Σ-types
+  pair : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → Tm Γ (ΣTy A B)
+  π₁   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ A
+  π₂   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ (B [ ⟨ π₁ t ⟩ ]Ty)
+  Σβ₁  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → π₁ (pair a b) ≡ a
+  Σβ₂  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → PathP (λ i → Tm Γ (B [ ⟨ Σβ₁ a b i ⟩ ]Ty)) (π₂ (pair a b)) b
+  Ση   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B))
+       → pair (π₁ t) (π₂ t) ≡ t
+  pair[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+             (σ : Subst Δ Γ)
+             {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
+             (eb : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
+             (pb : PathP (λ i → Tm Δ (eb i)) (b [ σ ]Tm) b')
+             (e : ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+           → PathP (λ i → Tm Δ (e i)) (pair a b [ σ ]Tm) (pair (a [ σ ]Tm) b')
   -- identity types: reflexivity, also in the form that `reflSub` needs
   -- (Forded), the variable for the path retyped for the weakening `σ ⁺Id`
   -- (Forded), and the eliminator
@@ -317,6 +311,15 @@ data Tm where
                 (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm') ]Ty)
                 (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
               → Id-elim a P d [ σ ⁺Id ]Tm ≡ Id-elim (a [ σ ]Tm') (P [ σ ⁺Id ]Ty) d'
+  -- equality types: reflexivity, equality reflection, and uniqueness of
+  -- equality proofs
+  reflEq  : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqTy w A a a)
+  reflect : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b)) → a ≡ b
+  Eqη     : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b))
+          → PathP (λ i → Tm Γ (EqTy w A a (reflect e i))) (reflEq a) e
+  reflEq[]Tm : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
+               (e : EqTy w A a a [ σ ]Ty ≡ EqTy w (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
+             → PathP (λ i → Tm Δ (e i)) (reflEq a [ σ ]Tm) (reflEq (a [ σ ]Tm))
 
 _[_]Tm' = _[_]Tm
 q'      = q

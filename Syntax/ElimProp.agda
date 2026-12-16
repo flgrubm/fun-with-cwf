@@ -1,19 +1,4 @@
--- Induction on the syntax, for families of propositions
---
--- A Motive is four families, over contexts, substitutions, types and terms.
--- The last three must be propositions. The one for contexts need not be,
--- since Con has no path constructors.
---
--- Methods has one field per constructor that is not an equation. The
--- equations are respected automatically, because the families are propositions.
---
--- Elim defines the four eliminators by pattern matching: the method
--- for a point constructor, and isProp→PathP/isProp→SquareP for the
--- path and set-truncation constructors.
---
--- Motive and methods are records so that a proof by induction (see Initial)
--- can give each case as a separate named clause.
---
+-- Induction on the syntax into families of propositions
 open import ACwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.ElimProp (t : Theory) where
@@ -31,7 +16,7 @@ private
 
 -- | Motives
 
--- A family over contexts and families of propositions over substitutions,
+-- A family over contexts, and families of propositions over substitutions,
 -- types and terms, which depend on the elements chosen for the contexts.
 -- Contexts have no equations, so their family need not be propositional.
 record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓC ⊔ ℓS ⊔ ℓT ⊔ ℓt)) where
@@ -53,10 +38,10 @@ record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓC ⊔ ℓS ⊔ �
 -- One for each constructor that is not an equation. The equations are
 -- respected automatically, since the families are propositional.
 --
--- The elements for the contexts are explicit arguments everywhere.
--- They could be inferred, but an inferred argument that mentions the
--- functions being defined makes Agda traverse everything defined so
--- far and that made Elim slow.
+-- The elements for the contexts are explicit arguments everywhere. (They
+-- could be inferred, but an inferred argument that mentions the functions
+-- being defined makes Agda traverse everything defined so far, and that is
+-- what made the induction below slow.)
 module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
 
   open Motive P
@@ -165,7 +150,7 @@ module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
       reflId'ᴹ : (Γᴾ : PC Γ) {w : HasId t} {A : Ty Γ} → PT Γᴾ A
                → {a : Tm Γ A} → Pt Γᴾ a → Pt Γᴾ (reflId' {w = w} a)
 
-    -- the type of paths from a and the context of the motive
+    -- the type of paths from `a`, and the context of the motive
     IdFromᴹ : (Γᴾ : PC Γ) (w : HasId t) {A : Ty Γ} (Aᴾ : PT Γᴾ A) {a : Tm Γ A}
             → Pt Γᴾ a → PT (▹ᴹ Γᴾ Aᴾ) (IdFrom w a)
     IdFromᴹ Γᴾ w Aᴾ aᴾ =
@@ -278,53 +263,53 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                     ([]Tyᴹ Θᴾ Γᴾ Aᴾ (∘ᴹ Θᴾ Δᴾ Γᴾ σᴾ σ'ᴾ)) ([]Tyᴹ Θᴾ Δᴾ ([]Tyᴹ Δᴾ Γᴾ Aᴾ σᴾ) σ'ᴾ)
     [][]TyP Θᴾ Δᴾ Γᴾ {A} Aᴾ {σ'} σ'ᴾ {σ} σᴾ = pathT Θᴾ ([][]Ty A σ' σ) _ _
 
-  elimCon : (Γ : Con) → PC Γ
-  elimSubst : (σ : Subst Δ Γ) → PS (elimCon Δ) (elimCon Γ) σ
-  elimTy : (A : Ty Γ) → PT (elimCon Γ) A
-  elimTm : {A : Ty Γ} (a : Tm Γ A) → Pt (elimCon Γ) a
+  elimC : (Γ : Con) → PC Γ
+  elimS : (σ : Subst Δ Γ) → PS (elimC Δ) (elimC Γ) σ
+  elimT : (A : Ty Γ) → PT (elimC Γ) A
+  elimt : {A : Ty Γ} (a : Tm Γ A) → Pt (elimC Γ) a
 
   -- Agda checks these four one at a time, so the cases whose statements only
   -- make sense once a later one computes are given by helpers that are
   -- defined at the end. The four are only ever called on arguments of the
   -- case at hand, which is what the termination checker needs to see.
   private
-    ⁺H : (A : Ty Γ) (σ : Subst Δ Γ) → PS (elimCon (Δ ▹ A [ σ ]Ty)) (elimCon (Γ ▹ A)) (_⁺ {A = A} σ)
+    ⁺H : (A : Ty Γ) (σ : Subst Δ Γ) → PS (elimC (Δ ▹ A [ σ ]Ty)) (elimC (Γ ▹ A)) (_⁺ {A = A} σ)
     ⟪⟫H : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
-        → PS (elimCon Δ) (elimCon (Γ ▹ A)) ⟪ σ , a ⟫
+        → PS (elimC Δ) (elimC (Γ ▹ A)) ⟪ σ , a ⟫
     ⟪⟫≡⁺∘⟨⟩H : {A : Ty Γ} (σ : Subst Δ Γ) (a : Tm Δ (A [ σ ]Ty))
-             → PathP (λ i → PS (elimCon Δ) (elimCon (Γ ▹ A)) (⟪⟫≡⁺∘⟨⟩ σ a i))
-                     (elimSubst ⟪ σ , a ⟫) (elimSubst (σ ⁺ ∘ ⟨ a ⟩))
+             → PathP (λ i → PS (elimC Δ) (elimC (Γ ▹ A)) (⟪⟫≡⁺∘⟨⟩ σ a i))
+                     (elimS ⟪ σ , a ⟫) (elimS (σ ⁺ ∘ ⟨ a ⟩))
     ⟨⟩∘H : {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
-         → PathP (λ i → PS (elimCon Δ) (elimCon (Γ ▹ A)) (⟨⟩∘ a σ i))
-                 (elimSubst (⟨ a ⟩ ∘ σ)) (elimSubst (σ ⁺ ∘ ⟨ a [ σ ]Tm ⟩))
+         → PathP (λ i → PS (elimC Δ) (elimC (Γ ▹ A)) (⟨⟩∘ a σ i))
+                 (elimS (⟨ a ⟩ ∘ σ)) (elimS (σ ⁺ ∘ ⟨ a [ σ ]Tm ⟩))
     p⁺∘⟨q⟩≡idH : {A : Ty Γ}
-               → PathP (λ i → PS (elimCon (Γ ▹ A)) (elimCon (Γ ▹ A)) (p⁺∘⟨q⟩≡id {A = A} i))
-                       (elimSubst (p ⁺ ∘ ⟨ q ⟩)) (elimSubst id)
+               → PathP (λ i → PS (elimC (Γ ▹ A)) (elimC (Γ ▹ A)) (p⁺∘⟨q⟩≡id {A = A} i))
+                       (elimS (p ⁺ ∘ ⟨ q ⟩)) (elimS id)
     ∘⁺H : {A : Ty Γ} (σ' : Subst Θ Δ) (σ : Subst Δ Γ)
-        → PathP (λ i → PS (elimCon (Θ ▹ [][]Ty A σ' σ i)) (elimCon (Γ ▹ A)) (∘⁺ {A = A} σ' σ i))
-                (elimSubst ((σ ∘ σ') ⁺)) (elimSubst (σ ⁺ ∘ σ' ⁺))
+        → PathP (λ i → PS (elimC (Θ ▹ [][]Ty A σ' σ i)) (elimC (Γ ▹ A)) (∘⁺ {A = A} σ' σ i))
+                (elimS ((σ ∘ σ') ⁺)) (elimS (σ ⁺ ∘ σ' ⁺))
     id⁺H : {A : Ty Γ}
-         → PathP (λ i → PS (elimCon (Γ ▹ [id]Ty A i)) (elimCon (Γ ▹ A)) (id⁺ {A = A} i))
-                 (elimSubst (id ⁺)) (elimSubst id)
+         → PathP (λ i → PS (elimC (Γ ▹ [id]Ty A i)) (elimC (Γ ▹ A)) (id⁺ {A = A} i))
+                 (elimS (id ⁺)) (elimS id)
     p∘⁺H : {A : Ty Γ} (σ : Subst Δ Γ)
-         → PathP (λ i → PS (elimCon (Δ ▹ A [ σ ]Ty)) (elimCon Γ) (p∘⁺ {A = A} σ i))
-                 (elimSubst (p ∘ σ ⁺)) (elimSubst (σ ∘ p))
+         → PathP (λ i → PS (elimC (Δ ▹ A [ σ ]Ty)) (elimC Γ) (p∘⁺ {A = A} σ i))
+                 (elimS (p ∘ σ ⁺)) (elimS (σ ∘ p))
     q[⁺]TmH : {A : Ty Γ} (σ : Subst Δ Γ) (e : A [ p ]Ty [ σ ⁺ ]Ty ≡ A [ σ ]Ty [ p ]Ty)
-            → PathP (λ i → Pt (elimCon (Δ ▹ A [ σ ]Ty)) (q[⁺]Tm σ e i))
-                    (elimTm (q [ σ ⁺ ]Tm)) (elimTm q)
+            → PathP (λ i → Pt (elimC (Δ ▹ A [ σ ]Ty)) (q[⁺]Tm σ e i))
+                    (elimt (q [ σ ⁺ ]Tm)) (elimt q)
     Id[]TyH : (w : HasId t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
-            → PathP (λ i → PT (elimCon Δ) (Id[]Ty w A a b σ i))
-                    (elimTy (IdTy w A a b [ σ ]Ty))
-                    (elimTy (IdTy w (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)))
+            → PathP (λ i → PT (elimC Δ) (Id[]Ty w A a b σ i))
+                    (elimT (IdTy w A a b [ σ ]Ty))
+                    (elimT (IdTy w (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)))
     qId≡qH : (w : HasId t) {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
              (e : IdFrom w a [ σ ⁺ ∘ p ]Ty ≡ IdFrom w (a [ σ ]Tm) [ p ]Ty)
-           → PathP (λ i → Pt (elimCon (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm))) (qId≡q a σ e i))
-                   (elimTm (qId a σ)) (elimTm q)
+           → PathP (λ i → Pt (elimC (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm))) (qId≡q a σ e i))
+                   (elimt (qId a σ)) (elimt q)
     Id-elimβH : (w : HasId t) {A : Ty Γ} (a : Tm Γ A)
                    (P : Ty (IdCtx w A a))
                    (d : Tm Γ (P [ reflSub a ]Ty))
-              → PathP (λ i → Pt (elimCon Γ) (Id-elimβ a P d i))
-                      (elimTm (Id-elim a P d [ reflSub a ]Tm)) (elimTm d)
+              → PathP (λ i → Pt (elimC Γ) (Id-elimβ a P d i))
+                      (elimt (Id-elim a P d [ reflSub a ]Tm)) (elimt d)
     Id-elim[]TmH : (w : HasId t) {A : Ty Γ} (a : Tm Γ A)
                    (P : Ty (IdCtx w A a))
                    (d : Tm Γ (P [ reflSub a ]Ty))
@@ -332,21 +317,21 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                    {d' : Tm Δ (P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
                    (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)
                    (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
-                 → PathP (λ i → Pt (elimCon (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm)))
+                 → PathP (λ i → Pt (elimC (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm)))
                                    (Id-elim[]Tm a P d σ ed pd i))
-                         (elimTm (Id-elim a P d [ σ ⁺Id ]Tm))
-                         (elimTm (Id-elim (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'))
+                         (elimt (Id-elim a P d [ σ ⁺Id ]Tm))
+                         (elimt (Id-elim (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'))
     Eq[]TyH : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
-            → PathP (λ i → PT (elimCon Δ) (Eq[]Ty w A a b σ i))
-                    (elimTy (EqTy w A a b [ σ ]Ty))
-                    (elimTy (EqTy w (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)))
+            → PathP (λ i → PT (elimC Δ) (Eq[]Ty w A a b σ i))
+                    (elimT (EqTy w A a b [ σ ]Ty))
+                    (elimT (EqTy w (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm)))
     Π[]TyH : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-           → PathP (λ i → PT (elimCon Δ) (Π[]Ty A B σ i))
-                   (elimTy (ΠTy A B [ σ ]Ty)) (elimTy (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
+           → PathP (λ i → PT (elimC Δ) (Π[]Ty A B σ i))
+                   (elimT (ΠTy A B [ σ ]Ty)) (elimT (ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
     ⊥-elim[]TmH : (A : Ty (Γ ▹ ⊥Ty)) (σ : Subst Δ Γ)
-                → PathP (λ i → Pt (elimCon (Δ ▹ ⊥Ty)) (⊥-elim[]Tm A σ i))
-                        (elimTm (⊥-elim A [ σ ⁺⊥ ]Tm))
-                        (elimTm (⊥-elim (A [ σ ⁺⊥ ]Ty)))
+                → PathP (λ i → Pt (elimC (Δ ▹ ⊥Ty)) (⊥-elim[]Tm A σ i))
+                        (elimt (⊥-elim A [ σ ⁺⊥ ]Tm))
+                        (elimt (⊥-elim (A [ σ ⁺⊥ ]Ty)))
     Bool-elim[]TmH : (A : Ty (Γ ▹ BoolTy))
                      (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty)) (σ : Subst Δ Γ)
                      {t' : Tm Δ (A [ σ ⁺Bool ]Ty [ ⟨ Btrue ⟩ ]Ty)}
@@ -355,24 +340,24 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                      (pt : PathP (λ i → Tm Δ (et i)) (t [ σ ]Tm) t')
                      (ef : A [ ⟨ Bfalse ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Bool ]Ty [ ⟨ Bfalse ⟩ ]Ty)
                      (pf : PathP (λ i → Tm Δ (ef i)) (f [ σ ]Tm) f')
-                   → PathP (λ i → Pt (elimCon (Δ ▹ BoolTy)) (Bool-elim[]Tm A t f σ et pt ef pf i))
-                           (elimTm (Bool-elim A t f [ σ ⁺Bool ]Tm))
-                           (elimTm (Bool-elim (A [ σ ⁺Bool ]Ty) t' f'))
+                   → PathP (λ i → Pt (elimC (Δ ▹ BoolTy)) (Bool-elim[]Tm A t f σ et pt ef pf i))
+                           (elimt (Bool-elim A t f [ σ ⁺Bool ]Tm))
+                           (elimt (Bool-elim (A [ σ ⁺Bool ]Ty) t' f'))
     Nsuc[]TmH : (σ : Subst Δ Γ) (e : NatTy [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy [ p ]Ty)
-              → PathP (λ i → Pt (elimCon (Δ ▹ NatTy)) (Nsuc[]Tm σ e i))
-                      (elimTm (Nsuc [ σ ⁺Nat ]Tm)) (elimTm Nsuc)
+              → PathP (λ i → Pt (elimC (Δ ▹ NatTy)) (Nsuc[]Tm σ e i))
+                      (elimt (Nsuc [ σ ⁺Nat ]Tm)) (elimt Nsuc)
     Nat-elimβ-sH : (A : Ty (Γ ▹ NatTy))
-                   (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                   (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                  (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                  (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                    (n : Tm Γ NatTy)
                    (e : A [ sucσ ]Ty [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Ty
                       ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty)
-                 → PathP (λ i → Pt (elimCon Γ) (Nat-elimβ-s A Az As n e i))
-                         (elimTm (As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm))
-                         (elimTm (Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm))
+                 → PathP (λ i → Pt (elimC Γ) (Nat-elimβ-s A Az As n e i))
+                         (elimt (As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm))
+                         (elimt (Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm))
     Nat-elim[]TmH : (A : Ty (Γ ▹ NatTy))
-                    (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                    (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                  (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
+                  (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
                     (σ : Subst Δ Γ)
                     {Az' : Tm Δ (A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)}
                     (ez : A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)
@@ -381,408 +366,408 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                     (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
                     (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
                                 (As [ (σ ⁺Nat) ⁺ ]Tm) As')
-                  → PathP (λ i → Pt (elimCon (Δ ▹ NatTy)) (Nat-elim[]Tm A Az As σ ez pz es ps i))
-                          (elimTm (Nat-elim A Az As [ σ ⁺Nat ]Tm))
-                          (elimTm (Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'))
+                  → PathP (λ i → Pt (elimC (Δ ▹ NatTy)) (Nat-elim[]Tm A Az As σ ez pz es ps i))
+                          (elimt (Nat-elim A Az As [ σ ⁺Nat ]Tm))
+                          (elimt (Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'))
     Σ[]TyH : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-           → PathP (λ i → PT (elimCon Δ) (Σ[]Ty A B σ i))
-                   (elimTy (ΣTy A B [ σ ]Ty)) (elimTy (ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
+           → PathP (λ i → PT (elimC Δ) (Σ[]Ty A B σ i))
+                   (elimT (ΣTy A B [ σ ]Ty)) (elimT (ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
     pair[]TmH : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty)) (σ : Subst Δ Γ)
                 {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
                 (eb : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
                 (pb : PathP (λ i → Tm Δ (eb i)) (b [ σ ]Tm) b')
                 (e : ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
-              → PathP (λ i → Pt (elimCon Δ) (pair[]Tm a b σ eb pb e i))
-                      (elimTm (pair a b [ σ ]Tm)) (elimTm (pair (a [ σ ]Tm) b'))
+              → PathP (λ i → Pt (elimC Δ) (pair[]Tm a b σ eb pb e i))
+                      (elimt (pair a b [ σ ]Tm)) (elimt (pair (a [ σ ]Tm) b'))
     lam[]TmH : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
                (e : ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
-             → PathP (λ i → Pt (elimCon Δ) (lam[]Tm f σ e i))
-                     (elimTm (lam f [ σ ]Tm)) (elimTm (lam (f [ σ ⁺ ]Tm)))
+             → PathP (λ i → Pt (elimC Δ) (lam[]Tm f σ e i))
+                     (elimt (lam f [ σ ]Tm)) (elimt (lam (f [ σ ⁺ ]Tm)))
 
-  elimCon ε       = εᴹ
-  elimCon (Γ ▹ A) = ▹ᴹ (elimCon Γ) (elimTy A)
+  elimC ε       = εᴹ
+  elimC (Γ ▹ A) = ▹ᴹ (elimC Γ) (elimT A)
 
-  elimSubst (id {Γ = Γ}) = idᴹ (elimCon Γ)
-  elimSubst (_∘_ {Δ = Δ} {Γ = Γ} {Θ = Θ} σ σ') = ∘ᴹ (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (elimSubst σ')
-  elimSubst (! {Γ = Γ}) = !ᴹ (elimCon Γ)
-  elimSubst (p {Γ = Γ} {A = A}) = pᴹ (elimCon Γ) (elimTy A)
-  elimSubst (_⁺ {A = A} σ) = ⁺H A σ
-  elimSubst (⟨_⟩ {Γ = Γ} {A = A} a) = ⟨⟩ᴹ (elimCon Γ) (elimTy A) (elimTm a)
-  elimSubst (idl {Δ = Δ} {Γ = Γ} σ i) =
-    pathS (elimCon Δ) (elimCon Γ) (idl σ)
-          (∘ᴹ (elimCon Δ) (elimCon Γ) (elimCon Γ) (idᴹ (elimCon Γ)) (elimSubst σ)) (elimSubst σ) i
-  elimSubst (idr {Δ = Δ} {Γ = Γ} σ i) =
-    pathS (elimCon Δ) (elimCon Γ) (idr σ)
-          (∘ᴹ (elimCon Δ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (idᴹ (elimCon Δ))) (elimSubst σ) i
-  elimSubst (assoc {Δ = Δ} {Γ = Γ} {Θ = Θ} {Ξ = Ξ} σ σ' σ'' i) =
-    pathS (elimCon Ξ) (elimCon Γ) (assoc σ σ' σ'')
-          (∘ᴹ (elimCon Ξ) (elimCon Θ) (elimCon Γ)
-              (∘ᴹ (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (elimSubst σ')) (elimSubst σ''))
-          (∘ᴹ (elimCon Ξ) (elimCon Δ) (elimCon Γ)
-              (elimSubst σ) (∘ᴹ (elimCon Ξ) (elimCon Θ) (elimCon Δ) (elimSubst σ') (elimSubst σ''))) i
-  elimSubst (isSetSubst {Δ = Δ} {Γ = Γ} σ τ e e' i j) =
-    isProp→SquareP {B = λ i j → PS (elimCon Δ) (elimCon Γ) (isSetSubst σ τ e e' i j)}
+  elimS (id {Γ = Γ}) = idᴹ (elimC Γ)
+  elimS (_∘_ {Δ = Δ} {Γ = Γ} {Θ = Θ} σ σ') = ∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')
+  elimS (! {Γ = Γ}) = !ᴹ (elimC Γ)
+  elimS (p {Γ = Γ} {A = A}) = pᴹ (elimC Γ) (elimT A)
+  elimS (_⁺ {A = A} σ) = ⁺H A σ
+  elimS (⟨_⟩ {Γ = Γ} {A = A} a) = ⟨⟩ᴹ (elimC Γ) (elimT A) (elimt a)
+  elimS (idl {Δ = Δ} {Γ = Γ} σ i) =
+    pathS (elimC Δ) (elimC Γ) (idl σ)
+          (∘ᴹ (elimC Δ) (elimC Γ) (elimC Γ) (idᴹ (elimC Γ)) (elimS σ)) (elimS σ) i
+  elimS (idr {Δ = Δ} {Γ = Γ} σ i) =
+    pathS (elimC Δ) (elimC Γ) (idr σ)
+          (∘ᴹ (elimC Δ) (elimC Δ) (elimC Γ) (elimS σ) (idᴹ (elimC Δ))) (elimS σ) i
+  elimS (assoc {Δ = Δ} {Γ = Γ} {Θ = Θ} {Ξ = Ξ} σ σ' σ'' i) =
+    pathS (elimC Ξ) (elimC Γ) (assoc σ σ' σ'')
+          (∘ᴹ (elimC Ξ) (elimC Θ) (elimC Γ)
+              (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')) (elimS σ''))
+          (∘ᴹ (elimC Ξ) (elimC Δ) (elimC Γ)
+              (elimS σ) (∘ᴹ (elimC Ξ) (elimC Θ) (elimC Δ) (elimS σ') (elimS σ''))) i
+  elimS (isSetSubst {Δ = Δ} {Γ = Γ} σ τ e e' i j) =
+    isProp→SquareP {B = λ i j → PS (elimC Δ) (elimC Γ) (isSetSubst σ τ e e' i j)}
                    (λ i j → isPropPS)
-                   (λ i → elimSubst σ) (λ i → elimSubst τ) (λ j → elimSubst (e j)) (λ j → elimSubst (e' j)) i j
-  elimSubst (!η {Γ = Γ} σ i) = pathS (elimCon Γ) εᴹ (!η σ) (elimSubst σ) (!ᴹ (elimCon Γ)) i
-  elimSubst ⟪ σ , a ⟫         = ⟪⟫H σ a
-  elimSubst (⟪⟫≡⁺∘⟨⟩ σ a i)   = ⟪⟫≡⁺∘⟨⟩H σ a i
-  elimSubst (⟨⟩∘ a σ i)       = ⟨⟩∘H a σ i
-  elimSubst (p⁺∘⟨q⟩≡id i)     = p⁺∘⟨q⟩≡idH i
-  elimSubst (∘⁺ σ' σ i)       = ∘⁺H σ' σ i
-  elimSubst (id⁺ i)           = id⁺H i
-  elimSubst (p∘⁺ σ i)         = p∘⁺H σ i
-  elimSubst (p∘⟨⟩≡id {Γ = Γ} {A = A} a i) =
-    pathS (elimCon Γ) (elimCon Γ) (p∘⟨⟩≡id a)
-          (∘ᴹ (elimCon Γ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimCon Γ)
-              (pᴹ (elimCon Γ) (elimTy A)) (⟨⟩ᴹ (elimCon Γ) (elimTy A) (elimTm a)))
-          (idᴹ (elimCon Γ)) i
+                   (λ i → elimS σ) (λ i → elimS τ) (λ j → elimS (e j)) (λ j → elimS (e' j)) i j
+  elimS (!η {Γ = Γ} σ i) = pathS (elimC Γ) εᴹ (!η σ) (elimS σ) (!ᴹ (elimC Γ)) i
+  elimS ⟪ σ , a ⟫         = ⟪⟫H σ a
+  elimS (⟪⟫≡⁺∘⟨⟩ σ a i)   = ⟪⟫≡⁺∘⟨⟩H σ a i
+  elimS (⟨⟩∘ a σ i)       = ⟨⟩∘H a σ i
+  elimS (p⁺∘⟨q⟩≡id i)     = p⁺∘⟨q⟩≡idH i
+  elimS (∘⁺ σ' σ i)       = ∘⁺H σ' σ i
+  elimS (id⁺ i)           = id⁺H i
+  elimS (p∘⁺ σ i)         = p∘⁺H σ i
+  elimS (p∘⟨⟩≡id {Γ = Γ} {A = A} a i) =
+    pathS (elimC Γ) (elimC Γ) (p∘⟨⟩≡id a)
+          (∘ᴹ (elimC Γ) (▹ᴹ (elimC Γ) (elimT A)) (elimC Γ)
+              (pᴹ (elimC Γ) (elimT A)) (⟨⟩ᴹ (elimC Γ) (elimT A) (elimt a)))
+          (idᴹ (elimC Γ)) i
 
-  elimTy (_[_]Ty {Γ = Γ} {Δ = Δ} A σ) = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
-  elimTy ([id]Ty {Γ = Γ} A i) = [id]TyP (elimCon Γ) (elimTy A) i
-  elimTy ([][]Ty {Γ = Γ} {Θ = Θ} {Δ = Δ} A σ' σ i) =
-    [][]TyP (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ') (elimSubst σ) i
-  elimTy (isSetTy {Γ = Γ} A B e e' i j) =
-    isProp→SquareP {B = λ i j → PT (elimCon Γ) (isSetTy A B e e' i j)}
+  elimT (_[_]Ty {Γ = Γ} {Δ = Δ} A σ) = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
+  elimT ([id]Ty {Γ = Γ} A i) = [id]TyP (elimC Γ) (elimT A) i
+  elimT ([][]Ty {Γ = Γ} {Θ = Θ} {Δ = Δ} A σ' σ i) =
+    [][]TyP (elimC Θ) (elimC Δ) (elimC Γ) (elimT A) (elimS σ') (elimS σ) i
+  elimT (isSetTy {Γ = Γ} A B e e' i j) =
+    isProp→SquareP {B = λ i j → PT (elimC Γ) (isSetTy A B e e' i j)}
                    (λ i j → isPropPT)
-                   (λ i → elimTy A) (λ i → elimTy B) (λ j → elimTy (e j)) (λ j → elimTy (e' j)) i j
-  elimTy (UnitTy {Γ = Γ}) = Unitᴹ (elimCon Γ)
-  elimTy (Unit[]Ty {Δ = Δ} {Γ = Γ} σ i) =
-    pathT (elimCon Δ) (Unit[]Ty σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Unitᴹ (elimCon Γ)) (elimSubst σ)) (Unitᴹ (elimCon Δ)) i
-  elimTy (⊥Ty {Γ = Γ}) = ⊥ᴹ (elimCon Γ)
-  elimTy (⊥[]Ty {Δ = Δ} {Γ = Γ} σ i) =
-    pathT (elimCon Δ) (⊥[]Ty σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (⊥ᴹ (elimCon Γ)) (elimSubst σ)) (⊥ᴹ (elimCon Δ)) i
-  elimTy (BoolTy {Γ = Γ}) = Boolᴹ (elimCon Γ)
-  elimTy (Bool[]Ty {Δ = Δ} {Γ = Γ} σ i) =
-    pathT (elimCon Δ) (Bool[]Ty σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Boolᴹ (elimCon Γ)) (elimSubst σ)) (Boolᴹ (elimCon Δ)) i
-  elimTy (NatTy {Γ = Γ}) = Natᴹ (elimCon Γ)
-  elimTy (Nat[]Ty {Δ = Δ} {Γ = Γ} σ i) =
-    pathT (elimCon Δ) (Nat[]Ty σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Natᴹ (elimCon Γ)) (elimSubst σ)) (Natᴹ (elimCon Δ)) i
-  elimTy (ΠTy {Γ = Γ} A B) = Πᴹ (elimCon Γ) (elimTy A) (elimTy B)
-  elimTy (Π[]Ty A B σ i) = Π[]TyH A B σ i
-  elimTy (ΣTy {Γ = Γ} A B) = Σᴹ (elimCon Γ) (elimTy A) (elimTy B)
-  elimTy (Σ[]Ty A B σ i) = Σ[]TyH A B σ i
-  elimTy (IdTy {Γ = Γ} w A a b) = Idᴹ (elimCon Γ) w (elimTy A) (elimTm a) (elimTm b)
-  elimTy (Id[]Ty w A a b σ i) = Id[]TyH w A a b σ i
-  elimTy (EqTy {Γ = Γ} w A a b) = Eqᴹ (elimCon Γ) w (elimTy A) (elimTm a) (elimTm b)
-  elimTy (Eq[]Ty w A a b σ i) = Eq[]TyH w A a b σ i
+                   (λ i → elimT A) (λ i → elimT B) (λ j → elimT (e j)) (λ j → elimT (e' j)) i j
+  elimT (UnitTy {Γ = Γ}) = Unitᴹ (elimC Γ)
+  elimT (Unit[]Ty {Δ = Δ} {Γ = Γ} σ i) =
+    pathT (elimC Δ) (Unit[]Ty σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Unitᴹ (elimC Γ)) (elimS σ)) (Unitᴹ (elimC Δ)) i
+  elimT (⊥Ty {Γ = Γ}) = ⊥ᴹ (elimC Γ)
+  elimT (⊥[]Ty {Δ = Δ} {Γ = Γ} σ i) =
+    pathT (elimC Δ) (⊥[]Ty σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (⊥ᴹ (elimC Γ)) (elimS σ)) (⊥ᴹ (elimC Δ)) i
+  elimT (BoolTy {Γ = Γ}) = Boolᴹ (elimC Γ)
+  elimT (Bool[]Ty {Δ = Δ} {Γ = Γ} σ i) =
+    pathT (elimC Δ) (Bool[]Ty σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Boolᴹ (elimC Γ)) (elimS σ)) (Boolᴹ (elimC Δ)) i
+  elimT (NatTy {Γ = Γ}) = Natᴹ (elimC Γ)
+  elimT (Nat[]Ty {Δ = Δ} {Γ = Γ} σ i) =
+    pathT (elimC Δ) (Nat[]Ty σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Natᴹ (elimC Γ)) (elimS σ)) (Natᴹ (elimC Δ)) i
+  elimT (ΠTy {Γ = Γ} A B) = Πᴹ (elimC Γ) (elimT A) (elimT B)
+  elimT (Π[]Ty A B σ i) = Π[]TyH A B σ i
+  elimT (ΣTy {Γ = Γ} A B) = Σᴹ (elimC Γ) (elimT A) (elimT B)
+  elimT (Σ[]Ty A B σ i) = Σ[]TyH A B σ i
+  elimT (IdTy {Γ = Γ} w A a b) = Idᴹ (elimC Γ) w (elimT A) (elimt a) (elimt b)
+  elimT (Id[]Ty w A a b σ i) = Id[]TyH w A a b σ i
+  elimT (EqTy {Γ = Γ} w A a b) = Eqᴹ (elimC Γ) w (elimT A) (elimt a) (elimt b)
+  elimT (Eq[]Ty w A a b σ i) = Eq[]TyH w A a b σ i
 
-  elimTm (_[_]Tm {Γ = Γ} {Δ = Δ} a σ) = []Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)
-  elimTm (q {Γ = Γ} {A = A}) = qᴹ (elimCon Γ) (elimTy A)
-  elimTm ([id]Tm {Γ = Γ} a i) =
-    patht (elimCon Γ) ([id]Tm a)
-          ([]Tmᴹ (elimCon Γ) (elimCon Γ) (elimTm a) (idᴹ (elimCon Γ))) (elimTm a) i
-  elimTm ([][]Tm {Γ = Γ} {Θ = Θ} {Δ = Δ} a σ' σ i) =
-    patht (elimCon Θ) ([][]Tm a σ' σ)
-          ([]Tmᴹ (elimCon Θ) (elimCon Γ) (elimTm a)
-                 (∘ᴹ (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (elimSubst σ')))
-          ([]Tmᴹ (elimCon Θ) (elimCon Δ) ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)) (elimSubst σ')) i
-  elimTm (isSetTm {Γ = Γ} a b e e' i j) =
-    isProp→SquareP {B = λ i j → Pt (elimCon Γ) (isSetTm a b e e' i j)}
+  elimt (_[_]Tm {Γ = Γ} {Δ = Δ} a σ) = []Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)
+  elimt (q {Γ = Γ} {A = A}) = qᴹ (elimC Γ) (elimT A)
+  elimt ([id]Tm {Γ = Γ} a i) =
+    patht (elimC Γ) ([id]Tm a)
+          ([]Tmᴹ (elimC Γ) (elimC Γ) (elimt a) (idᴹ (elimC Γ))) (elimt a) i
+  elimt ([][]Tm {Γ = Γ} {Θ = Θ} {Δ = Δ} a σ' σ i) =
+    patht (elimC Θ) ([][]Tm a σ' σ)
+          ([]Tmᴹ (elimC Θ) (elimC Γ) (elimt a)
+                 (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
+          ([]Tmᴹ (elimC Θ) (elimC Δ) ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)) (elimS σ')) i
+  elimt (isSetTm {Γ = Γ} a b e e' i j) =
+    isProp→SquareP {B = λ i j → Pt (elimC Γ) (isSetTm a b e e' i j)}
                    (λ i j → isPropPt)
-                   (λ i → elimTm a) (λ i → elimTm b) (λ j → elimTm (e j)) (λ j → elimTm (e' j)) i j
-  elimTm (q[⁺]Tm σ e i) = q[⁺]TmH σ e i
-  elimTm (q[⟨⟩]Tm {Γ = Γ} {A = A} a e i) =
-    patht (elimCon Γ) (q[⟨⟩]Tm a e)
-          ([]Tmᴹ (elimCon Γ) (▹ᴹ (elimCon Γ) (elimTy A))
-                 (qᴹ (elimCon Γ) (elimTy A)) (⟨⟩ᴹ (elimCon Γ) (elimTy A) (elimTm a)))
-          (elimTm a) i
+                   (λ i → elimt a) (λ i → elimt b) (λ j → elimt (e j)) (λ j → elimt (e' j)) i j
+  elimt (q[⁺]Tm σ e i) = q[⁺]TmH σ e i
+  elimt (q[⟨⟩]Tm {Γ = Γ} {A = A} a e i) =
+    patht (elimC Γ) (q[⟨⟩]Tm a e)
+          ([]Tmᴹ (elimC Γ) (▹ᴹ (elimC Γ) (elimT A))
+                 (qᴹ (elimC Γ) (elimT A)) (⟨⟩ᴹ (elimC Γ) (elimT A) (elimt a)))
+          (elimt a) i
   -- the unit type
-  elimTm (unit {Γ = Γ}) = unitᴹ (elimCon Γ)
-  elimTm (Unitη {Γ = Γ} u i) = patht (elimCon Γ) (Unitη u) (elimTm u) (unitᴹ (elimCon Γ)) i
-  elimTm (unit[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (elimCon Δ) (unit[]Tm σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (unitᴹ (elimCon Γ)) (elimSubst σ)) (unitᴹ (elimCon Δ)) i
+  elimt (unit {Γ = Γ}) = unitᴹ (elimC Γ)
+  elimt (Unitη {Γ = Γ} u i) = patht (elimC Γ) (Unitη u) (elimt u) (unitᴹ (elimC Γ)) i
+  elimt (unit[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (elimC Δ) (unit[]Tm σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (unitᴹ (elimC Γ)) (elimS σ)) (unitᴹ (elimC Δ)) i
   -- the empty type
-  elimTm (q⊥ {Δ = Δ} {Γ = Γ} σ) = q⊥ᴹ (elimCon Δ) σ
-  elimTm (q⊥≡q {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (▹ᴹ (elimCon Δ) (⊥ᴹ (elimCon Δ))) (q⊥≡q σ e)
-          (q⊥ᴹ (elimCon Δ) σ) (qᴹ (elimCon Δ) (⊥ᴹ (elimCon Δ))) i
-  elimTm (⊥-elim {Γ = Γ} A) = ⊥-elimᴹ (elimCon Γ) (elimTy A)
-  elimTm (⊥-elim[]Tm A σ i) = ⊥-elim[]TmH A σ i
+  elimt (q⊥ {Δ = Δ} {Γ = Γ} σ) = q⊥ᴹ (elimC Δ) σ
+  elimt (q⊥≡q {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (▹ᴹ (elimC Δ) (⊥ᴹ (elimC Δ))) (q⊥≡q σ e)
+          (q⊥ᴹ (elimC Δ) σ) (qᴹ (elimC Δ) (⊥ᴹ (elimC Δ))) i
+  elimt (⊥-elim {Γ = Γ} A) = ⊥-elimᴹ (elimC Γ) (elimT A)
+  elimt (⊥-elim[]Tm A σ i) = ⊥-elim[]TmH A σ i
   -- the booleans
-  elimTm (Btrue {Γ = Γ})  = trueᴹ (elimCon Γ)
-  elimTm (Bfalse {Γ = Γ}) = falseᴹ (elimCon Γ)
-  elimTm (Btrue[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (elimCon Δ) (Btrue[]Tm σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (trueᴹ (elimCon Γ)) (elimSubst σ)) (trueᴹ (elimCon Δ)) i
-  elimTm (Bfalse[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (elimCon Δ) (Bfalse[]Tm σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (falseᴹ (elimCon Γ)) (elimSubst σ)) (falseᴹ (elimCon Δ)) i
-  elimTm (qBool {Δ = Δ} {Γ = Γ} σ) = qBoolᴹ (elimCon Δ) σ
-  elimTm (qBool≡q {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (▹ᴹ (elimCon Δ) (Boolᴹ (elimCon Δ))) (qBool≡q σ e)
-          (qBoolᴹ (elimCon Δ) σ) (qᴹ (elimCon Δ) (Boolᴹ (elimCon Δ))) i
-  elimTm (Bool-elim {Γ = Γ} A u v) = Bool-elimᴹ (elimCon Γ) (elimTy A) (elimTm u) (elimTm v)
-  elimTm (Bool-elimβ-t {Γ = Γ} A u v i) =
-    patht (elimCon Γ) (Bool-elimβ-t A u v)
-          ([]Tmᴹ (elimCon Γ) (▹ᴹ (elimCon Γ) (Boolᴹ (elimCon Γ)))
-                 (Bool-elimᴹ (elimCon Γ) (elimTy A) (elimTm u) (elimTm v))
-                 (⟨⟩ᴹ (elimCon Γ) (Boolᴹ (elimCon Γ)) (trueᴹ (elimCon Γ))))
-          (elimTm u) i
-  elimTm (Bool-elimβ-f {Γ = Γ} A u v i) =
-    patht (elimCon Γ) (Bool-elimβ-f A u v)
-          ([]Tmᴹ (elimCon Γ) (▹ᴹ (elimCon Γ) (Boolᴹ (elimCon Γ)))
-                 (Bool-elimᴹ (elimCon Γ) (elimTy A) (elimTm u) (elimTm v))
-                 (⟨⟩ᴹ (elimCon Γ) (Boolᴹ (elimCon Γ)) (falseᴹ (elimCon Γ))))
-          (elimTm v) i
-  elimTm (Bool-elim[]Tm A u v σ et pt ef pf i) = Bool-elim[]TmH A u v σ et pt ef pf i
+  elimt (Btrue {Γ = Γ})  = trueᴹ (elimC Γ)
+  elimt (Bfalse {Γ = Γ}) = falseᴹ (elimC Γ)
+  elimt (Btrue[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (elimC Δ) (Btrue[]Tm σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (trueᴹ (elimC Γ)) (elimS σ)) (trueᴹ (elimC Δ)) i
+  elimt (Bfalse[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (elimC Δ) (Bfalse[]Tm σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (falseᴹ (elimC Γ)) (elimS σ)) (falseᴹ (elimC Δ)) i
+  elimt (qBool {Δ = Δ} {Γ = Γ} σ) = qBoolᴹ (elimC Δ) σ
+  elimt (qBool≡q {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (▹ᴹ (elimC Δ) (Boolᴹ (elimC Δ))) (qBool≡q σ e)
+          (qBoolᴹ (elimC Δ) σ) (qᴹ (elimC Δ) (Boolᴹ (elimC Δ))) i
+  elimt (Bool-elim {Γ = Γ} A u v) = Bool-elimᴹ (elimC Γ) (elimT A) (elimt u) (elimt v)
+  elimt (Bool-elimβ-t {Γ = Γ} A u v i) =
+    patht (elimC Γ) (Bool-elimβ-t A u v)
+          ([]Tmᴹ (elimC Γ) (▹ᴹ (elimC Γ) (Boolᴹ (elimC Γ)))
+                 (Bool-elimᴹ (elimC Γ) (elimT A) (elimt u) (elimt v))
+                 (⟨⟩ᴹ (elimC Γ) (Boolᴹ (elimC Γ)) (trueᴹ (elimC Γ))))
+          (elimt u) i
+  elimt (Bool-elimβ-f {Γ = Γ} A u v i) =
+    patht (elimC Γ) (Bool-elimβ-f A u v)
+          ([]Tmᴹ (elimC Γ) (▹ᴹ (elimC Γ) (Boolᴹ (elimC Γ)))
+                 (Bool-elimᴹ (elimC Γ) (elimT A) (elimt u) (elimt v))
+                 (⟨⟩ᴹ (elimC Γ) (Boolᴹ (elimC Γ)) (falseᴹ (elimC Γ))))
+          (elimt v) i
+  elimt (Bool-elim[]Tm A u v σ et pt ef pf i) = Bool-elim[]TmH A u v σ et pt ef pf i
   -- the natural numbers
-  elimTm (Nzero {Γ = Γ}) = zeroᴹ (elimCon Γ)
-  elimTm (Nzero[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (elimCon Δ) (Nzero[]Tm σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (zeroᴹ (elimCon Γ)) (elimSubst σ)) (zeroᴹ (elimCon Δ)) i
-  elimTm (qNat {Δ = Δ} {Γ = Γ} σ) = qNatᴹ (elimCon Δ) σ
-  elimTm (qNat≡q {Δ = Δ} {Γ = Γ} σ e i) =
-    patht (▹ᴹ (elimCon Δ) (Natᴹ (elimCon Δ))) (qNat≡q σ e)
-          (qNatᴹ (elimCon Δ) σ) (qᴹ (elimCon Δ) (Natᴹ (elimCon Δ))) i
-  elimTm (Nsuc {Γ = Γ}) = sucᴹ (elimCon Γ)
-  elimTm (Nsuc[]Tm σ e i) = Nsuc[]TmH σ e i
-  elimTm (Nat-elim {Γ = Γ} A Az As) = Nat-elimᴹ (elimCon Γ) (elimTy A) (elimTm Az) (elimTm As)
-  elimTm (Nat-elimβ-z {Γ = Γ} A Az As i) =
-    patht (elimCon Γ) (Nat-elimβ-z A Az As)
-          ([]Tmᴹ (elimCon Γ) (▹ᴹ (elimCon Γ) (Natᴹ (elimCon Γ)))
-                 (Nat-elimᴹ (elimCon Γ) (elimTy A) (elimTm Az) (elimTm As))
-                 (⟨⟩ᴹ (elimCon Γ) (Natᴹ (elimCon Γ)) (zeroᴹ (elimCon Γ))))
-          (elimTm Az) i
-  elimTm (Nat-elimβ-s A Az As n e i) = Nat-elimβ-sH A Az As n e i
-  elimTm (Nat-elim[]Tm A Az As σ ez pz es ps i) = Nat-elim[]TmH A Az As σ ez pz es ps i
+  elimt (Nzero {Γ = Γ}) = zeroᴹ (elimC Γ)
+  elimt (Nzero[]Tm {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (elimC Δ) (Nzero[]Tm σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (zeroᴹ (elimC Γ)) (elimS σ)) (zeroᴹ (elimC Δ)) i
+  elimt (qNat {Δ = Δ} {Γ = Γ} σ) = qNatᴹ (elimC Δ) σ
+  elimt (qNat≡q {Δ = Δ} {Γ = Γ} σ e i) =
+    patht (▹ᴹ (elimC Δ) (Natᴹ (elimC Δ))) (qNat≡q σ e)
+          (qNatᴹ (elimC Δ) σ) (qᴹ (elimC Δ) (Natᴹ (elimC Δ))) i
+  elimt (Nsuc {Γ = Γ}) = sucᴹ (elimC Γ)
+  elimt (Nsuc[]Tm σ e i) = Nsuc[]TmH σ e i
+  elimt (Nat-elim {Γ = Γ} A Az As) = Nat-elimᴹ (elimC Γ) (elimT A) (elimt Az) (elimt As)
+  elimt (Nat-elimβ-z {Γ = Γ} A Az As i) =
+    patht (elimC Γ) (Nat-elimβ-z A Az As)
+          ([]Tmᴹ (elimC Γ) (▹ᴹ (elimC Γ) (Natᴹ (elimC Γ)))
+                 (Nat-elimᴹ (elimC Γ) (elimT A) (elimt Az) (elimt As))
+                 (⟨⟩ᴹ (elimC Γ) (Natᴹ (elimC Γ)) (zeroᴹ (elimC Γ))))
+          (elimt Az) i
+  elimt (Nat-elimβ-s A Az As n e i) = Nat-elimβ-sH A Az As n e i
+  elimt (Nat-elim[]Tm A Az As σ ez pz es ps i) = Nat-elim[]TmH A Az As σ ez pz es ps i
   -- Π-types
-  elimTm (lam {Γ = Γ} {A = A} {B = B} f) = lamᴹ (elimCon Γ) (elimTy A) (elimTm f)
-  elimTm (app {Γ = Γ} {A = A} {B = B} u) = appᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)
-  elimTm (Πβ {Γ = Γ} {A = A} {B = B} f i) =
-    patht (▹ᴹ (elimCon Γ) (elimTy A)) (Πβ f)
-          (appᴹ (elimCon Γ) (elimTy A) (elimTy B) (lamᴹ (elimCon Γ) (elimTy A) (elimTm f))) (elimTm f) i
-  elimTm (Πη {Γ = Γ} {A = A} {B = B} u i) =
-    patht (elimCon Γ) (Πη u)
-          (lamᴹ (elimCon Γ) (elimTy A) (appᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u))) (elimTm u) i
-  elimTm (lam[]Tm f σ e i) = lam[]TmH f σ e i
+  elimt (lam {Γ = Γ} {A = A} {B = B} f) = lamᴹ (elimC Γ) (elimT A) (elimt f)
+  elimt (app {Γ = Γ} {A = A} {B = B} u) = appᴹ (elimC Γ) (elimT A) (elimT B) (elimt u)
+  elimt (Πβ {Γ = Γ} {A = A} {B = B} f i) =
+    patht (▹ᴹ (elimC Γ) (elimT A)) (Πβ f)
+          (appᴹ (elimC Γ) (elimT A) (elimT B) (lamᴹ (elimC Γ) (elimT A) (elimt f))) (elimt f) i
+  elimt (Πη {Γ = Γ} {A = A} {B = B} u i) =
+    patht (elimC Γ) (Πη u)
+          (lamᴹ (elimC Γ) (elimT A) (appᴹ (elimC Γ) (elimT A) (elimT B) (elimt u))) (elimt u) i
+  elimt (lam[]Tm f σ e i) = lam[]TmH f σ e i
   -- Σ-types
-  elimTm (pair {Γ = Γ} {A = A} {B = B} a b) = pairᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm a) (elimTm b)
-  elimTm (π₁ {Γ = Γ} {A = A} {B = B} u) = π₁ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)
-  elimTm (π₂ {Γ = Γ} {A = A} {B = B} u) = π₂ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)
-  elimTm (Σβ₁ {Γ = Γ} {A = A} {B = B} a b i) =
-    patht (elimCon Γ) (Σβ₁ a b)
-          (π₁ᴹ (elimCon Γ) (elimTy A) (elimTy B)
-               (pairᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm a) (elimTm b)))
-          (elimTm a) i
-  elimTm (Σβ₂ {Γ = Γ} {A = A} {B = B} a b i) =
-    patht (elimCon Γ) (Σβ₂ a b)
-          (π₂ᴹ (elimCon Γ) (elimTy A) (elimTy B)
-               (pairᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm a) (elimTm b)))
-          (elimTm b) i
-  elimTm (Ση {Γ = Γ} {A = A} {B = B} u i) =
-    patht (elimCon Γ) (Ση u)
-          (pairᴹ (elimCon Γ) (elimTy A) (elimTy B)
-                 (π₁ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u))
-                 (π₂ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)))
-          (elimTm u) i
-  elimTm (pair[]Tm a b σ eb pb e i) = pair[]TmH a b σ eb pb e i
+  elimt (pair {Γ = Γ} {A = A} {B = B} a b) = pairᴹ (elimC Γ) (elimT A) (elimT B) (elimt a) (elimt b)
+  elimt (π₁ {Γ = Γ} {A = A} {B = B} u) = π₁ᴹ (elimC Γ) (elimT A) (elimT B) (elimt u)
+  elimt (π₂ {Γ = Γ} {A = A} {B = B} u) = π₂ᴹ (elimC Γ) (elimT A) (elimT B) (elimt u)
+  elimt (Σβ₁ {Γ = Γ} {A = A} {B = B} a b i) =
+    patht (elimC Γ) (Σβ₁ a b)
+          (π₁ᴹ (elimC Γ) (elimT A) (elimT B)
+               (pairᴹ (elimC Γ) (elimT A) (elimT B) (elimt a) (elimt b)))
+          (elimt a) i
+  elimt (Σβ₂ {Γ = Γ} {A = A} {B = B} a b i) =
+    patht (elimC Γ) (Σβ₂ a b)
+          (π₂ᴹ (elimC Γ) (elimT A) (elimT B)
+               (pairᴹ (elimC Γ) (elimT A) (elimT B) (elimt a) (elimt b)))
+          (elimt b) i
+  elimt (Ση {Γ = Γ} {A = A} {B = B} u i) =
+    patht (elimC Γ) (Ση u)
+          (pairᴹ (elimC Γ) (elimT A) (elimT B)
+                 (π₁ᴹ (elimC Γ) (elimT A) (elimT B) (elimt u))
+                 (π₂ᴹ (elimC Γ) (elimT A) (elimT B) (elimt u)))
+          (elimt u) i
+  elimt (pair[]Tm a b σ eb pb e i) = pair[]TmH a b σ eb pb e i
   -- identity types
-  elimTm (reflId {Γ = Γ} {A = A} a) = reflIdᴹ (elimCon Γ) (elimTy A) (elimTm a)
-  elimTm (reflId[]Tm {Γ = Γ} {Δ = Δ} {A = A} a σ e i) =
-    patht (elimCon Δ) (reflId[]Tm a σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (reflIdᴹ (elimCon Γ) (elimTy A) (elimTm a)) (elimSubst σ))
-          (reflIdᴹ (elimCon Δ) ([]Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))
-                   ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ))) i
-  elimTm (reflId' {Γ = Γ} {A = A} a) = reflId'ᴹ (elimCon Γ) (elimTy A) (elimTm a)
-  elimTm (reflId≡reflId' {Γ = Γ} {A = A} a e i) =
-    patht (elimCon Γ) (reflId≡reflId' a e)
-          (reflIdᴹ (elimCon Γ) (elimTy A) (elimTm a)) (reflId'ᴹ (elimCon Γ) (elimTy A) (elimTm a)) i
-  elimTm (qId {Γ = Γ} {Δ = Δ} {A = A} a σ) =
-    qIdᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimTm a) (elimSubst σ)
-  elimTm (qId≡q {w = w} a σ e i) = qId≡qH w a σ e i
-  elimTm (Id-elim {Γ = Γ} {A = A} a P d) =
-    Id-elimᴹ (elimCon Γ) (elimTy A) (elimTm a) (elimTy P) (elimTm d)
-  elimTm (Id-elimβ {w = w} a P d i) = Id-elimβH w a P d i
-  elimTm (Id-elim[]Tm {w = w} a P d σ ed pd i) = Id-elim[]TmH w a P d σ ed pd i
+  elimt (reflId {Γ = Γ} {A = A} a) = reflIdᴹ (elimC Γ) (elimT A) (elimt a)
+  elimt (reflId[]Tm {Γ = Γ} {Δ = Δ} {A = A} a σ e i) =
+    patht (elimC Δ) (reflId[]Tm a σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (reflIdᴹ (elimC Γ) (elimT A) (elimt a)) (elimS σ))
+          (reflIdᴹ (elimC Δ) ([]Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))
+                   ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ))) i
+  elimt (reflId' {Γ = Γ} {A = A} a) = reflId'ᴹ (elimC Γ) (elimT A) (elimt a)
+  elimt (reflId≡reflId' {Γ = Γ} {A = A} a e i) =
+    patht (elimC Γ) (reflId≡reflId' a e)
+          (reflIdᴹ (elimC Γ) (elimT A) (elimt a)) (reflId'ᴹ (elimC Γ) (elimT A) (elimt a)) i
+  elimt (qId {Γ = Γ} {Δ = Δ} {A = A} a σ) =
+    qIdᴹ (elimC Δ) (elimC Γ) (elimT A) (elimt a) (elimS σ)
+  elimt (qId≡q {w = w} a σ e i) = qId≡qH w a σ e i
+  elimt (Id-elim {Γ = Γ} {A = A} a P d) =
+    Id-elimᴹ (elimC Γ) (elimT A) (elimt a) (elimT P) (elimt d)
+  elimt (Id-elimβ {w = w} a P d i) = Id-elimβH w a P d i
+  elimt (Id-elim[]Tm {w = w} a P d σ ed pd i) = Id-elim[]TmH w a P d σ ed pd i
   -- equality types
-  elimTm (reflEq {Γ = Γ} {A = A} a) = reflEqᴹ (elimCon Γ) (elimTy A) (elimTm a)
-  elimTm (reflect {Γ = Γ} {a = a} {b = b} e i) =
-    patht (elimCon Γ) (reflect e) (elimTm a) (elimTm b) i
-  elimTm (Eqη {Γ = Γ} {A = A} {a = a} e i) =
-    patht (elimCon Γ) (Eqη e) (reflEqᴹ (elimCon Γ) (elimTy A) (elimTm a)) (elimTm e) i
-  elimTm (reflEq[]Tm {Γ = Γ} {Δ = Δ} {A = A} a σ e i) =
-    patht (elimCon Δ) (reflEq[]Tm a σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (reflEqᴹ (elimCon Γ) (elimTy A) (elimTm a)) (elimSubst σ))
-          (reflEqᴹ (elimCon Δ) ([]Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))
-                   ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ))) i
+  elimt (reflEq {Γ = Γ} {A = A} a) = reflEqᴹ (elimC Γ) (elimT A) (elimt a)
+  elimt (reflect {Γ = Γ} {a = a} {b = b} e i) =
+    patht (elimC Γ) (reflect e) (elimt a) (elimt b) i
+  elimt (Eqη {Γ = Γ} {A = A} {a = a} e i) =
+    patht (elimC Γ) (Eqη e) (reflEqᴹ (elimC Γ) (elimT A) (elimt a)) (elimt e) i
+  elimt (reflEq[]Tm {Γ = Γ} {Δ = Δ} {A = A} a σ e i) =
+    patht (elimC Δ) (reflEq[]Tm a σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (reflEqᴹ (elimC Γ) (elimT A) (elimt a)) (elimS σ))
+          (reflEqᴹ (elimC Δ) ([]Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))
+                   ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ))) i
 
   -- | The helpers
 
-  ⁺H {Γ = Γ} {Δ = Δ} A σ = ⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
+  ⁺H {Γ = Γ} {Δ = Δ} A σ = ⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
 
-  ⟪⟫H {Γ = Γ} {Δ = Δ} {A = A} σ a = ⟪⟫ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) (elimTm a)
+  ⟪⟫H {Γ = Γ} {Δ = Δ} {A = A} σ a = ⟪⟫ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a)
 
   ⟪⟫≡⁺∘⟨⟩H {Γ = Γ} {Δ = Δ} {A = A} σ a =
-    pathS (elimCon Δ) (▹ᴹ (elimCon Γ) (elimTy A)) (⟪⟫≡⁺∘⟨⟩ σ a)
-          (⟪⟫ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) (elimTm a))
-          (⁺⟨⟩ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) (elimTm a))
+    pathS (elimC Δ) (▹ᴹ (elimC Γ) (elimT A)) (⟪⟫≡⁺∘⟨⟩ σ a)
+          (⟪⟫ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a))
+          (⁺⟨⟩ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) (elimt a))
 
   ⟨⟩∘H {Γ = Γ} {Δ = Δ} {A = A} a σ =
-    pathS (elimCon Δ) (▹ᴹ (elimCon Γ) (elimTy A)) (⟨⟩∘ a σ)
-          (∘ᴹ (elimCon Δ) (elimCon Γ) (▹ᴹ (elimCon Γ) (elimTy A))
-              (⟨⟩ᴹ (elimCon Γ) (elimTy A) (elimTm a)) (elimSubst σ))
-          (⁺⟨⟩ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
-                ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)))
+    pathS (elimC Δ) (▹ᴹ (elimC Γ) (elimT A)) (⟨⟩∘ a σ)
+          (∘ᴹ (elimC Δ) (elimC Γ) (▹ᴹ (elimC Γ) (elimT A))
+              (⟨⟩ᴹ (elimC Γ) (elimT A) (elimt a)) (elimS σ))
+          (⁺⟨⟩ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
+                ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)))
 
   p⁺∘⟨q⟩≡idH {Γ = Γ} {A = A} =
-    let ΓA = ▹ᴹ (elimCon Γ) (elimTy A) in
+    let ΓA = ▹ᴹ (elimC Γ) (elimT A) in
     pathS ΓA ΓA (p⁺∘⟨q⟩≡id {A = A})
-          (⁺⟨⟩ᴹ ΓA (elimCon Γ) (elimTy A) (pᴹ (elimCon Γ) (elimTy A)) (qᴹ (elimCon Γ) (elimTy A)))
+          (⁺⟨⟩ᴹ ΓA (elimC Γ) (elimT A) (pᴹ (elimC Γ) (elimT A)) (qᴹ (elimC Γ) (elimT A)))
           (idᴹ ΓA)
 
   ∘⁺H {Γ = Γ} {Θ = Θ} {Δ = Δ} {A = A} σ' σ =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    pathSᴰ (λ i → ▹ᴹ (elimCon Θ)
-                     ([][]TyP (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ') (elimSubst σ) i))
-           (▹ᴹ (elimCon Γ) (elimTy A)) (∘⁺ σ' σ)
-           (⁺ᴹ (elimCon Θ) (elimCon Γ) (elimTy A)
-               (∘ᴹ (elimCon Θ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (elimSubst σ')))
-           (∘ᴹ (▹ᴹ (elimCon Θ) ([]Tyᴹ (elimCon Θ) (elimCon Δ) Aσ (elimSubst σ'))) (▹ᴹ (elimCon Δ) Aσ)
-               (▹ᴹ (elimCon Γ) (elimTy A))
-               (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))
-               (⁺ᴹ (elimCon Θ) (elimCon Δ) Aσ (elimSubst σ')))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    pathSᴰ (λ i → ▹ᴹ (elimC Θ)
+                     ([][]TyP (elimC Θ) (elimC Δ) (elimC Γ) (elimT A) (elimS σ') (elimS σ) i))
+           (▹ᴹ (elimC Γ) (elimT A)) (∘⁺ σ' σ)
+           (⁺ᴹ (elimC Θ) (elimC Γ) (elimT A)
+               (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
+           (∘ᴹ (▹ᴹ (elimC Θ) ([]Tyᴹ (elimC Θ) (elimC Δ) Aσ (elimS σ'))) (▹ᴹ (elimC Δ) Aσ)
+               (▹ᴹ (elimC Γ) (elimT A))
+               (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))
+               (⁺ᴹ (elimC Θ) (elimC Δ) Aσ (elimS σ')))
 
   id⁺H {Γ = Γ} {A = A} =
-    pathSᴰ (λ i → ▹ᴹ (elimCon Γ) ([id]TyP (elimCon Γ) (elimTy A) i))
-           (▹ᴹ (elimCon Γ) (elimTy A)) (id⁺ {A = A})
-           (⁺ᴹ (elimCon Γ) (elimCon Γ) (elimTy A) (idᴹ (elimCon Γ)))
-           (idᴹ (▹ᴹ (elimCon Γ) (elimTy A)))
+    pathSᴰ (λ i → ▹ᴹ (elimC Γ) ([id]TyP (elimC Γ) (elimT A) i))
+           (▹ᴹ (elimC Γ) (elimT A)) (id⁺ {A = A})
+           (⁺ᴹ (elimC Γ) (elimC Γ) (elimT A) (idᴹ (elimC Γ)))
+           (idᴹ (▹ᴹ (elimC Γ) (elimT A)))
 
   p∘⁺H {Γ = Γ} {Δ = Δ} {A = A} σ =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    pathS (▹ᴹ (elimCon Δ) Aσ) (elimCon Γ) (p∘⁺ σ)
-          (∘ᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimCon Γ)
-              (pᴹ (elimCon Γ) (elimTy A)) (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)))
-          (∘ᴹ (▹ᴹ (elimCon Δ) Aσ) (elimCon Δ) (elimCon Γ) (elimSubst σ) (pᴹ (elimCon Δ) Aσ))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    pathS (▹ᴹ (elimC Δ) Aσ) (elimC Γ) (p∘⁺ σ)
+          (∘ᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A)) (elimC Γ)
+              (pᴹ (elimC Γ) (elimT A)) (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)))
+          (∘ᴹ (▹ᴹ (elimC Δ) Aσ) (elimC Δ) (elimC Γ) (elimS σ) (pᴹ (elimC Δ) Aσ))
 
   q[⁺]TmH {Γ = Γ} {Δ = Δ} {A = A} σ e =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    patht (▹ᴹ (elimCon Δ) Aσ) (q[⁺]Tm σ e)
-          ([]Tmᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A))
-                 (qᴹ (elimCon Γ) (elimTy A)) (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)))
-          (qᴹ (elimCon Δ) Aσ)
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    patht (▹ᴹ (elimC Δ) Aσ) (q[⁺]Tm σ e)
+          ([]Tmᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A))
+                 (qᴹ (elimC Γ) (elimT A)) (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)))
+          (qᴹ (elimC Δ) Aσ)
 
   Π[]TyH {Γ = Γ} {Δ = Δ} A B σ =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    pathT (elimCon Δ) (Π[]Ty A B σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Πᴹ (elimCon Γ) (elimTy A) (elimTy B)) (elimSubst σ))
-          (Πᴹ (elimCon Δ) Aσ
-              ([]Tyᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTy B)
-                     (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    pathT (elimC Δ) (Π[]Ty A B σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Πᴹ (elimC Γ) (elimT A) (elimT B)) (elimS σ))
+          (Πᴹ (elimC Δ) Aσ
+              ([]Tyᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A)) (elimT B)
+                     (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))))
 
   lam[]TmH {Γ = Γ} {Δ = Δ} {A = A} {B = B} f σ e =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    patht (elimCon Δ) (lam[]Tm f σ e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (lamᴹ (elimCon Γ) (elimTy A) (elimTm f)) (elimSubst σ))
-          (lamᴹ (elimCon Δ) Aσ
-                ([]Tmᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTm f)
-                       (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    patht (elimC Δ) (lam[]Tm f σ e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ) (lamᴹ (elimC Γ) (elimT A) (elimt f)) (elimS σ))
+          (lamᴹ (elimC Δ) Aσ
+                ([]Tmᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A)) (elimt f)
+                       (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))))
 
   Σ[]TyH {Γ = Γ} {Δ = Δ} A B σ =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    pathT (elimCon Δ) (Σ[]Ty A B σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Σᴹ (elimCon Γ) (elimTy A) (elimTy B)) (elimSubst σ))
-          (Σᴹ (elimCon Δ) Aσ
-              ([]Tyᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTy B)
-                     (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    pathT (elimC Δ) (Σ[]Ty A B σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Σᴹ (elimC Γ) (elimT A) (elimT B)) (elimS σ))
+          (Σᴹ (elimC Δ) Aσ
+              ([]Tyᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A)) (elimT B)
+                     (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))))
 
   pair[]TmH {Γ = Γ} {Δ = Δ} {A = A} {B = B} a b σ {b'} eb pb e =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
-    patht (elimCon Δ) (pair[]Tm a b σ eb pb e)
-          ([]Tmᴹ (elimCon Δ) (elimCon Γ)
-                 (pairᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm a) (elimTm b)) (elimSubst σ))
-          (pairᴹ (elimCon Δ) Aσ
-                 ([]Tyᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTy B)
-                        (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)))
-                 ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)) (elimTm b'))
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
+    patht (elimC Δ) (pair[]Tm a b σ eb pb e)
+          ([]Tmᴹ (elimC Δ) (elimC Γ)
+                 (pairᴹ (elimC Γ) (elimT A) (elimT B) (elimt a) (elimt b)) (elimS σ))
+          (pairᴹ (elimC Δ) Aσ
+                 ([]Tyᴹ (▹ᴹ (elimC Δ) Aσ) (▹ᴹ (elimC Γ) (elimT A)) (elimT B)
+                        (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)))
+                 ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)) (elimt b'))
 
   Eq[]TyH {Γ = Γ} {Δ = Δ} w A a b σ =
-    pathT (elimCon Δ) (Eq[]Ty w A a b σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Eqᴹ (elimCon Γ) w (elimTy A) (elimTm a) (elimTm b)) (elimSubst σ))
-          (Eqᴹ (elimCon Δ) w ([]Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))
-               ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ))
-               ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm b) (elimSubst σ)))
+    pathT (elimC Δ) (Eq[]Ty w A a b σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Eqᴹ (elimC Γ) w (elimT A) (elimt a) (elimt b)) (elimS σ))
+          (Eqᴹ (elimC Δ) w ([]Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))
+               ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ))
+               ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt b) (elimS σ)))
 
   Id[]TyH {Γ = Γ} {Δ = Δ} w A a b σ =
-    pathT (elimCon Δ) (Id[]Ty w A a b σ)
-          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Idᴹ (elimCon Γ) w (elimTy A) (elimTm a) (elimTm b)) (elimSubst σ))
-          (Idᴹ (elimCon Δ) w ([]Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))
-               ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ))
-               ([]Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm b) (elimSubst σ)))
+    pathT (elimC Δ) (Id[]Ty w A a b σ)
+          ([]Tyᴹ (elimC Δ) (elimC Γ) (Idᴹ (elimC Γ) w (elimT A) (elimt a) (elimt b)) (elimS σ))
+          (Idᴹ (elimC Δ) w ([]Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))
+               ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ))
+               ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt b) (elimS σ)))
 
   ⊥-elim[]TmH {Γ = Γ} {Δ = Δ} A σ =
-    let Γ⊥ = ▹ᴹ (elimCon Γ) (⊥ᴹ (elimCon Γ))
-        Δ⊥ = ▹ᴹ (elimCon Δ) (⊥ᴹ (elimCon Δ))
-        wk = ⁺⊥ᴹ (elimCon Δ) (elimCon Γ) (elimSubst σ)
+    let Γ⊥ = ▹ᴹ (elimC Γ) (⊥ᴹ (elimC Γ))
+        Δ⊥ = ▹ᴹ (elimC Δ) (⊥ᴹ (elimC Δ))
+        wk = ⁺⊥ᴹ (elimC Δ) (elimC Γ) (elimS σ)
     in
     patht Δ⊥ (⊥-elim[]Tm A σ)
-          ([]Tmᴹ Δ⊥ Γ⊥ (⊥-elimᴹ (elimCon Γ) (elimTy A)) wk)
-          (⊥-elimᴹ (elimCon Δ) ([]Tyᴹ Δ⊥ Γ⊥ (elimTy A) wk))
+          ([]Tmᴹ Δ⊥ Γ⊥ (⊥-elimᴹ (elimC Γ) (elimT A)) wk)
+          (⊥-elimᴹ (elimC Δ) ([]Tyᴹ Δ⊥ Γ⊥ (elimT A) wk))
 
   Bool-elim[]TmH {Γ = Γ} {Δ = Δ} A u v σ {u'} {v'} et pt ef pf =
-    let ΓB = ▹ᴹ (elimCon Γ) (Boolᴹ (elimCon Γ))
-        ΔB = ▹ᴹ (elimCon Δ) (Boolᴹ (elimCon Δ))
-        wk = ⁺Boolᴹ (elimCon Δ) (elimCon Γ) (elimSubst σ)
+    let ΓB = ▹ᴹ (elimC Γ) (Boolᴹ (elimC Γ))
+        ΔB = ▹ᴹ (elimC Δ) (Boolᴹ (elimC Δ))
+        wk = ⁺Boolᴹ (elimC Δ) (elimC Γ) (elimS σ)
     in
     patht ΔB (Bool-elim[]Tm A u v σ et pt ef pf)
-          ([]Tmᴹ ΔB ΓB (Bool-elimᴹ (elimCon Γ) (elimTy A) (elimTm u) (elimTm v)) wk)
-          (Bool-elimᴹ (elimCon Δ) ([]Tyᴹ ΔB ΓB (elimTy A) wk) (elimTm u') (elimTm v'))
+          ([]Tmᴹ ΔB ΓB (Bool-elimᴹ (elimC Γ) (elimT A) (elimt u) (elimt v)) wk)
+          (Bool-elimᴹ (elimC Δ) ([]Tyᴹ ΔB ΓB (elimT A) wk) (elimt u') (elimt v'))
 
   Nsuc[]TmH {Δ = Δ} {Γ = Γ} σ e =
-    let ΓN = ▹ᴹ (elimCon Γ) (Natᴹ (elimCon Γ))
-        ΔN = ▹ᴹ (elimCon Δ) (Natᴹ (elimCon Δ))
+    let ΓN = ▹ᴹ (elimC Γ) (Natᴹ (elimC Γ))
+        ΔN = ▹ᴹ (elimC Δ) (Natᴹ (elimC Δ))
     in
     patht ΔN (Nsuc[]Tm σ e)
-          ([]Tmᴹ ΔN ΓN (sucᴹ (elimCon Γ)) (⁺Natᴹ (elimCon Δ) (elimCon Γ) (elimSubst σ)))
-          (sucᴹ (elimCon Δ))
+          ([]Tmᴹ ΔN ΓN (sucᴹ (elimC Γ)) (⁺Natᴹ (elimC Δ) (elimC Γ) (elimS σ)))
+          (sucᴹ (elimC Δ))
 
   Nat-elimβ-sH {Γ = Γ} A Az As n e =
-    let ΓN = ▹ᴹ (elimCon Γ) (Natᴹ (elimCon Γ))
-        nᴾ = ⟨⟩ᴹ (elimCon Γ) (Natᴹ (elimCon Γ)) (elimTm n)
-        el = Nat-elimᴹ (elimCon Γ) (elimTy A) (elimTm Az) (elimTm As)
+    let ΓN = ▹ᴹ (elimC Γ) (Natᴹ (elimC Γ))
+        nᴾ = ⟨⟩ᴹ (elimC Γ) (Natᴹ (elimC Γ)) (elimt n)
+        el = Nat-elimᴹ (elimC Γ) (elimT A) (elimt Az) (elimt As)
     in
-    patht (elimCon Γ) (Nat-elimβ-s A Az As n e)
-          ([]Tmᴹ (elimCon Γ) (▹ᴹ ΓN (elimTy A)) (elimTm As)
-                 (⟪⟫ᴹ (elimCon Γ) ΓN (elimTy A) nᴾ ([]Tmᴹ (elimCon Γ) ΓN el nᴾ)))
-          ([]Tmᴹ (elimCon Γ) ΓN el (∘ᴹ (elimCon Γ) ΓN ΓN (suc⁺ᴹ (elimCon Γ)) nᴾ))
+    patht (elimC Γ) (Nat-elimβ-s A Az As n e)
+          ([]Tmᴹ (elimC Γ) (▹ᴹ ΓN (elimT A)) (elimt As)
+                 (⟪⟫ᴹ (elimC Γ) ΓN (elimT A) nᴾ ([]Tmᴹ (elimC Γ) ΓN el nᴾ)))
+          ([]Tmᴹ (elimC Γ) ΓN el (∘ᴹ (elimC Γ) ΓN ΓN (suc⁺ᴹ (elimC Γ)) nᴾ))
 
   Nat-elim[]TmH {Γ = Γ} {Δ = Δ} A Az As σ {Az'} ez pz {As'} es ps =
-    let ΓN = ▹ᴹ (elimCon Γ) (Natᴹ (elimCon Γ))
-        ΔN = ▹ᴹ (elimCon Δ) (Natᴹ (elimCon Δ))
-        wk = ⁺Natᴹ (elimCon Δ) (elimCon Γ) (elimSubst σ)
+    let ΓN = ▹ᴹ (elimC Γ) (Natᴹ (elimC Γ))
+        ΔN = ▹ᴹ (elimC Δ) (Natᴹ (elimC Δ))
+        wk = ⁺Natᴹ (elimC Δ) (elimC Γ) (elimS σ)
     in
     patht ΔN (Nat-elim[]Tm A Az As σ ez pz es ps)
-          ([]Tmᴹ ΔN ΓN (Nat-elimᴹ (elimCon Γ) (elimTy A) (elimTm Az) (elimTm As)) wk)
-          (Nat-elimᴹ (elimCon Δ) ([]Tyᴹ ΔN ΓN (elimTy A) wk) (elimTm Az') (elimTm As'))
+          ([]Tmᴹ ΔN ΓN (Nat-elimᴹ (elimC Γ) (elimT A) (elimt Az) (elimt As)) wk)
+          (Nat-elimᴹ (elimC Δ) ([]Tyᴹ ΔN ΓN (elimT A) wk) (elimt Az') (elimt As'))
 
   qId≡qH {Γ = Γ} {Δ = Δ} w {A = A} a σ e =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
-        aσ = []Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
+        aσ = []Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)
     in
-    patht (IdCtxᴹ (elimCon Δ) w Aσ aσ) (qId≡q a σ e)
-          (qIdᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimTm a) (elimSubst σ))
-          (qᴹ (▹ᴹ (elimCon Δ) Aσ) (IdFromᴹ (elimCon Δ) w Aσ aσ))
+    patht (IdCtxᴹ (elimC Δ) w Aσ aσ) (qId≡q a σ e)
+          (qIdᴹ (elimC Δ) (elimC Γ) (elimT A) (elimt a) (elimS σ))
+          (qᴹ (▹ᴹ (elimC Δ) Aσ) (IdFromᴹ (elimC Δ) w Aσ aσ))
 
   Id-elimβH {Γ = Γ} w {A = A} a P d =
-    patht (elimCon Γ) (Id-elimβ a P d)
-          ([]Tmᴹ (elimCon Γ) (IdCtxᴹ (elimCon Γ) w (elimTy A) (elimTm a))
-                 (Id-elimᴹ (elimCon Γ) (elimTy A) (elimTm a) (elimTy P) (elimTm d))
-                 (reflSubᴹ (elimCon Γ) (elimTy A) (elimTm a)))
-          (elimTm d)
+    patht (elimC Γ) (Id-elimβ a P d)
+          ([]Tmᴹ (elimC Γ) (IdCtxᴹ (elimC Γ) w (elimT A) (elimt a))
+                 (Id-elimᴹ (elimC Γ) (elimT A) (elimt a) (elimT P) (elimt d))
+                 (reflSubᴹ (elimC Γ) (elimT A) (elimt a)))
+          (elimt d)
 
   Id-elim[]TmH {Γ = Γ} {Δ = Δ} w {A = A} a P d σ {d'} ed pd =
-    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
-        aσ = []Tmᴹ (elimCon Δ) (elimCon Γ) (elimTm a) (elimSubst σ)
-        ΓI = IdCtxᴹ (elimCon Γ) w (elimTy A) (elimTm a)
-        ΔI = IdCtxᴹ (elimCon Δ) w Aσ aσ
-        wk = ⁺Idᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimTm a) (elimSubst σ)
+    let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ)
+        aσ = []Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)
+        ΓI = IdCtxᴹ (elimC Γ) w (elimT A) (elimt a)
+        ΔI = IdCtxᴹ (elimC Δ) w Aσ aσ
+        wk = ⁺Idᴹ (elimC Δ) (elimC Γ) (elimT A) (elimt a) (elimS σ)
     in
     patht ΔI (Id-elim[]Tm a P d σ ed pd)
-          ([]Tmᴹ ΔI ΓI (Id-elimᴹ (elimCon Γ) (elimTy A) (elimTm a) (elimTy P) (elimTm d)) wk)
-          (Id-elimᴹ (elimCon Δ) Aσ aσ ([]Tyᴹ ΔI ΓI (elimTy P) wk) (elimTm d'))
+          ([]Tmᴹ ΔI ΓI (Id-elimᴹ (elimC Γ) (elimT A) (elimt a) (elimT P) (elimt d)) wk)
+          (Id-elimᴹ (elimC Δ) Aσ aσ ([]Tyᴹ ΔI ΓI (elimT P) wk) (elimt d'))

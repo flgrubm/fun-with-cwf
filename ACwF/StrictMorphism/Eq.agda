@@ -39,11 +39,11 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 
     field
       preservesEqTy : (A : X.Ty Γ) (a b : X.Tm Γ A)
-                    → ---------------------------------------------------------------------
+                    → -----------------------------------------------------------------
                       tyMorph (SX.EqTy A a b) ≡ SY.EqTy (tyMorph A) (tmMorph a) (tmMorph b)
 
       preserves-eqIntro : {A : X.Ty Γ} {a b : X.Tm Γ A} (e : a ≡ b)
-                        → --------------------------------------------------------
+                        → -------------------------------------------------------
                           tmMorph (SX.eqIntro e) Y.≡Tm SY.eqIntro (cong tmMorph e)
 
   isPropEq-Morphism : isProp Eq-Morphism

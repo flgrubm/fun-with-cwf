@@ -1,6 +1,4 @@
--- | The syntactic model
---
--- This import has to come first as the module is parameterized by a Theory
+-- The syntactic model: the syntax forms a model of type theory
 open import ACwF.Models using (Theory; HasId; HasEq)
 
 module ACwF.Instances.Syn (t : Theory) where
@@ -26,16 +24,17 @@ open import ACwF.Models
 
 open import Syntax.Base t
 
--- The category of contexts and substitutions
+-- | The category of contexts and substitutions
+
 SynCat : Category ℓ-zero ℓ-zero
-SynCat .Category.ob              = Con
-SynCat .Category.Hom[_,_] Δ Γ    = Subst Δ Γ
-SynCat .Category.id              = id
-SynCat .Category._⋆_ σ' σ        = σ ∘ σ'
-SynCat .Category.⋆IdL σ          = idr σ
-SynCat .Category.⋆IdR σ          = idl σ
+SynCat .Category.ob             = Con
+SynCat .Category.Hom[_,_] Δ Γ   = Subst Δ Γ
+SynCat .Category.id             = id
+SynCat .Category._⋆_ σ' σ       = σ ∘ σ'
+SynCat .Category.⋆IdL σ         = idr σ
+SynCat .Category.⋆IdR σ         = idl σ
 SynCat .Category.⋆Assoc σ'' σ' σ = sym (assoc σ σ' σ'')
-SynCat .Category.isSetHom        = isSetSubst
+SynCat .Category.isSetHom       = isSetSubst
 
 open Algebraic SynCat
 
@@ -90,7 +89,8 @@ private
       pa : PathP (λ i → Tm Θ ([][]Ty A σ' σ i)) a' (a [ σ' ]Tm)
       pa = subst (λ r → PathP (λ i → Tm Θ (r i)) a' (a [ σ' ]Tm)) (isSetTy _ _ e _) pa'
 
--- The syntactic model
+-- | The syntactic model
+
 SynCwF : CwF ℓ-zero ℓ-zero
 SynCwF .CwF.⟨⟩ .fst           = ε
 SynCwF .CwF.⟨⟩ .snd Γ .fst    = !
@@ -124,23 +124,22 @@ SynCwF .CwF.q⟪⟫               = q[⟪⟫]
 SynCwF .CwF.⟪⟫∘               = ⟪⟫∘S
 SynCwF .CwF.⟪p,q⟫ A           = ⟪⟫≡⁺∘⟨⟩ p q ∙ p⁺∘⟨q⟩≡id
 
--- The type formers
+-- | The type formers
 
 SynUnit : Unit-Structure SynCwF
-SynUnit .Unit-Structure.UnitTy               = UnitTy
-SynUnit .Unit-Structure.Unit[]Ty             = Unit[]Ty
+SynUnit .Unit-Structure.UnitTy            = UnitTy
+SynUnit .Unit-Structure.Unit[]Ty          = Unit[]Ty
 SynUnit .Unit-Structure.UnitTmIso .Iso.fun _ = tt
 SynUnit .Unit-Structure.UnitTmIso .Iso.inv _ = unit
 SynUnit .Unit-Structure.UnitTmIso .Iso.sec _ = refl
 SynUnit .Unit-Structure.UnitTmIso .Iso.ret t = sym (Unitη t)
-SynUnit .Unit-Structure.unit[]Tm σ           = Unit[]Ty σ , unit[]Tm σ (Unit[]Ty σ)
+SynUnit .Unit-Structure.unit[]Tm σ        = Unit[]Ty σ , unit[]Tm σ (Unit[]Ty σ)
 
 SynΠ : Π-Structure SynCwF
 SynΠ .Π-Structure.ΠTy        = ΠTy
 SynΠ .Π-Structure.Π[]Ty      = Π[]Ty
 SynΠ .Π-Structure.ΠTmIso A B = iso app lam Πβ Πη
-SynΠ .Π-Structure.lam[]Tm {A = A} {B} f σ =
-  Π[]Ty A B σ , lam[]Tm f σ (Π[]Ty A B σ)
+SynΠ .Π-Structure.lam[]Tm {A = A} {B} f σ = Π[]Ty A B σ , lam[]Tm f σ (Π[]Ty A B σ)
 
 Syn⊥ : ⊥-Structure SynCwF
 Syn⊥ .⊥-Structure.⊥Ty        = ⊥Ty
@@ -202,7 +201,7 @@ SynΣ .Σ-Structure.ΣTmIso A B =
 SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
   Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
 
--- Equality types
+-- | Equality types
 
 private
   module S = CwF SynCwF
@@ -232,7 +231,7 @@ SynEq w .Eq-Structure.eqIntro[]Tm {A = A} {a} {b} e σ =
   S.∙Tm (Eq[]Ty w A a a σ , reflEq[]Tm a σ (Eq[]Ty w A a a σ))
   S.∙Tm S.symTm (eqIntroS≡ w (cong (_[ σ ]Tm) e))
 
--- Identity types
+-- | Identity types
 
 private
   -- identity types of equal things
@@ -268,7 +267,7 @@ SynId w .Id-Structure.Id-elim  = Id-elim
 SynId w .Id-Structure.Id-elimβ = Id-elimβ
 SynId w .Id-Structure.Id-elim[]Tm a P d σ (ed , pd) = Id-elim[]Tm a P d σ ed pd
 
--- The syntactic model
+-- | The syntactic model
 
 Syn : Model SynCat t ℓ-zero ℓ-zero
 Syn .Model.cwf   = SynCwF

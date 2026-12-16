@@ -4,6 +4,7 @@ module ACwF.Instances.IterativeSets  where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
+
 open import Cubical.Functions.FunExtEquiv
 
 open import Cubical.Data.Sigma
@@ -26,7 +27,6 @@ open import ACwF.Empty
 open import ACwF.Models
 
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El ; isSetEl⁰ to isSetEl)
-open import Utils.VCat
 open import Cubical.Data.IterativeSets.Sigma
 open import Cubical.Data.IterativeSets.Pi
 open import Cubical.Data.IterativeSets.Unit
@@ -35,9 +35,14 @@ open import Cubical.Data.IterativeSets.Nat
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
 
+open import Utils.VCat -- TODO: upstream?
+
 open Category hiding (_∘_)
 open Algebraic
 open Iso
+open Σ-Structure
+open Π-Structure
+open Eq-Structure
 
 private
   variable
@@ -73,10 +78,8 @@ VCwF .CwF.q[⟨⟩]Tm a          = refl , refl
 VCwF .CwF.⟪_,_⟫ σ a x        = σ x , a x
 VCwF .CwF.⟪⟫≡⁺∘⟨⟩ σ a        = refl
 
--- the operations and derived laws of `VCwF`, at any level
+-- the operations and derived laws of VCwF, at any level
 open module VCwFOps {ℓ : Level} = CwF (VCwF {ℓ})
-
-open Σ-Structure
 
 V-Σ-Structure : Σ-Structure (VCwF {ℓ})
 V-Σ-Structure .ΣTy A B x          = Σ⁰ (A x) (λ y → B (x , y))
@@ -84,15 +87,11 @@ V-Σ-Structure .Σ[]Ty A B σ        = refl
 V-Σ-Structure .ΣTmIso A B         = Σ-Π-Iso
 V-Σ-Structure .pair[]Tm a _ σ pb' = refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
 
-open Π-Structure
-
 V-Π-Structure : Π-Structure (VCwF {ℓ})
 V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
 V-Π-Structure .Π[]Ty _ _ _       = refl
 V-Π-Structure .ΠTmIso _ _        = invIso curryIso
 V-Π-Structure .lam[]Tm _ _       = refl , refl
-
-open Eq-Structure
 
 V-Eq-Structure : Eq-Structure (VCwF {ℓ})
 V-Eq-Structure .EqTy A a b x    = Id⁰ (A x) (a x) (b x)
@@ -104,10 +103,10 @@ V-Id-Structure : Id-Structure (VCwF {ℓ})
 V-Id-Structure = Eq→Id V-Eq-Structure
 
 V-⊥-Structure : ⊥-Structure (VCwF {ℓ})
-V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
-V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
-V-⊥-Structure .⊥-Structure.q⊥ _      = q
-V-⊥-Structure .⊥-Structure.q⊥≡q _    = refl , refl
+V-⊥-Structure .⊥-Structure.⊥Ty _   = empty⁰
+V-⊥-Structure .⊥-Structure.⊥[]Ty _ = refl
+V-⊥-Structure .⊥-Structure.q⊥ _    = q
+V-⊥-Structure .⊥-Structure.q⊥≡q _  = refl , refl
 V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
 V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ i (_ , lift ())
 
@@ -137,21 +136,21 @@ V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = �
 
 private
   V-Nat-elim : ∀ {Γ : V {ℓ}} A
-    → Tm Γ (A [ ⟨ (λ _ → lift zero) ⟩ ]Ty)
-    → Tm (Γ ▹ (λ _ → ℕ⁰) ▹ A) (A [ (λ ((x , lift n) , _) → x , lift (suc n)) ]Ty)
-    → Tm (Γ ▹ (λ _ → ℕ⁰)) A
+             → Tm Γ (A [ ⟨ (λ _ → lift zero) ⟩ ]Ty)
+             → Tm (Γ ▹ (λ _ → ℕ⁰) ▹ A) (A [ (λ ((x , lift n) , _) → x , lift (suc n)) ]Ty)
+             → Tm (Γ ▹ (λ _ → ℕ⁰)) A
   V-Nat-elim _ Az _  (x , lift zero)    = Az x
   V-Nat-elim A Az As (x , lift (suc n)) = As ((x , lift n) , V-Nat-elim A Az As (x , lift n))
 
   -- substituting into the eliminator substitutes into its cases
   V-Nat-elim[] : ∀ {Γ Δ : V {ℓ}} A Az As (σ : El Δ → El Γ)
-    {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
-    {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
-              (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
-    (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
-    (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
-    → V-Nat-elim {Γ = Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s
-  V-Nat-elim[] _ _ _ _ pz _ (x , lift zero) i = pz i x
+                 {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
+                 {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
+                 (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
+                 (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
+                 (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
+               → V-Nat-elim {Γ = Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s
+  V-Nat-elim[] _ _ _ _ pz _ (x , lift zero) i       = pz i x
   V-Nat-elim[] A Az As σ pz ps (x , lift (suc n)) i =
     ps i ((x , lift n) , V-Nat-elim[] A Az As σ pz ps (x , lift n) i)
 
@@ -170,8 +169,7 @@ V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ = refl , refl
 V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
   funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
--- Iterative sets have equality types, and identity types defined from them,
--- so they model every theory
+-- Now package everything up
 V-Model : (t : Theory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
 V-Model t .Model.cwf   = VCwF
 V-Model t .Model.Πs    = V-Π-Structure

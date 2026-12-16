@@ -36,166 +36,158 @@ open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
 
 open Category hiding (_∘_)
+open Algebraic
+open Iso
 
-module _ {ℓ : Level} where
+private
+  variable
+    ℓ : Level
 
-  open Algebraic
-  open CwF
-  open Iso
+VCwF : CwF (VCat _) (ℓ-suc ℓ) ℓ
+VCwF .CwF.⟨⟩                 = unit⁰ , λ _ → (λ _ → lift tt) , λ _ _ _ → lift tt
+VCwF .CwF.Ty Γ               = El Γ → V
+VCwF .CwF.isSetTy Γ          = isSet→ isSetV⁰
+VCwF .CwF._[_]Ty A σ x       = A (σ x)
+VCwF .CwF.[id]Ty _           = refl
+VCwF .CwF.[][]Ty _ _ _       = refl
+VCwF .CwF.Tm Γ A             = (x : El Γ) → El (A x)
+VCwF .CwF.isSetTm Γ A        = isSetΠ (λ _ → isSetEl _)
+VCwF .CwF._[_]Tm a σ x       = a (σ x)
+VCwF .CwF.[id]Tm _           = refl , refl
+VCwF .CwF.[][]Tm _ _ _       = refl , refl
+VCwF .CwF._▹_                = Σ⁰
+VCwF .CwF.p                  = fst
+VCwF .CwF.q                  = snd
+VCwF .CwF._⁺ σ (x , _) .fst  = σ x
+VCwF .CwF._⁺ _ (_ , y) .snd  = y
+VCwF .CwF.⟨_⟩ _ x .fst       = x
+VCwF .CwF.⟨_⟩ a x .snd       = a x
+VCwF .CwF.⟨⟩∘ a σ            = refl
+VCwF .CwF.p⁺∘⟨q⟩≡id          = refl
+VCwF .CwF.∘⁺ σ' σ            = refl
+VCwF .CwF.id⁺                = refl
+VCwF .CwF.p∘⁺ σ              = refl
+VCwF .CwF.q[⁺]Tm σ           = refl , refl
+VCwF .CwF.p∘⟨⟩≡id a          = refl
+VCwF .CwF.q[⟨⟩]Tm a          = refl , refl
+VCwF .CwF.⟪_,_⟫ σ a x        = σ x , a x
+VCwF .CwF.⟪⟫≡⁺∘⟨⟩ σ a        = refl
 
-  VCwF : CwF (VCat _) (ℓ-suc ℓ) ℓ
-  VCwF .⟨⟩                 = unit⁰ , λ _ → (λ _ → lift tt) , λ _ _ _ → lift tt
-  VCwF .Ty Γ               = El Γ → V {ℓ}
-  VCwF .isSetTy Γ          = isSet→ isSetV⁰
-  VCwF ._[_]Ty A σ x       = A (σ x)
-  VCwF .[id]Ty _           = refl
-  VCwF .[][]Ty _ _ _       = refl
-  VCwF .Tm Γ A             = (x : El Γ) → El (A x)
-  VCwF .isSetTm Γ A        = isSetΠ (λ _ → isSetEl _)
-  VCwF ._[_]Tm a σ x       = a (σ x)
-  VCwF .[id]Tm _           = refl , refl
-  VCwF .[][]Tm _ _ _       = refl , refl
-  VCwF ._▹_                = Σ⁰
-  VCwF .p                  = fst
-  VCwF .q                  = snd
-  VCwF ._⁺ σ (x , _) .fst  = σ x
-  VCwF ._⁺ _ (_ , y) .snd  = y
-  VCwF .⟨_⟩ _ x .fst       = x
-  VCwF .⟨_⟩ a x .snd       = a x
-  VCwF .⟨⟩∘ a σ            = refl
-  VCwF .p⁺∘⟨q⟩≡id          = refl
-  VCwF .∘⁺ σ' σ            = refl
-  VCwF .id⁺                = refl
-  VCwF .p∘⁺ σ              = refl
-  VCwF .q[⁺]Tm σ           = refl , refl
-  VCwF .p∘⟨⟩≡id a          = refl
-  VCwF .q[⟨⟩]Tm a          = refl , refl
-  VCwF .⟪_,_⟫ σ a x        = σ x , a x
-  VCwF .⟪⟫≡⁺∘⟨⟩ σ a        = refl
+-- the operations and derived laws of `VCwF`, at any level
+open module VCwFOps {ℓ : Level} = CwF (VCwF {ℓ})
 
-module _ {ℓHom : Level} where
+open Σ-Structure
 
-  open Algebraic
-  open CwF {ℓHom = ℓHom} VCwF
+V-Σ-Structure : Σ-Structure (VCwF {ℓ})
+V-Σ-Structure .ΣTy A B x          = Σ⁰ (A x) (λ y → B (x , y))
+V-Σ-Structure .Σ[]Ty A B σ        = refl
+V-Σ-Structure .ΣTmIso A B         = Σ-Π-Iso
+V-Σ-Structure .pair[]Tm a _ σ pb' = refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
 
-  open Σ-Structure
+open Π-Structure
 
-  V-Σ-Structure : Σ-Structure VCwF
-  V-Σ-Structure .ΣTy A B x          = Σ⁰ (A x) (λ y → B (x , y))
-  V-Σ-Structure .Σ[]Ty A B σ        = refl
-  V-Σ-Structure .ΣTmIso A B         = Σ-Π-Iso
-  V-Σ-Structure .pair[]Tm a _ σ pb' = refl , λ i x → a (σ x) , ≡Tm→≡ pb' i x
+V-Π-Structure : Π-Structure (VCwF {ℓ})
+V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
+V-Π-Structure .Π[]Ty _ _ _       = refl
+V-Π-Structure .ΠTmIso _ _        = invIso curryIso
+V-Π-Structure .lam[]Tm _ _       = refl , refl
 
-  open Π-Structure
+open Eq-Structure
 
-  V-Π-Structure : Π-Structure {ℓHom = ℓHom} VCwF
-  V-Π-Structure .ΠTy {Γ = Γ} A B x = Π⁰ (A x) λ y → B (x , y)
-  V-Π-Structure .Π[]Ty _ _ _       = refl
-  V-Π-Structure .ΠTmIso _ _        = invIso curryIso
-  V-Π-Structure .lam[]Tm _ _       = refl , refl
+V-Eq-Structure : Eq-Structure (VCwF {ℓ})
+V-Eq-Structure .EqTy A a b x    = Id⁰ (A x) (a x) (b x)
+V-Eq-Structure .Eq[]Ty _ _ _ _  = refl
+V-Eq-Structure .EqTmIso _ _ _   = funExtIso
+V-Eq-Structure .eqIntro[]Tm _ _ = refl , refl
 
-  open Eq-Structure
+V-Id-Structure : Id-Structure (VCwF {ℓ})
+V-Id-Structure = Eq→Id V-Eq-Structure
 
-  V-Eq-Structure : Eq-Structure {ℓHom = ℓHom} VCwF
-  V-Eq-Structure .EqTy A a b x    = Id⁰ (A x) (a x) (b x)
-  V-Eq-Structure .Eq[]Ty _ _ _ _  = refl
-  V-Eq-Structure .EqTmIso _ _ _   = funExtIso
-  V-Eq-Structure .eqIntro[]Tm _ _ = refl , refl
+V-⊥-Structure : ⊥-Structure (VCwF {ℓ})
+V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
+V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
+V-⊥-Structure .⊥-Structure.q⊥ _      = q
+V-⊥-Structure .⊥-Structure.q⊥≡q _    = refl , refl
+V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
+V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ i (_ , lift ())
 
-  V-Id-Structure : Id-Structure VCwF
-  V-Id-Structure = Eq→Id V-Eq-Structure
+V-Unit-Structure : Unit-Structure (VCwF {ℓ})
+V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰
+V-Unit-Structure .Unit-Structure.Unit[]Ty _             = refl
+V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.fun _   = tt
+V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.inv _ _ = tt*
+V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.sec tt  = refl
+V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
+V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl , refl
 
-  V-⊥-Structure : ⊥-Structure VCwF
-  V-⊥-Structure .⊥-Structure.⊥Ty _     = empty⁰
-  V-⊥-Structure .⊥-Structure.⊥[]Ty _   = refl
-  V-⊥-Structure .⊥-Structure.q⊥ _      = q
-  V-⊥-Structure .⊥-Structure.q⊥≡q _    = refl , refl
-  V-⊥-Structure .⊥-Structure.⊥-elim A (_ , lift ())
-  V-⊥-Structure .⊥-Structure.⊥-elim[]Tm A σ i (_ , lift ())
+V-Bool-Structure : Bool-Structure (VCwF {ℓ})
+V-Bool-Structure .Bool-Structure.BoolTy _                                    = bool⁰
+V-Bool-Structure .Bool-Structure.Bool[]Ty _                                  = refl
+V-Bool-Structure .Bool-Structure.Btrue _                                     = true*
+V-Bool-Structure .Bool-Structure.Bfalse _                                    = false*
+V-Bool-Structure .Bool-Structure.Btrue[]Tm _                                 = refl , refl
+V-Bool-Structure .Bool-Structure.Bfalse[]Tm _                                = refl , refl
+V-Bool-Structure .Bool-Structure.qBool _                                     = q
+V-Bool-Structure .Bool-Structure.qBool≡q _                                   = refl , refl
+V-Bool-Structure .Bool-Structure.Bool-elim _ (at , _) (x , lift true)        = at x
+V-Bool-Structure .Bool-Structure.Bool-elim _ (_ , af) (x , lift false)       = af x
+V-Bool-Structure .Bool-Structure.Bool-elimβ _ _                              = refl
+V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pt _ i (x , lift true)  = ≡Tm→≡ pt i x
+V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = ≡Tm→≡ pf i x
 
-  V-Unit-Structure : Unit-Structure {ℓHom = ℓHom} VCwF
-  V-Unit-Structure .Unit-Structure.UnitTy _               = unit⁰
-  V-Unit-Structure .Unit-Structure.Unit[]Ty _             = refl
-  V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.fun _   = tt
-  V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.inv _ _ = tt*
-  V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.sec tt  = refl
-  V-Unit-Structure .Unit-Structure.UnitTmIso .Iso.ret _   = funExt (λ _ → refl)
-  V-Unit-Structure .Unit-Structure.unit[]Tm σ             = refl , refl
+private
+  V-Nat-elim : ∀ {Γ : V {ℓ}} A
+    → Tm Γ (A [ ⟨ (λ _ → lift zero) ⟩ ]Ty)
+    → Tm (Γ ▹ (λ _ → ℕ⁰) ▹ A) (A [ (λ ((x , lift n) , _) → x , lift (suc n)) ]Ty)
+    → Tm (Γ ▹ (λ _ → ℕ⁰)) A
+  V-Nat-elim _ Az _  (x , lift zero)    = Az x
+  V-Nat-elim A Az As (x , lift (suc n)) = As ((x , lift n) , V-Nat-elim A Az As (x , lift n))
 
-  V-Bool-Structure : Bool-Structure {ℓHom = ℓHom} VCwF
-  V-Bool-Structure .Bool-Structure.BoolTy _                                    = bool⁰
-  V-Bool-Structure .Bool-Structure.Bool[]Ty _                                  = refl
-  V-Bool-Structure .Bool-Structure.Btrue _                                     = true*
-  V-Bool-Structure .Bool-Structure.Bfalse _                                    = false*
-  V-Bool-Structure .Bool-Structure.Btrue[]Tm _                                 = refl , refl
-  V-Bool-Structure .Bool-Structure.Bfalse[]Tm _                                = refl , refl
-  V-Bool-Structure .Bool-Structure.qBool _                                     = q
-  V-Bool-Structure .Bool-Structure.qBool≡q _                                   = refl , refl
-  V-Bool-Structure .Bool-Structure.Bool-elim _ (at , _) (x , lift true)        = at x
-  V-Bool-Structure .Bool-Structure.Bool-elim _ (_ , af) (x , lift false)       = af x
-  V-Bool-Structure .Bool-Structure.Bool-elimβ _ _                              = refl
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ pt _ i (x , lift true)  = ≡Tm→≡ pt i x
-  V-Bool-Structure .Bool-Structure.Bool-elim[]Tm _ _ _ _ pf i (x , lift false) = ≡Tm→≡ pf i x
+  -- substituting into the eliminator substitutes into its cases
+  V-Nat-elim[] : ∀ {Γ Δ : V {ℓ}} A Az As (σ : El Δ → El Γ)
+    {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
+    {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
+              (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
+    (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
+    (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
+    → V-Nat-elim {Γ = Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s
+  V-Nat-elim[] _ _ _ _ pz _ (x , lift zero) i = pz i x
+  V-Nat-elim[] A Az As σ pz ps (x , lift (suc n)) i =
+    ps i ((x , lift n) , V-Nat-elim[] A Az As σ pz ps (x , lift n) i)
 
-  private
-    V-Nat-elim : ∀ {Γ} A
-      → Tm Γ (A [ ⟨ (λ _ → lift zero) ⟩ ]Ty)
-      → Tm (Γ ▹ (λ _ → ℕ⁰) ▹ A) (A [ (λ ((x , lift n) , _) → x , lift (suc n)) ]Ty)
-      → Tm (Γ ▹ (λ _ → ℕ⁰)) A
-    V-Nat-elim _ Az _  (x , lift zero)    = Az x
-    V-Nat-elim A Az As (x , lift (suc n)) = As ((x , lift n) , V-Nat-elim A Az As (x , lift n))
+V-Nat-Structure : Nat-Structure (VCwF {ℓ})
+V-Nat-Structure .Nat-Structure.NatTy _             = ℕ⁰
+V-Nat-Structure .Nat-Structure.Nat[]Ty _           = refl
+V-Nat-Structure .Nat-Structure.Nzero _             = lift zero
+V-Nat-Structure .Nat-Structure.Nzero[]Tm _         = refl , refl
+V-Nat-Structure .Nat-Structure.qNat _              = q
+V-Nat-Structure .Nat-Structure.qNat≡q _            = refl , refl
+V-Nat-Structure .Nat-Structure.Nsuc (_ , lift n)   = lift (suc n)
+V-Nat-Structure .Nat-Structure.Nsuc[]Tm _          = refl , refl
+V-Nat-Structure .Nat-Structure.Nat-elim            = V-Nat-elim
+V-Nat-Structure .Nat-Structure.Nat-elimβ-z _ _ _   = refl
+V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ = refl , refl
+V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
+  funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
-    -- substituting into the eliminator substitutes into its cases
-    V-Nat-elim[] : ∀ {Γ Δ} A Az As (σ : El Δ → El Γ)
-      {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
-      {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
-                (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
-      (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
-      (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
-      → V-Nat-elim {Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s
-    V-Nat-elim[] _ _ _ _ pz _ (x , lift zero) i = pz i x
-    V-Nat-elim[] A Az As σ pz ps (x , lift (suc n)) i =
-      ps i ((x , lift n) , V-Nat-elim[] A Az As σ pz ps (x , lift n) i)
+-- Iterative sets have equality types, and identity types defined from them,
+-- so they model every theory
+V-Model : (t : Theory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
+V-Model t .Model.cwf   = VCwF
+V-Model t .Model.Πs    = V-Π-Structure
+V-Model t .Model.Σs    = V-Σ-Structure
+V-Model t .Model.⊥s    = V-⊥-Structure
+V-Model t .Model.Units = V-Unit-Structure
+V-Model t .Model.Bools = V-Bool-Structure
+V-Model t .Model.Nats  = V-Nat-Structure
+V-Model t .Model.Eqs _ = V-Eq-Structure
+V-Model t .Model.Ids _ = V-Id-Structure
 
-  V-Nat-Structure : Nat-Structure {ℓHom = ℓHom} VCwF
-  V-Nat-Structure .Nat-Structure.NatTy _             = ℕ⁰
-  V-Nat-Structure .Nat-Structure.Nat[]Ty _           = refl
-  V-Nat-Structure .Nat-Structure.Nzero _             = lift zero
-  V-Nat-Structure .Nat-Structure.Nzero[]Tm _         = refl , refl
-  V-Nat-Structure .Nat-Structure.qNat _              = q
-  V-Nat-Structure .Nat-Structure.qNat≡q _            = refl , refl
-  V-Nat-Structure .Nat-Structure.Nsuc (_ , lift n)   = lift (suc n)
-  V-Nat-Structure .Nat-Structure.Nsuc[]Tm _          = refl , refl
-  V-Nat-Structure .Nat-Structure.Nat-elim            = V-Nat-elim
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-z _ _ _   = refl
-  V-Nat-Structure .Nat-Structure.Nat-elimβ-s _ _ _ _ = refl , refl
-  V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
-    funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
+V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+V-TT₀ = V-Model tt₀
 
-module _ {ℓ : Level} where
+V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+V-ITT₀ = V-Model itt₀
 
-  V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-TT₀ .Model.cwf   = VCwF
-  V-TT₀ .Model.Πs    = V-Π-Structure
-  V-TT₀ .Model.Σs    = V-Σ-Structure
-  V-TT₀ .Model.⊥s    = V-⊥-Structure
-  V-TT₀ .Model.Units = V-Unit-Structure
-  V-TT₀ .Model.Bools = V-Bool-Structure
-  V-TT₀ .Model.Nats  = V-Nat-Structure
-  V-TT₀ .Model.Eqs ()
-  V-TT₀ .Model.Ids ()
-
-  V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-ETT₀ .Model.cwf   = VCwF
-  V-ETT₀ .Model.Πs    = V-Π-Structure
-  V-ETT₀ .Model.Σs    = V-Σ-Structure
-  V-ETT₀ .Model.⊥s    = V-⊥-Structure
-  V-ETT₀ .Model.Units = V-Unit-Structure
-  V-ETT₀ .Model.Bools = V-Bool-Structure
-  V-ETT₀ .Model.Nats  = V-Nat-Structure
-  V-ETT₀ .Model.Eqs _ = V-Eq-Structure
-  V-ETT₀ .Model.Ids ()
-
-  V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-ITT₀ = ETT₀→ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ V-ETT₀
-
+V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+V-ETT₀ = V-Model ett₀

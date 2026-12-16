@@ -16,7 +16,6 @@ open import Syntax.Base t
 -- Contexts have no equations, so their family need not be propositional.
 -- (The levels are fields, so that the induction below has few parameters.)
 record Motive : Typeω where
-  no-eta-equality
   field
     {ℓC ℓS ℓT ℓt} : Level
     PC : Con → Type ℓC
@@ -42,7 +41,6 @@ module _ (P : Motive) where
   open Motive P
 
   record Methods : Type (ℓ-max ℓC (ℓ-max ℓS (ℓ-max ℓT ℓt))) where
-    no-eta-equality
     field
       -- contexts
       εᴹ : PC ε

@@ -262,6 +262,28 @@ module Algebraic {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) where
              ( q⟪⟫ σ a
              ∙Tm symTm ([][]Tm q ⟨ a ⟩ (σ ⁺) ∙Tm cong[]Tm (q[⁺]Tm σ) refl ∙Tm q[⟨⟩]Tm a))
 
+    -- instantiation commutes with a weakening given as a pairing
+    ⟨⟩∘⟪⟫ : {A : Ty Γ} {A' : Ty Δ} (a : Tm Γ A) (σ : Δ ⟶ Γ)
+            (v : Tm (Δ ▹ A') (A [ σ ∘ p ]Ty)) (a' : Tm Δ A')
+          → v ≡Tm q
+          → a [ σ ]Tm ≡Tm a'
+          → ---------------------------------------
+            ⟨ a ⟩ ∘ σ ≡ ⟪ σ ∘ p , v ⟫ ∘ ⟨ a' ⟩
+    ⟨⟩∘⟪⟫ a σ v a' hv ha =
+      ⟪⟫-ext ( (⋆Assoc σ ⟨ a ⟩ p ∙ cong (_∘ σ) (p∘⟨⟩≡id a) ∙ ⋆IdR σ)
+             ∙ sym ( ⋆Assoc ⟨ a' ⟩ ⟪ σ ∘ p , v ⟫ p
+                   ∙ cong (_∘ ⟨ a' ⟩) (p⟪⟫ (σ ∘ p) v)
+                   ∙ sym (⋆Assoc ⟨ a' ⟩ p σ)
+                   ∙ cong (σ ∘_) (p∘⟨⟩≡id a')
+                   ∙ ⋆IdL σ))
+             (     [][]Tm q σ ⟨ a ⟩
+               ∙Tm cong[]Tm (q[⟨⟩]Tm a) refl
+               ∙Tm ha
+               ∙Tm symTm (     [][]Tm q ⟨ a' ⟩ ⟪ σ ∘ p , v ⟫
+                           ∙Tm cong[]Tm (q⟪⟫ (σ ∘ p) v) refl
+                           ∙Tm cong[]Tm hv refl
+                           ∙Tm q[⟨⟩]Tm a'))
+
     -- | Equality of terms over a path of contexts
 
     -- Contexts need not form a set, so the path between them is given; the

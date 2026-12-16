@@ -273,18 +273,30 @@ module _ {ℓHom : Level} where
 
 module _ {ℓ : Level} where
 
-  V-TT : TT (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-TT .TT.cwf   = VCwF
-  V-TT .TT.Πs    = V-Π-Structure
-  V-TT .TT.Σs    = V-Σ-Structure
-  V-TT .TT.⊥s    = V-⊥-Structure
-  V-TT .TT.Units = V-Unit-Structure
-  V-TT .TT.Bools = V-Bool-Structure
-  V-TT .TT.Nats  = V-Nat-Structure
-
+  -- the extensional theory: equality types, and no identity types of its own
   V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-ETT₀ .ETT₀.core = V-TT
-  V-ETT₀ .ETT₀.Eqs  = V-Eq-Structure
+  V-ETT₀ .Model.cwf   = VCwF
+  V-ETT₀ .Model.Πs    = V-Π-Structure
+  V-ETT₀ .Model.Σs    = V-Σ-Structure
+  V-ETT₀ .Model.⊥s    = V-⊥-Structure
+  V-ETT₀ .Model.Units = V-Unit-Structure
+  V-ETT₀ .Model.Bools = V-Bool-Structure
+  V-ETT₀ .Model.Nats  = V-Nat-Structure
+  V-ETT₀ .Model.Eqs _ = V-Eq-Structure
+  V-ETT₀ .Model.Ids ()
 
+  -- the intensional theory: its identity types are the equality types
   V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-  V-ITT₀ = ETT₀→ITT₀ (VCat ℓ) V-ETT₀
+  V-ITT₀ = ETT₀→ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ V-ETT₀
+
+  -- the core theory
+  V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
+  V-TT₀ .Model.cwf   = VCwF
+  V-TT₀ .Model.Πs    = V-Π-Structure
+  V-TT₀ .Model.Σs    = V-Σ-Structure
+  V-TT₀ .Model.⊥s    = V-⊥-Structure
+  V-TT₀ .Model.Units = V-Unit-Structure
+  V-TT₀ .Model.Bools = V-Bool-Structure
+  V-TT₀ .Model.Nats  = V-Nat-Structure
+  V-TT₀ .Model.Eqs ()
+  V-TT₀ .Model.Ids ()

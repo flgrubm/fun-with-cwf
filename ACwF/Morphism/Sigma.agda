@@ -1,5 +1,7 @@
 module ACwF.Morphism.Sigma where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 
 open import Cubical.Categories.Category
@@ -14,8 +16,7 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y)
-         (SX : Σ-Structure X) (SY : Σ-Structure Y) where
+         (F : CwFMorphism C D X Y) (SX : Σ-Structure X) (SY : Σ-Structure Y) where
 
   open CwFMorphism F
 
@@ -32,7 +33,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     variable
       Γ : C .ob
 
-  record Σ-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  record Σ-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
 
@@ -56,4 +57,5 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   isPropΣ-Morphism a b i .Σ-Morphism.preservesΣTy A B pB =
     Y.isSetTy _ _ _ (a .Σ-Morphism.preservesΣTy A B pB) (b .Σ-Morphism.preservesΣTy A B pB) i
   isPropΣ-Morphism a b i .Σ-Morphism.preserves-pair x y pB pb =
-    Y.isProp≡Tm _ _ (a .Σ-Morphism.preserves-pair x y pB pb) (b .Σ-Morphism.preserves-pair x y pB pb) i
+    Y.isProp≡Tm _ _ (a .Σ-Morphism.preserves-pair x y pB pb)
+                    (b .Σ-Morphism.preserves-pair x y pB pb) i

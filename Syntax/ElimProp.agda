@@ -3,6 +3,8 @@ open import ACwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.ElimProp (t : Theory) where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Path using (isProp→SquareP)
 
@@ -17,8 +19,10 @@ private
 -- A family over contexts, and families of propositions over substitutions,
 -- types and terms, which depend on the elements chosen for the contexts.
 -- Contexts have no equations, so their family need not be propositional.
-record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓ-max ℓC (ℓ-max ℓS (ℓ-max ℓT ℓt)))) where
+record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓC ⊔ ℓS ⊔ ℓT ⊔ ℓt)) where
+
   no-eta-equality
+
   field
     PC : Con → Type ℓC
     PS : PC Δ → PC Γ → Subst Δ Γ → Type ℓS
@@ -31,10 +35,10 @@ record Motive (ℓC ℓS ℓT ℓt : Level) : Type (ℓ-suc (ℓ-max ℓC (ℓ-m
 
 -- | Methods
 
--- One for each constructor that is not an equation.  The equations are
+-- One for each constructor that is not an equation. The equations are
 -- respected automatically, since the families are propositional.
 --
--- The elements for the contexts are explicit arguments everywhere.  (They
+-- The elements for the contexts are explicit arguments everywhere. (They
 -- could be inferred, but an inferred argument that mentions the functions
 -- being defined makes Agda traverse everything defined so far, and that is
 -- what made the induction below slow.)
@@ -42,8 +46,10 @@ module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
 
   open Motive P
 
-  record Methods : Type (ℓ-max ℓC (ℓ-max ℓS (ℓ-max ℓT ℓt))) where
+  record Methods : Type (ℓC ⊔ ℓS ⊔ ℓT ⊔ ℓt) where
+
     no-eta-equality
+
     field
       -- contexts
       εᴹ : PC ε
@@ -264,7 +270,7 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
 
   -- Agda checks these four one at a time, so the cases whose statements only
   -- make sense once a later one computes are given by helpers that are
-  -- defined at the end.  The four are only ever called on arguments of the
+  -- defined at the end. The four are only ever called on arguments of the
   -- case at hand, which is what the termination checker needs to see.
   private
     ⁺H : (A : Ty Γ) (σ : Subst Δ Γ) → PS (elimC (Δ ▹ A [ σ ]Ty)) (elimC (Γ ▹ A)) (_⁺ {A = A} σ)
@@ -311,7 +317,8 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                    {d' : Tm Δ (P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)}
                    (ed : P [ reflSub a ]Ty [ σ ]Ty ≡ P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm) ]Ty)
                    (pd : PathP (λ i → Tm Δ (ed i)) (d [ σ ]Tm) d')
-                 → PathP (λ i → Pt (elimC (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm))) (Id-elim[]Tm a P d σ ed pd i))
+                 → PathP (λ i → Pt (elimC (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm)))
+                                   (Id-elim[]Tm a P d σ ed pd i))
                          (elimt (Id-elim a P d [ σ ⁺Id ]Tm))
                          (elimt (Id-elim (a [ σ ]Tm) (P [ σ ⁺Id ]Ty) d'))
     Eq[]TyH : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
@@ -357,7 +364,8 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                     (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
                     {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
                     (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
-                    (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i)) (As [ (σ ⁺Nat) ⁺ ]Tm) As')
+                    (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
+                                (As [ (σ ⁺Nat) ⁺ ]Tm) As')
                   → PathP (λ i → Pt (elimC (Δ ▹ NatTy)) (Nat-elim[]Tm A Az As σ ez pz es ps i))
                           (elimt (Nat-elim A Az As [ σ ⁺Nat ]Tm))
                           (elimt (Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'))
@@ -455,7 +463,8 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
           ([]Tmᴹ (elimC Γ) (elimC Γ) (elimt a) (idᴹ (elimC Γ))) (elimt a) i
   elimt ([][]Tm {Γ = Γ} {Θ = Θ} {Δ = Δ} a σ' σ i) =
     patht (elimC Θ) ([][]Tm a σ' σ)
-          ([]Tmᴹ (elimC Θ) (elimC Γ) (elimt a) (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
+          ([]Tmᴹ (elimC Θ) (elimC Γ) (elimt a)
+                 (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
           ([]Tmᴹ (elimC Θ) (elimC Δ) ([]Tmᴹ (elimC Δ) (elimC Γ) (elimt a) (elimS σ)) (elimS σ')) i
   elimt (isSetTm {Γ = Γ} a b e e' i j) =
     isProp→SquareP {B = λ i j → Pt (elimC Γ) (isSetTm a b e e' i j)}
@@ -614,9 +623,11 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
 
   ∘⁺H {Γ = Γ} {Θ = Θ} {Δ = Δ} {A = A} σ' σ =
     let Aσ = []Tyᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ) in
-    pathSᴰ (λ i → ▹ᴹ (elimC Θ) ([][]TyP (elimC Θ) (elimC Δ) (elimC Γ) (elimT A) (elimS σ') (elimS σ) i))
+    pathSᴰ (λ i → ▹ᴹ (elimC Θ)
+                     ([][]TyP (elimC Θ) (elimC Δ) (elimC Γ) (elimT A) (elimS σ') (elimS σ) i))
            (▹ᴹ (elimC Γ) (elimT A)) (∘⁺ σ' σ)
-           (⁺ᴹ (elimC Θ) (elimC Γ) (elimT A) (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
+           (⁺ᴹ (elimC Θ) (elimC Γ) (elimT A)
+               (∘ᴹ (elimC Θ) (elimC Δ) (elimC Γ) (elimS σ) (elimS σ')))
            (∘ᴹ (▹ᴹ (elimC Θ) ([]Tyᴹ (elimC Θ) (elimC Δ) Aσ (elimS σ'))) (▹ᴹ (elimC Δ) Aσ)
                (▹ᴹ (elimC Γ) (elimT A))
                (⁺ᴹ (elimC Δ) (elimC Γ) (elimT A) (elimS σ))

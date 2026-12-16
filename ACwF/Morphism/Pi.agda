@@ -1,5 +1,7 @@
 module ACwF.Morphism.Pi where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 
 open import Cubical.Categories.Category
@@ -14,8 +16,7 @@ open Functor
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
-         (F : CwFMorphism C D X Y)
-         (SX : Π-Structure X) (SY : Π-Structure Y) where
+         (F : CwFMorphism C D X Y) (SX : Π-Structure X) (SY : Π-Structure Y) where
 
   open CwFMorphism F
 
@@ -32,10 +33,10 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
     variable
       Γ : C .ob
 
-  -- A morphism of CwFs preserves Π-types.  A type over `Γ ▹ A` and its image
+  -- A morphism of CwFs preserves Π-types. A type over `Γ ▹ A` and its image
   -- live in contexts that are only equal along `preserves▹`, so they are
   -- related by a path over it.
-  record Π-Morphism : Type (ℓ-max ℓOb (ℓ-max ℓHom (ℓ-max ℓTy (ℓ-max ℓTm (ℓ-max ℓOb' (ℓ-max ℓHom' (ℓ-max ℓTy' ℓTm'))))))) where
+  record Π-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
 

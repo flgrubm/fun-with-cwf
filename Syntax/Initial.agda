@@ -3,14 +3,16 @@ open import ACwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.Initial (t : Theory) where
 
+open import Agda.Primitive using (_⊔_)
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.GroupoidLaws using (rUnit)
 
-open import Cubical.Data.Sigma
-
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor
+
+open import Cubical.Data.Sigma
 
 open import ACwF.Base
 open import ACwF.Unit
@@ -32,6 +34,7 @@ open import ACwF.Morphism.Models
 open import ACwF.Morphism.Unit
 open import ACwF.Morphism.Pi
 open import ACwF.Morphism.Sigma
+
 open import Syntax.Base t
 open import Syntax.Syn t
 open import Syntax.Recursor t
@@ -88,7 +91,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
 
   -- That `F` and the interpretation agree is a path for contexts, and for
   -- everything else a path over the paths of the contexts involved (`TyR`,
-  -- `SubR`, `TmR`).  The statements are over arbitrary such paths and
+  -- `SubR`, `TmR`). The statements are over arbitrary such paths and
   -- arbitrary targets (given explicitly, each followed by its path), so the
   -- cases of the induction can be proved one at a time, by path induction:
   -- over the constant path each case is a law of `F`.
@@ -101,7 +104,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   -- (for terms the path between the types is part of the statement, and
   -- immaterial)
   TmR : (Γᴾ : F₀ Γ ≡ G) {A : Ty Γ} (a : Tm Γ A) {AM : M.Ty G} (aM : M.Tm G AM)
-      → Type (ℓ-max ℓTy ℓTm)
+      → Type (ℓTy ⊔ ℓTm)
   TmR Γᴾ a aM = F.tmMorph a M.≡Tm[ Γᴾ ] aM
 
   -- context extension
@@ -144,7 +147,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
             {A : Ty Γ} {a : Tm Γ A} {AM : M.Ty G} {aM : M.Tm G AM}
           → TmR Γᴾ a aM → SubR Δᴾ Γᴾ σ σM → TmR Δᴾ (a [ σ ]Tm) (aM M.[ σM ]Tm)
     []TmR {σ = σ} {a = a} (S , h) σᴾ =
-      (F.preserves[]Ty σ , F.preserves[]Tm σ) M.◁Tm ((λ i → S i M.[ σᴾ i ]Ty) , (λ i → h i M.[ σᴾ i ]Tm))
+      (F.preserves[]Ty σ , F.preserves[]Tm σ)
+      M.◁Tm ((λ i → S i M.[ σᴾ i ]Ty) , (λ i → h i M.[ σᴾ i ]Tm))
 
     pR : (A : Ty Γ) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
        → SubR (▹R Γᴾ Aᴾ) Γᴾ p M.p
@@ -229,7 +233,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     falseR : (G : C.ob) (Γᴾ : F₀ Γ ≡ G) → TmR Γᴾ Bfalse MB.Bfalse
     falseR = J> FB.preserves-Bfalse
 
-    Bool-elimR : (A : Ty (Γ ▹ BoolTy)) (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
+    Bool-elimR : (A : Ty (Γ ▹ BoolTy)) (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty))
+                 (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
                  (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (Tᴾ : TyR Γᴾ BoolTy MB.BoolTy)
                  (AM : M.Ty (G M.▹ MB.BoolTy)) → TyR (▹R Γᴾ Tᴾ) A AM
                → (tM : M.Tm G (AM M.[ M.⟨ MB.Btrue ⟩ ]Ty)) → TmR Γᴾ t tM
@@ -397,7 +402,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
       reflIdR {Γ = Γ} {A} a = J> J> λ aM aᴾ → at aM (M.≡Tm→≡ aᴾ)
         where
           at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-             → TmR refl (reflId {w = w} a) (I.reflId aM) × TmR refl (reflId' {w = w} a) (I.reflId' aM)
+             → TmR refl (reflId {w = w} a) (I.reflId aM)
+             × TmR refl (reflId' {w = w} a) (I.reflId' aM)
           at = J> ( FId.preserves-reflId a
                   ,       M.symTm (F.tmMorph≡Tm (SI.reflId≡reflId' a))
                     M.∙Tm FId.preserves-reflId a
@@ -420,10 +426,11 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
           EM = I.IdTy (F.tyMorph A M.[ M.p ]Ty) (aF M.[ M.p ]Tm) M.q
 
           -- for any path in the place of `preserves▹ Γ A ∙ refl`
-          Goal : F₀ (Γ ▹ A) ≡ F₀ Γ M.▹ F.tyMorph A → Type (ℓ-max ℓTy ℓTm)
+          Goal : F₀ (Γ ▹ A) ≡ F₀ Γ M.▹ F.tyMorph A → Type (ℓTy ⊔ ℓTm)
           Goal c = (Eᴾ : PathP (λ i → M.Ty (c i)) (F.tyMorph (IdFrom w a)) EM)
                    (PM : M.Ty (I.IdCtx (F.tyMorph A) aF))
-                   (Pᴾ : PathP (λ i → M.Ty ((F.preserves▹ (Γ ▹ A) (IdFrom w a) ∙ (λ i → c i M.▹ Eᴾ i)) i))
+                   (Pᴾ : PathP (λ i → M.Ty ((F.preserves▹ (Γ ▹ A) (IdFrom w a)
+                                             ∙ (λ i → c i M.▹ Eᴾ i)) i))
                                (F.tyMorph P) PM)
                    (dM : M.Tm (F₀ Γ) (PM M.[ I.reflSub aF ]Ty)) → TmR refl d dM
                  → F.tmMorph (Id-elim a P d)
@@ -431,7 +438,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
                    I.Id-elim aF PM dM
 
           at : (aM : M.Tm (F₀ Γ) (F.tyMorph A)) → F.tmMorph a ≡ aM
-             → (Eᴾ : TyR (▹R refl refl) (IdFrom w a) (I.IdTy (F.tyMorph A M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q))
+             → (Eᴾ : TyR (▹R refl refl) (IdFrom w a)
+                         (I.IdTy (F.tyMorph A M.[ M.p ]Ty) (aM M.[ M.p ]Tm) M.q))
                (PM : M.Ty (I.IdCtx (F.tyMorph A) aM)) (Pᴾ : TyR (▹R (▹R refl refl) Eᴾ) P PM)
                (dM : M.Tm (F₀ Γ) (PM M.[ I.reflSub aM ]Ty)) → TmR refl d dM
              → TmR (▹R (▹R refl refl) Eᴾ) (Id-elim a P d) (I.Id-elim aM PM dM)
@@ -448,7 +456,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
     ⟦_⟧T' = ⟦_⟧T N
     ⟦_⟧t' = ⟦_⟧t N
 
-  motive : Motive ℓOb ℓHom ℓTy (ℓ-max ℓTy ℓTm)
+  motive : Motive ℓOb ℓHom ℓTy (ℓTy ⊔ ℓTm)
   motive .Motive.PC       Γ       = F₀ Γ ≡ ⟦ Γ ⟧C'
   motive .Motive.PS       Δᴾ Γᴾ σ = SubR Δᴾ Γᴾ σ ⟦ σ ⟧S'
   motive .Motive.PT       Γᴾ A    = TyR Γᴾ A ⟦ A ⟧T'
@@ -520,7 +528,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
 
   -- A path of morphisms of CwFs is determined by its action on contexts,
   -- substitutions, types and terms, and by the two paths for the empty
-  -- context and for context extension.  (Opaque, so that its end points are
+  -- context and for context extension. (Opaque, so that its end points are
   -- read off its type and not computed.)
   opaque
     unique : F ≡ ⟦⟧-morphism N

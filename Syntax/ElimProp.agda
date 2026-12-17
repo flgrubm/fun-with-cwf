@@ -14,7 +14,7 @@
 -- Motive and methods are records so that a proof by induction (see Initial)
 -- can give each case as a separate named clause.
 --
-open import ACwF.Models using (Theory; HasId; HasEq)
+open import CwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.ElimProp (t : Theory) where
 

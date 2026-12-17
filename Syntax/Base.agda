@@ -1,5 +1,5 @@
 -- The syntax of type theory, as a QIIT for the theory t
-open import ACwF.Models using (Theory; HasId; HasEq)
+open import CwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.Base (t : Theory) where
 

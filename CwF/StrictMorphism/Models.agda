@@ -8,6 +8,7 @@ open import Cubical.Foundations.HLevels
 
 open import Cubical.Categories.Category
 
+open import CwF.Base
 open import CwF.Models
 open import CwF.StrictMorphism.Base
 open import CwF.StrictMorphism.Pi
@@ -18,6 +19,33 @@ open import CwF.StrictMorphism.Bool
 open import CwF.StrictMorphism.Nat
 open import CwF.StrictMorphism.Eq
 open import CwF.StrictMorphism.Id
+
+module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+         {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'} where
+
+  -- What it is for a morphism of CwFs to preserve a type former
+  Morphism : (f : Former) (F : CwFMorphism C D X Y) → Structure f X → Structure f Y
+           → Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm')
+  Morphism Π-types   = Π-Morphism
+  Morphism Σ-types   = Σ-Morphism
+  Morphism ⊥-type    = ⊥-Morphism
+  Morphism Unit-type = Unit-Morphism
+  Morphism Bool-type = Bool-Morphism
+  Morphism Nat-type  = Nat-Morphism
+  Morphism Eq-types  = Eq-Morphism
+  Morphism Id-types  = Id-Morphism
+
+  -- ... which is a property
+  isPropMorphism : (f : Former) (F : CwFMorphism C D X Y) (SX : Structure f X) (SY : Structure f Y)
+                 → isProp (Morphism f F SX SY)
+  isPropMorphism Π-types   = isPropΠ-Morphism
+  isPropMorphism Σ-types   = isPropΣ-Morphism
+  isPropMorphism ⊥-type    = isProp⊥-Morphism
+  isPropMorphism Unit-type = isPropUnit-Morphism
+  isPropMorphism Bool-type = isPropBool-Morphism
+  isPropMorphism Nat-type  = isPropNat-Morphism
+  isPropMorphism Eq-types  = isPropEq-Morphism
+  isPropMorphism Id-types  = isPropId-Morphism
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
@@ -31,41 +59,25 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
       module N = Model N
 
     field
-      cwfMor  : CwFMorphism C D M.cwf N.cwf
-      Πmor    : Π-Morphism cwfMor M.Πs N.Πs
-      Σmor    : Σ-Morphism cwfMor M.Σs N.Σs
-      ⊥mor    : ⊥-Morphism cwfMor M.⊥s N.⊥s
-      Unitmor : Unit-Morphism cwfMor M.Units N.Units
-      Boolmor : Bool-Morphism cwfMor M.Bools N.Bools
-      Natmor  : Nat-Morphism cwfMor M.Nats N.Nats
-      Eqmor   : (w : HasEq t) → Eq-Morphism cwfMor (M.Eqs w) (N.Eqs w)
-      Idmor   : (w : HasId t) → Id-Morphism cwfMor (M.Ids w) (N.Ids w)
+      cwfMor : CwFMorphism C D M.cwf N.cwf
+      mor    : (f : Former) (w : Has t f) → Morphism f cwfMor (M.str f w) (N.str f w)
+
+    Πmor    = mor Π-types
+    Σmor    = mor Σ-types
+    ⊥mor    = mor ⊥-type
+    Unitmor = mor Unit-type
+    Boolmor = mor Bool-type
+    Natmor  = mor Nat-type
+    Eqmor   = mor Eq-types
+    Idmor   = mor Id-types
 
   open Model-Morphism
 
   -- Two of them are equal as soon as their morphisms of CwFs are:
   -- preserving a type former is a property
   Model-Morphism≡ : {t : Theory} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
-                    {f g : Model-Morphism t M N} → f .cwfMor ≡ g .cwfMor → f ≡ g
-  Model-Morphism≡ {M = M} {N} {f} {g} c = path
-    where
-      module M = Model M
-      module N = Model N
-
-      path : f ≡ g
-      path i .cwfMor  = c i
-      path i .Πmor    = isProp→PathP (λ i → isPropΠ-Morphism (c i) M.Πs N.Πs) (f .Πmor) (g .Πmor) i
-      path i .Σmor    = isProp→PathP (λ i → isPropΣ-Morphism (c i) M.Σs N.Σs) (f .Σmor) (g .Σmor) i
-      path i .⊥mor    = isProp→PathP (λ i → isProp⊥-Morphism (c i) M.⊥s N.⊥s) (f .⊥mor) (g .⊥mor) i
-      path i .Unitmor =
-        isProp→PathP (λ i → isPropUnit-Morphism (c i) M.Units N.Units) (f .Unitmor) (g .Unitmor) i
-      path i .Boolmor =
-        isProp→PathP (λ i → isPropBool-Morphism (c i) M.Bools N.Bools) (f .Boolmor) (g .Boolmor) i
-      path i .Natmor  =
-        isProp→PathP (λ i → isPropNat-Morphism (c i) M.Nats N.Nats) (f .Natmor) (g .Natmor) i
-      path i .Eqmor   =
-        isProp→PathP (λ i → isPropΠ λ w → isPropEq-Morphism (c i) (M.Eqs w) (N.Eqs w))
-                     (f .Eqmor) (g .Eqmor) i
-      path i .Idmor   =
-        isProp→PathP (λ i → isPropΠ λ w → isPropId-Morphism (c i) (M.Ids w) (N.Ids w))
-                     (f .Idmor) (g .Idmor) i
+                    {F G : Model-Morphism t M N} → F .cwfMor ≡ G .cwfMor → F ≡ G
+  Model-Morphism≡ c i .cwfMor = c i
+  Model-Morphism≡ {M = M} {N} {F} {G} c i .mor f w =
+    isProp→PathP (λ i → isPropMorphism f (c i) (M .Model.str f w) (N .Model.str f w))
+                 (F .mor f w) (G .mor f w) i

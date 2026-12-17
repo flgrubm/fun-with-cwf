@@ -78,8 +78,9 @@ VCwF .CwF.q[⟨⟩]Tm a          = refl , refl
 VCwF .CwF.⟪_,_⟫ σ a x        = σ x , a x
 VCwF .CwF.⟪⟫≡⁺∘⟨⟩ σ a        = refl
 
--- the operations and derived laws of VCwF, at any level
-open module VCwFOps {ℓ : Level} = CwF (VCwF {ℓ})
+private
+  -- the operations and derived laws of VCwF, at any level
+  open module VCwFOps {ℓ : Level} = CwF (VCwF {ℓ})
 
 V-Σ-Structure : Σ-Structure (VCwF {ℓ})
 V-Σ-Structure .ΣTy A B x          = Σ⁰ (A x) (λ y → B (x , y))
@@ -146,7 +147,7 @@ private
   V-Nat-elim[] : ∀ {Γ Δ : V {ℓ}} A Az As (σ : El Δ → El Γ)
                  {Az' : Tm Δ (λ x → A (σ x , lift zero))} (pz : (λ x → Az (σ x)) ≡ Az')
                  {As' : Tm (Δ ▹ (λ _ → ℕ⁰) ▹ (λ (x , n) → A (σ x , n)))
-                 (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
+                           (λ ((x , lift n) , _) → A (σ x , lift (suc n)))}
                  (ps : (λ ((x , n) , a) → As ((σ x , n) , a)) ≡ As')
                  (s : El (Σ⁰ Δ (λ _ → ℕ⁰)))
                → V-Nat-elim {Γ = Γ} A Az As (σ (s .fst) , s .snd) ≡ V-Nat-elim (λ (x , n) → A (σ x , n)) Az' As' s

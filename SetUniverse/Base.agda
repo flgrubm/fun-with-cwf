@@ -139,6 +139,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   -- it a universe is closure under the type formers, `hasUniverseΠ` and
   -- `hasUniverseΣ` below (cf. Angiuli–Gratzer, Structure 6.4.17).
   record hasUniverse : Type (ℓ-max ℓU ℓEl) where
+    no-eta-equality
+
     field
       Univ   : U
       decode : El Univ → U
@@ -148,6 +150,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
     -- the internal universe is closed under Π
     record hasUniverseΠ (P : hasΠ) : Type (ℓ-max ℓU ℓEl) where
+      no-eta-equality
+
       open hasΠ P
       field
         piU        : (c : El Univ) → (El (decode c) → El Univ) → El Univ
@@ -156,6 +160,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
 
     -- the internal universe is closed under Σ
     record hasUniverseΣ (S : hasΣ) : Type (ℓ-max ℓU ℓEl) where
+      no-eta-equality
+
       open hasΣ S
       field
         sigU        : (c : El Univ) → (El (decode c) → El Univ) → El Univ

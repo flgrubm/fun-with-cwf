@@ -181,12 +181,3 @@ V-Model t .Model.Bools = V-Bool-Structure
 V-Model t .Model.Nats  = V-Nat-Structure
 V-Model t .Model.Eqs _ = V-Eq-Structure
 V-Model t .Model.Ids _ = V-Id-Structure
-
-V-TT₀ : TT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-V-TT₀ = V-Model tt₀
-
-V-ITT₀ : ITT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-V-ITT₀ = V-Model itt₀
-
-V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
-V-ETT₀ = V-Model ett₀

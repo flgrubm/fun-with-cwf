@@ -24,6 +24,7 @@ open import ACwF.Nat
 open import ACwF.Unit
 open import ACwF.Bool
 open import ACwF.Empty
+open import ACwF.Quotient
 open import ACwF.Models
 
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El ; isSetEl⁰ to isSetEl)
@@ -34,6 +35,8 @@ open import Cubical.Data.IterativeSets.Identity
 open import Cubical.Data.IterativeSets.Nat
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
+open import Cubical.Data.IterativeSets.Quotient
+open import Cubical.HITs.SetQuotients as SQ using ([_] ; eq/)
 
 open import Utils.VCat -- TODO: upstream?
 
@@ -190,3 +193,64 @@ V-ITT₀ = V-Model itt₀
 
 V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
 V-ETT₀ = V-Model ett₀
+
+open Quot-Structure
+
+-- Quotients of families are pointwise `_/⁰_`, which decodes to the set
+-- quotient on the nose; elimination is set-quotient elimination in the fibre.
+private
+  V-QTy : {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+        → -------------------------------------------------
+          Ty Γ
+  V-QTy A R x = A x /⁰ (λ a b → El (R ((x , a) , b)))
+
+  -- codes form a set, so a dependent path in `El` can be moved onto any
+  -- other path of codes with the same endpoints
+  reElV : {X Y : V {ℓ}} {p q : X ≡ Y} {x : El X} {y : El Y}
+        → PathP (λ i → El (p i)) x y → PathP (λ i → El (q i)) x y
+  reElV {p = p} {q} {x} {y} = subst (λ r → PathP (λ i → El (r i)) x y) (isSetV⁰ _ _ p q)
+
+  -- the projections of a related pair to its first and second variable
+  V-fst V-snd : {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) → El (Γ ▹ A ▹ A [ p ]Ty ▹ R) → El (Γ ▹ A)
+  V-fst _ _ (((x , a) , _) , _) = x , a
+  V-snd _ _ (((x , _) , b) , _) = x , b
+
+  module _ {Γ : V {ℓ}} (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ V-QTy A R))
+           (m : Tm (Γ ▹ A) (P [ ⟪ p , (λ (x , a) → [ a ]) ⟫ ]Ty)) where
+
+    -- `m` respects `R` pointwise: its values at related elements lie over `eq/`
+    V-respects : (r : m [ V-fst A R ]Tm ≡Tm m [ V-snd A R ]Tm)
+                 (x : El Γ) (a b : El (A x)) (rel : El (R ((x , a) , b)))
+               → PathP (λ i → El (P (x , eq/ a b rel i))) (m (x , a)) (m (x , b))
+    V-respects (e , h) x a b rel =
+      reElV {p = λ i → e i (((x , a) , b) , rel)} {q = λ i → P (x , eq/ a b rel i)}
+            (λ i → h i (((x , a) , b) , rel))
+
+    V-elim : (r : m [ V-fst A R ]Tm ≡Tm m [ V-snd A R ]Tm)
+           → -------------------------------------------------------------------------------
+             Tm (Γ ▹ V-QTy A R) P
+    V-elim r (x , u) = SQ.elim (λ u → isSetEl (P (x , u))) (λ a → m (x , a)) (V-respects r x) u
+
+V-Quot-Structure : Quot-Structure (VCwF {ℓ})
+V-Quot-Structure .QTy                       = V-QTy
+V-Quot-Structure .q² _                      = q
+V-Quot-Structure .q²≡q _                    = reflTm
+V-Quot-Structure .Q[]Ty _ _ _               = refl
+V-Quot-Structure .Qclass a x                = [ a x ]
+V-Quot-Structure .Qclass[]Tm _ _            = reflTm
+V-Quot-Structure .qQ _                      = q
+V-Quot-Structure .qQ≡q _                    = reflTm
+V-Quot-Structure .qClass _ _ z            = [ snd z ]
+V-Quot-Structure .qClass≡ _ _               = reflTm
+V-Quot-Structure .Qsound _ _                = refl , funExt λ (((x , a) , b) , rel) → eq/ a b rel
+V-Quot-Structure .Quot-elim                 = V-elim
+V-Quot-Structure .Quot-elimβ _ _ _ _ _      = refl
+V-Quot-Structure .Quot-elim[]Tm A R P m r σ {m'} pm r' =
+  funExt λ (δ , u) →
+    SQ.elimProp {P = λ u → V-elim A R P m r (σ δ , u) ≡ V-elim A' R' P' m' r' (δ , u)}
+                (λ u → isSetEl (P (σ δ , u)) _ _)
+                (λ a → funExt⁻ (≡Tm→≡ pm) (δ , a)) u
+  where
+    A' = λ δ → A (σ δ)
+    R' = λ (((δ , a) , b)) → R ((σ δ , a) , b)
+    P' = λ (δ , u) → P (σ δ , u)

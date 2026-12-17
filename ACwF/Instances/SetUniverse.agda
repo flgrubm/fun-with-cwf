@@ -1,3 +1,4 @@
+{-# OPTIONS --lossy-unification #-}
 module ACwF.Instances.SetUniverse where
 
 open import Cubical.Foundations.Prelude
@@ -25,9 +26,11 @@ open import ACwF.Unit
 open import ACwF.Empty
 open import ACwF.Nat
 open import ACwF.Bool
+open import ACwF.Quotient
 
 open import SetUniverse.Base
 open import SetUniverse.Properties
+open import Utils.SetUniverseQuotient
 
 open import Agda.Builtin.Unit
 
@@ -446,3 +449,141 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
     U-Bool-Structure .Bool-Structure.Bool-elim[]Tm A tf σ {tf'} (et , pt) (ef , pf) =
       funExt (elimB[] A (tf .fst) (tf .snd) σ (tf' .fst) (tf' .snd)
                       (λ δ i → et i δ) (λ δ i → pt i δ) (λ δ i → ef i δ) (λ δ i → pf i δ))
+
+  -- Quotients, fibrewise: `QTy A R x` is the code for the quotient of `A x`
+  -- by `R` at `x`.  The variables over `x` are re-paired into an element of
+  -- `Γ ▹ A ▹ A [ p ]Ty` by `pair²` (Utils.SetUniverseQuotient), and `σ ⁺²` is
+  -- `sub²`, so that the relation of a substituted quotient is `R` at a
+  -- re-paired triple.
+  module U-Quot (hasQuotientSU : hasQuotient SU) where
+    open hasQuotient hasQuotientSU
+    open Algebraic
+    open CwF UCwF
+    open Fibrewise SU hasΣSU
+
+    private variable
+      Γ Δ : U
+
+    _∘U_ = Category._∘_ (UCat SU)
+
+    private
+      module QF {Γ : U} {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) = QuotRel hasQuotientSU A R
+
+      -- the relations of `QTy A R [ σ ]Ty` and `QTy (A [ σ ]Ty) (R [ σ ⁺² ]Ty)` agree
+      module N {Γ Δ : U} {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ) =
+        QuotNat hasQuotientSU σ A (λ x a b → R (pair² A (x , a , b)))
+                (λ y a b → R (sub² A σ (pair² (λ z → A (σ z)) (y , a , b))))
+                (λ y a b → funExt⁻ (funExt⁻ (relSub² A σ R y) a) b)
+
+    U-QTy : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+          → -------------------------------------------
+            Ty Γ
+    U-QTy A R = QF.Q R
+
+    -- the third component of `σ ⁺²`: that of the triple, moved along the β-law of the inner pair
+    U-q² : {A : Ty Γ} (σ : El Δ → El Γ)
+         → ----------------------------------------------------------------------
+           Tm (Δ ▹ A [ σ ]Ty ▹ A [ σ ]Ty [ p ]Ty) (A [ p ]Ty [ _⁺ {A = A} σ ∘U p ]Ty)
+    U-q² {A = A} σ w =
+      subst (λ y → El (A y)) (sym (fstPairSigma (σ (fstSigma (fstSigma w))) (sndSigma (fstSigma w)))) (sndSigma w)
+
+    U-q²≡q : {A : Ty Γ} (σ : El Δ → El Γ)
+           → ------------------------
+             U-q² {A = A} σ ≡Tm q
+    U-q²≡q {A = A} σ =
+      (funExt λ w → cong A (fstPairSigma (σ (fstSigma (fstSigma w))) (sndSigma (fstSigma w)))) ,
+      λ i w → symP (subst-filler (λ y → El (A y)) (sym (fstPairSigma (σ (fstSigma (fstSigma w))) (sndSigma (fstSigma w)))) (sndSigma w)) i
+
+    -- the relations agree at each pair of elements (`relSub²`)
+    U-Q[]Ty : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ)
+            → -------------------------------------------------------------
+              U-QTy A R [ σ ]Ty ≡ U-QTy (A [ σ ]Ty) (R [ sub² A σ ]Ty)
+    U-Q[]Ty A R σ = funExt (N.Qeq {A = A} R σ)
+
+    -- a class lies over `U-Q[]Ty`
+    U-Qclass[]Tm : {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ) (b : Tm Δ (A [ σ ]Ty))
+                 → ---------------------------------------------------------------------------
+                   PathP (λ i → Tm Δ (U-Q[]Ty A R σ i))
+                         (λ x → classQuot {R = λ a' b → R (pair² A (σ x , a' , b))} (b x))
+                         (λ x → classQuot {R = λ a' b → R (sub² A σ (pair² (λ z → A (σ z)) (x , a' , b)))} (b x))
+    U-Qclass[]Tm {A = A} R σ b i x =
+      classQuot {R = λ a' b → funExt⁻ (funExt⁻ (relSub² A σ R x) a') b i} (b x)
+
+    -- the variable of the quotient, retyped along `U-Q[]Ty`
+    U-qQ : {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ)
+         → -----------------------------------------------------------------------------
+           Tm (Δ ▹ U-QTy (A [ σ ]Ty) (R [ sub² A σ ]Ty)) (U-QTy A R [ σ ∘U p ]Ty)
+    U-qQ {A = A} R σ w = subst⁻ El (N.Qeq {A = A} R σ (fstSigma w)) (sndSigma w)
+
+    U-qQ≡q : {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ)
+           → ---------------------------------
+             U-qQ R σ ≡Tm q {A = U-QTy (A [ σ ]Ty) (R [ sub² A σ ]Ty)}
+    U-qQ≡q {A = A} R σ = (funExt λ w → N.Qeq {A = A} R σ (fstSigma w)) ,
+                         λ i w → symP (subst-filler El (sym (N.Qeq {A = A} R σ (fstSigma w))) (sndSigma w)) i
+
+    -- the class of the variable
+    U-qClass : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+             → ---------------------------------------
+               Tm (Γ ▹ A) (U-QTy A R [ p ]Ty)
+    U-qClass A R w = classQuot (sndSigma w)
+
+    -- related variables have equal classes
+    U-Qsound : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty))
+             → ----------------------------------------------------------------------
+               U-qClass A R [ QF.fstVar R ]Tm ≡Tm U-qClass A R [ QF.sndVar R ]Tm
+    U-Qsound A R = (funExt λ z → cong (QF.Q R) (QF.sound-over R z .Over.base)) ,
+                   λ i z → QF.sound-over R z .Over.path i
+
+    -- `m` respects `R` pointwise
+    U-respects : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ U-QTy A R))
+                 (m : Tm (Γ ▹ A) (P [ ⟪ p , U-qClass A R ⟫ ]Ty))
+               → m [ QF.fstVar R ]Tm ≡Tm m [ QF.sndVar R ]Tm
+               → -------------------------------------------------------------------------
+                 QF.Respects R P m
+    U-respects A R P m (_ , h) = QF.toRespects R P m (λ z → ElPathP SU (λ i → h i z))
+
+    -- weakening into the quotient
+    U-⁺Q : {A : Ty Γ} (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (σ : El Δ → El Γ)
+         → ---------------------------------------------------------------------------
+           El (Δ ▹ U-QTy (A [ σ ]Ty) (R [ sub² A σ ]Ty)) → El (Γ ▹ U-QTy A R)
+    U-⁺Q {A = A} R σ s = pairSigma (σ (fstSigma s)) (U-qQ {A = A} R σ s)
+
+    U-Quot-elim : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ U-QTy A R))
+                  (m : Tm (Γ ▹ A) (P [ ⟪ p , U-qClass A R ⟫ ]Ty))
+                → m [ QF.fstVar R ]Tm ≡Tm m [ QF.sndVar R ]Tm
+                → -------------------------------------------------------------------------
+                  Tm (Γ ▹ U-QTy A R) P
+    U-Quot-elim A R P m r = QF.elim R P m (U-respects A R P m r)
+
+    U-Quot-elim[]Tm : (A : Ty Γ) (R : Ty (Γ ▹ A ▹ A [ p ]Ty)) (P : Ty (Γ ▹ U-QTy A R))
+                      (m : Tm (Γ ▹ A) (P [ ⟪ p , U-qClass A R ⟫ ]Ty))
+                      (r : m [ QF.fstVar R ]Tm ≡Tm m [ QF.sndVar R ]Tm)
+                      (σ : El Δ → El Γ)
+                      (m' : Tm (Δ ▹ A [ σ ]Ty)
+                               (λ w → P (U-⁺Q R σ (pairSigma (fstSigma w) (classQuot (sndSigma w))))))
+                      (pm : m [ _⁺ {A = A} σ ]Tm ≡Tm m')
+                      (r' : m' [ QF.fstVar (R [ sub² A σ ]Ty) ]Tm ≡Tm m' [ QF.sndVar (R [ sub² A σ ]Ty) ]Tm)
+                    → -----------------------------------------------------------------------
+                      (λ s → U-Quot-elim A R P m r (U-⁺Q R σ s))
+                      ≡ U-Quot-elim (A [ σ ]Ty) (R [ sub² A σ ]Ty) (λ s → P (U-⁺Q R σ s)) m' r'
+    U-Quot-elim[]Tm A R P m r σ m' pm r' =
+      funExt (N.elim-nat {A = A} R σ P m (U-respects A R P m r) m' r'' pm'')
+      where
+        r'' = U-respects (A [ σ ]Ty) (R [ sub² A σ ]Ty) (λ s → P (U-⁺Q R σ s)) m' r'
+        pm'' = λ w → overPath (sym (N.cls-nat {A = A} R σ w)) (ElPathP SU (λ i → pm .snd i w))
+
+    U-Quot-Structure : Quot-Structure UCwF
+    U-Quot-Structure .Quot-Structure.QTy A R              = U-QTy A R
+    U-Quot-Structure .Quot-Structure.q² {A = A} σ         = U-q² {A = A} σ
+    U-Quot-Structure .Quot-Structure.q²≡q {A = A} σ       = U-q²≡q {A = A} σ
+    U-Quot-Structure .Quot-Structure.Q[]Ty A R σ          = U-Q[]Ty A R σ
+    U-Quot-Structure .Quot-Structure.Qclass a x           = classQuot (a x)
+    U-Quot-Structure .Quot-Structure.Qclass[]Tm {A = A} {R = R} a σ = U-Q[]Ty A R σ , U-Qclass[]Tm {A = A} R σ (a [ σ ]Tm)
+    U-Quot-Structure .Quot-Structure.qQ {A = A} {R = R} σ   = U-qQ {A = A} R σ
+    U-Quot-Structure .Quot-Structure.qQ≡q {A = A} {R = R} σ = U-qQ≡q {A = A} R σ
+    U-Quot-Structure .Quot-Structure.qClass A R           = U-qClass A R
+    U-Quot-Structure .Quot-Structure.qClass≡ A R          = U-Q[]Ty A R (p {A = A}) , U-Qclass[]Tm {A = A} R (p {A = A}) (q {A = A})
+    U-Quot-Structure .Quot-Structure.Qsound A R           = U-Qsound A R
+    U-Quot-Structure .Quot-Structure.Quot-elim A R P m r  = QF.elim R P m (U-respects A R P m r)
+    U-Quot-Structure .Quot-Structure.Quot-elimβ A R P m r = funExt (QF.elim-β R P m (U-respects A R P m r))
+    U-Quot-Structure .Quot-Structure.Quot-elim[]Tm A R P m r σ {m'} pm r' = U-Quot-elim[]Tm A R P m r σ m' pm r'

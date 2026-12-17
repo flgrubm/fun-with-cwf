@@ -11,6 +11,7 @@ open import Cubical.Data.IterativeSets.Unit
 open import Cubical.Data.IterativeSets.Identity
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
+open import Cubical.Data.IterativeSets.Quotient
 
 open import SetUniverse.Base
 
@@ -45,3 +46,7 @@ module _ (ℓ : Level) where
   hasBoolV : hasBool SetUniverseV
   hasBoolV .hasBool.BoolU   = bool⁰
   hasBoolV .hasBool.BoolIso = invIso LiftIso
+
+  hasQuotientV : hasQuotient SetUniverseV
+  hasQuotientV .hasQuotient.Quot A R    = A /⁰ (λ a b → El⁰ (R a b))
+  hasQuotientV .hasQuotient.QuotIso _ _ = idIso

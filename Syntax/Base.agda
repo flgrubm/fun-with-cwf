@@ -1,9 +1,15 @@
 -- The syntax of type theory, as a QIIT for the theory t
-open import CwF.Models using (Theory; HasId; HasEq)
+open import CwF.Models using (Theory; Has; Former)
 
 module Syntax.Base (t : Theory) where
 
 open import Cubical.Foundations.Prelude
+
+open Former
+
+-- The theory has the type former f
+has : Former → Type
+has = Has t
 
 infixl 30 _▹_
 infixr 9  _∘_
@@ -90,32 +96,32 @@ data Ty where
           → A [ σ ∘ σ' ]Ty ≡ A [ σ ]Ty [ σ' ]Ty
   isSetTy : isSet (Ty Γ)
   -- Π-types
-  ΠTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
-  Π[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-        → ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
+  ΠTy   : has Π-types → (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
+  Π[]Ty : (w : has Π-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+        → ΠTy w A B [ σ ]Ty ≡ ΠTy w (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
   -- Σ-types
-  ΣTy   : (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
-  Σ[]Ty : (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
-        → ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
+  ΣTy   : has Σ-types → (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
+  Σ[]Ty : (w : has Σ-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+        → ΣTy w A B [ σ ]Ty ≡ ΣTy w (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
   -- the empty type
-  ⊥Ty   : Ty Γ
-  ⊥[]Ty : (σ : Subst Δ Γ) → ⊥Ty [ σ ]Ty ≡ ⊥Ty
+  ⊥Ty   : has ⊥-type → Ty Γ
+  ⊥[]Ty : (w : has ⊥-type) (σ : Subst Δ Γ) → ⊥Ty w [ σ ]Ty ≡ ⊥Ty w
   -- the unit type
-  UnitTy   : Ty Γ
-  Unit[]Ty : (σ : Subst Δ Γ) → UnitTy [ σ ]Ty ≡ UnitTy
+  UnitTy   : has Unit-type → Ty Γ
+  Unit[]Ty : (w : has Unit-type) (σ : Subst Δ Γ) → UnitTy w [ σ ]Ty ≡ UnitTy w
   -- the booleans
-  BoolTy   : Ty Γ
-  Bool[]Ty : (σ : Subst Δ Γ) → BoolTy [ σ ]Ty ≡ BoolTy
+  BoolTy   : has Bool-type → Ty Γ
+  Bool[]Ty : (w : has Bool-type) (σ : Subst Δ Γ) → BoolTy w [ σ ]Ty ≡ BoolTy w
   -- the natural numbers
-  NatTy   : Ty Γ
-  Nat[]Ty : (σ : Subst Δ Γ) → NatTy [ σ ]Ty ≡ NatTy
-  -- equality types, in the theories that have them
-  EqTy   : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
-  Eq[]Ty : (w : HasEq t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
+  NatTy   : has Nat-type → Ty Γ
+  Nat[]Ty : (w : has Nat-type) (σ : Subst Δ Γ) → NatTy w [ σ ]Ty ≡ NatTy w
+  -- equality types
+  EqTy   : has Eq-types → (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
+  Eq[]Ty : (w : has Eq-types) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
          → EqTy w A a b [ σ ]Ty ≡ EqTy w (A [ σ ]Ty') (a [ σ ]Tm') (b [ σ ]Tm')
-  -- identity types, in the theories that have them
-  IdTy   : (w : HasId t) (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
-  Id[]Ty : (w : HasId t) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
+  -- identity types
+  IdTy   : has Id-types → (A : Ty Γ) (a b : Tm Γ A) → Ty Γ
+  Id[]Ty : (w : has Id-types) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
          → IdTy w A a b [ σ ]Ty ≡ IdTy w (A [ σ ]Ty') (a [ σ ]Tm') (b [ σ ]Tm')
 
 
@@ -132,24 +138,24 @@ _[_]Ty' = _[_]Ty
 infix 30 _⁺⊥ _⁺Bool _⁺Nat _⁺Id
 
 -- weakening into a context extended by the empty, bool or nat
-_⁺⊥    : (σ : Subst Δ Γ) → Subst (Δ ▹ ⊥Ty) (Γ ▹ ⊥Ty)
-_⁺Bool : (σ : Subst Δ Γ) → Subst (Δ ▹ BoolTy) (Γ ▹ BoolTy)
-_⁺Nat  : (σ : Subst Δ Γ) → Subst (Δ ▹ NatTy) (Γ ▹ NatTy)
+_⁺⊥    : {w : has ⊥-type} (σ : Subst Δ Γ) → Subst (Δ ▹ ⊥Ty w) (Γ ▹ ⊥Ty w)
+_⁺Bool : {w : has Bool-type} (σ : Subst Δ Γ) → Subst (Δ ▹ BoolTy w) (Γ ▹ BoolTy w)
+_⁺Nat  : {w : has Nat-type} (σ : Subst Δ Γ) → Subst (Δ ▹ NatTy w) (Γ ▹ NatTy w)
 
 -- the substitution (γ , n) ↦ (γ , suc n), and (γ , n , a) ↦ (γ , suc n)
-suc⁺ : Subst (Γ ▹ NatTy) (Γ ▹ NatTy)
-sucσ : {A : Ty (Γ ▹ NatTy)} → Subst (Γ ▹ NatTy ▹ A) (Γ ▹ NatTy)
+suc⁺ : {w : has Nat-type} → Subst (Γ ▹ NatTy w) (Γ ▹ NatTy w)
+sucσ : {w : has Nat-type} {A : Ty (Γ ▹ NatTy w)} → Subst (Γ ▹ NatTy w ▹ A) (Γ ▹ NatTy w)
 
 -- the type of paths from a to the last variable and the context of the motive of the eliminator of identity types
-IdFrom : (w : HasId t) {A : Ty Γ} (a : Tm Γ A) → Ty (Γ ▹ A)
+IdFrom : (w : has Id-types) {A : Ty Γ} (a : Tm Γ A) → Ty (Γ ▹ A)
 IdFrom w {A} a = IdTy w (A [ p ]Ty) (a [ p ]Tm') q'
 
-IdCtx : (w : HasId t) (A : Ty Γ) (a : Tm Γ A) → Con
+IdCtx : (w : has Id-types) (A : Ty Γ) (a : Tm Γ A) → Con
 IdCtx {Γ} w A a = Γ ▹ A ▹ IdFrom w a
 
 -- the substitution γ ↦ (γ , a , refl) and weakening into IdCtx
-reflSub : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) → Subst Γ (IdCtx w A a)
-_⁺Id    : {w : HasId t} {A : Ty Γ} {a : Tm Γ A} (σ : Subst Δ Γ)
+reflSub : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A) → Subst Γ (IdCtx w A a)
+_⁺Id    : {w : has Id-types} {A : Ty Γ} {a : Tm Γ A} (σ : Subst Δ Γ)
         → Subst (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm')) (IdCtx w A a)
 
 -- | Terms
@@ -170,65 +176,66 @@ data Tm where
             (e : A [ p ]Ty [ ⟨ a ⟩ ]Ty ≡ A)
           → PathP (λ i → Tm Γ (e i)) (q [ ⟨ a ⟩ ]Tm) a
   -- Π-types
-  lam : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → Tm Γ (ΠTy A B)
-  app : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → Tm (Γ ▹ A) B
-  Πβ  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → app (lam f) ≡ f
-  Πη  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy A B)) → lam (app F) ≡ F
-  lam[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
-            (e : ΠTy A B [ σ ]Ty ≡ ΠTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+  lam : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → Tm Γ (ΠTy w A B)
+  app : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy w A B)) → Tm (Γ ▹ A) B
+  Πβ  : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) → app (lam {w = w} f) ≡ f
+  Πη  : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (ΠTy w A B)) → lam (app F) ≡ F
+  lam[]Tm : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
+            (e : ΠTy w A B [ σ ]Ty ≡ ΠTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
           → PathP (λ i → Tm Δ (e i)) (lam f [ σ ]Tm) (lam (f [ σ ⁺ ]Tm))
   -- Σ-types
-  pair : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → Tm Γ (ΣTy A B)
-  π₁   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ A
-  π₂   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B)) → Tm Γ (B [ ⟨ π₁ t ⟩ ]Ty)
-  Σβ₁  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → π₁ (pair a b) ≡ a
-  Σβ₂  : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
-       → PathP (λ i → Tm Γ (B [ ⟨ Σβ₁ a b i ⟩ ]Ty)) (π₂ (pair a b)) b
-  Ση   : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy A B))
+  pair : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → Tm Γ (ΣTy w A B)
+  π₁   : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy w A B)) → Tm Γ A
+  π₂   : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy w A B))
+       → Tm Γ (B [ ⟨ π₁ t ⟩ ]Ty)
+  Σβ₁  : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → π₁ (pair {w = w} a b) ≡ a
+  Σβ₂  : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+       → PathP (λ i → Tm Γ (B [ ⟨ Σβ₁ {w = w} a b i ⟩ ]Ty)) (π₂ (pair a b)) b
+  Ση   : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (ΣTy w A B))
        → pair (π₁ t) (π₂ t) ≡ t
-  pair[]Tm : {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
+  pair[]Tm : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
              (σ : Subst Δ Γ)
              {b' : Tm Δ (B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)}
              (eb : B [ ⟨ a ⟩ ]Ty [ σ ]Ty ≡ B [ σ ⁺ ]Ty [ ⟨ a [ σ ]Tm ⟩ ]Ty)
              (pb : PathP (λ i → Tm Δ (eb i)) (b [ σ ]Tm) b')
-             (e : ΣTy A B [ σ ]Ty ≡ ΣTy (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+             (e : ΣTy w A B [ σ ]Ty ≡ ΣTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
            → PathP (λ i → Tm Δ (e i)) (pair a b [ σ ]Tm) (pair (a [ σ ]Tm) b')
   -- the empty type: the variable retyped for the weakening `σ ⁺⊥` (Forded),
   -- and the eliminator, stable under that weakening
-  q⊥   : (σ : Subst Δ Γ) → Tm (Δ ▹ ⊥Ty) (⊥Ty [ σ ∘ p ]Ty)
-  q⊥≡q : (σ : Subst Δ Γ) (e : ⊥Ty [ σ ∘ p ]Ty ≡ ⊥Ty [ p ]Ty)
-       → PathP (λ i → Tm (Δ ▹ ⊥Ty) (e i)) (q⊥ σ) q
-  ⊥-elim : (A : Ty (Γ ▹ ⊥Ty)) → Tm (Γ ▹ ⊥Ty) A
-  ⊥-elim[]Tm : (A : Ty (Γ ▹ ⊥Ty)) (σ : Subst Δ Γ)
+  q⊥   : {w : has ⊥-type} (σ : Subst Δ Γ) → Tm (Δ ▹ ⊥Ty w) (⊥Ty w [ σ ∘ p ]Ty)
+  q⊥≡q : {w : has ⊥-type} (σ : Subst Δ Γ) (e : ⊥Ty w [ σ ∘ p ]Ty ≡ ⊥Ty w [ p ]Ty)
+       → PathP (λ i → Tm (Δ ▹ ⊥Ty w) (e i)) (q⊥ σ) q
+  ⊥-elim : {w : has ⊥-type} (A : Ty (Γ ▹ ⊥Ty w)) → Tm (Γ ▹ ⊥Ty w) A
+  ⊥-elim[]Tm : {w : has ⊥-type} (A : Ty (Γ ▹ ⊥Ty w)) (σ : Subst Δ Γ)
              → ⊥-elim A [ σ ⁺⊥ ]Tm ≡ ⊥-elim (A [ σ ⁺⊥ ]Ty)
   -- the unit type
-  unit     : Tm Γ UnitTy
-  Unitη    : (t : Tm Γ UnitTy) → t ≡ unit
-  unit[]Tm : (σ : Subst Δ Γ) (e : UnitTy [ σ ]Ty ≡ UnitTy)
+  unit     : {w : has Unit-type} → Tm Γ (UnitTy w)
+  Unitη    : {w : has Unit-type} (t : Tm Γ (UnitTy w)) → t ≡ unit
+  unit[]Tm : {w : has Unit-type} (σ : Subst Δ Γ) (e : UnitTy w [ σ ]Ty ≡ UnitTy w)
            → PathP (λ i → Tm Δ (e i)) (unit [ σ ]Tm) unit
   -- the booleans: the two elements, the variable retyped for the weakening
   -- `σ ⁺Bool` (Forded), and the eliminator, stable under that weakening
-  Btrue      : Tm Γ BoolTy
-  Bfalse     : Tm Γ BoolTy
-  Btrue[]Tm  : (σ : Subst Δ Γ) (e : BoolTy [ σ ]Ty ≡ BoolTy)
+  Btrue      : {w : has Bool-type} → Tm Γ (BoolTy w)
+  Bfalse     : {w : has Bool-type} → Tm Γ (BoolTy w)
+  Btrue[]Tm  : {w : has Bool-type} (σ : Subst Δ Γ) (e : BoolTy w [ σ ]Ty ≡ BoolTy w)
              → PathP (λ i → Tm Δ (e i)) (Btrue [ σ ]Tm) Btrue
-  Bfalse[]Tm : (σ : Subst Δ Γ) (e : BoolTy [ σ ]Ty ≡ BoolTy)
+  Bfalse[]Tm : {w : has Bool-type} (σ : Subst Δ Γ) (e : BoolTy w [ σ ]Ty ≡ BoolTy w)
              → PathP (λ i → Tm Δ (e i)) (Bfalse [ σ ]Tm) Bfalse
-  qBool   : (σ : Subst Δ Γ) → Tm (Δ ▹ BoolTy) (BoolTy [ σ ∘ p ]Ty)
-  qBool≡q : (σ : Subst Δ Γ) (e : BoolTy [ σ ∘ p ]Ty ≡ BoolTy [ p ]Ty)
-          → PathP (λ i → Tm (Δ ▹ BoolTy) (e i)) (qBool σ) q
-  Bool-elim : (A : Ty (Γ ▹ BoolTy))
+  qBool   : {w : has Bool-type} (σ : Subst Δ Γ) → Tm (Δ ▹ BoolTy w) (BoolTy w [ σ ∘ p ]Ty)
+  qBool≡q : {w : has Bool-type} (σ : Subst Δ Γ) (e : BoolTy w [ σ ∘ p ]Ty ≡ BoolTy w [ p ]Ty)
+          → PathP (λ i → Tm (Δ ▹ BoolTy w) (e i)) (qBool σ) q
+  Bool-elim : {w : has Bool-type} (A : Ty (Γ ▹ BoolTy w))
               (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
-            → Tm (Γ ▹ BoolTy) A
-  Bool-elimβ-t : (A : Ty (Γ ▹ BoolTy))
+            → Tm (Γ ▹ BoolTy w) A
+  Bool-elimβ-t : {w : has Bool-type} (A : Ty (Γ ▹ BoolTy w))
                  (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
                → Bool-elim A t f [ ⟨ Btrue ⟩ ]Tm ≡ t
-  Bool-elimβ-f : (A : Ty (Γ ▹ BoolTy))
+  Bool-elimβ-f : {w : has Bool-type} (A : Ty (Γ ▹ BoolTy w))
                  (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
                → Bool-elim A t f [ ⟨ Bfalse ⟩ ]Tm ≡ f
-  Bool-elim[]Tm : (A : Ty (Γ ▹ BoolTy))
+  Bool-elim[]Tm : {w : has Bool-type} (A : Ty (Γ ▹ BoolTy w))
                   (t : Tm Γ (A [ ⟨ Btrue ⟩ ]Ty)) (f : Tm Γ (A [ ⟨ Bfalse ⟩ ]Ty))
                   (σ : Subst Δ Γ)
                   {t' : Tm Δ (A [ σ ⁺Bool ]Ty [ ⟨ Btrue ⟩ ]Ty)}
@@ -240,77 +247,77 @@ data Tm where
                 → Bool-elim A t f [ σ ⁺Bool ]Tm ≡ Bool-elim (A [ σ ⁺Bool ]Ty) t' f'
   -- the natural numbers: zero, the variable retyped for the weakening
   -- `σ ⁺Nat` (Forded), the successor of the last variable, and the eliminator
-  Nzero     : Tm Γ NatTy
-  Nzero[]Tm : (σ : Subst Δ Γ) (e : NatTy [ σ ]Ty ≡ NatTy)
+  Nzero     : {w : has Nat-type} → Tm Γ (NatTy w)
+  Nzero[]Tm : {w : has Nat-type} (σ : Subst Δ Γ) (e : NatTy w [ σ ]Ty ≡ NatTy w)
             → PathP (λ i → Tm Δ (e i)) (Nzero [ σ ]Tm) Nzero
-  qNat   : (σ : Subst Δ Γ) → Tm (Δ ▹ NatTy) (NatTy [ σ ∘ p ]Ty)
-  qNat≡q : (σ : Subst Δ Γ) (e : NatTy [ σ ∘ p ]Ty ≡ NatTy [ p ]Ty)
-         → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (qNat σ) q
-  Nsuc     : Tm (Γ ▹ NatTy) (NatTy [ p ]Ty)
-  Nsuc[]Tm : (σ : Subst Δ Γ) (e : NatTy [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy [ p ]Ty)
-           → PathP (λ i → Tm (Δ ▹ NatTy) (e i)) (Nsuc [ σ ⁺Nat ]Tm) Nsuc
-  Nat-elim : (A : Ty (Γ ▹ NatTy))
+  qNat   : {w : has Nat-type} (σ : Subst Δ Γ) → Tm (Δ ▹ NatTy w) (NatTy w [ σ ∘ p ]Ty)
+  qNat≡q : {w : has Nat-type} (σ : Subst Δ Γ) (e : NatTy w [ σ ∘ p ]Ty ≡ NatTy w [ p ]Ty)
+         → PathP (λ i → Tm (Δ ▹ NatTy w) (e i)) (qNat σ) q
+  Nsuc     : {w : has Nat-type} → Tm (Γ ▹ NatTy w) (NatTy w [ p ]Ty)
+  Nsuc[]Tm : {w : has Nat-type} (σ : Subst Δ Γ) (e : NatTy w [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy w [ p ]Ty)
+           → PathP (λ i → Tm (Δ ▹ NatTy w) (e i)) (Nsuc [ σ ⁺Nat ]Tm) Nsuc
+  Nat-elim : {w : has Nat-type} (A : Ty (Γ ▹ NatTy w))
              (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-             (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-           → Tm (Γ ▹ NatTy) A
-  Nat-elimβ-z : (A : Ty (Γ ▹ NatTy))
+             (As : Tm (Γ ▹ NatTy w ▹ A) (A [ sucσ ]Ty))
+           → Tm (Γ ▹ NatTy w) A
+  Nat-elimβ-z : {w : has Nat-type} (A : Ty (Γ ▹ NatTy w))
                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                (As : Tm (Γ ▹ NatTy w ▹ A) (A [ sucσ ]Ty))
               → Nat-elim A Az As [ ⟨ Nzero ⟩ ]Tm ≡ Az
-  Nat-elimβ-s : (A : Ty (Γ ▹ NatTy))
+  Nat-elimβ-s : {w : has Nat-type} (A : Ty (Γ ▹ NatTy w))
                 (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
-                (n : Tm Γ NatTy)
+                (As : Tm (Γ ▹ NatTy w ▹ A) (A [ sucσ ]Ty))
+                (n : Tm Γ (NatTy w))
                 (e : A [ sucσ ]Ty [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Ty
                    ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty)
               → PathP (λ i → Tm Γ (e i))
                       (As [ ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫ ]Tm)
                       (Nat-elim A Az As [ suc⁺ ∘ ⟨ n ⟩ ]Tm)
-  Nat-elim[]Tm : (A : Ty (Γ ▹ NatTy))
+  Nat-elim[]Tm : {w : has Nat-type} (A : Ty (Γ ▹ NatTy w))
                  (Az : Tm Γ (A [ ⟨ Nzero ⟩ ]Ty))
-                 (As : Tm (Γ ▹ NatTy ▹ A) (A [ sucσ ]Ty))
+                 (As : Tm (Γ ▹ NatTy w ▹ A) (A [ sucσ ]Ty))
                  (σ : Subst Δ Γ)
                  {Az' : Tm Δ (A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)}
                  (ez : A [ ⟨ Nzero ⟩ ]Ty [ σ ]Ty ≡ A [ σ ⁺Nat ]Ty [ ⟨ Nzero ⟩ ]Ty)
                  (pz : PathP (λ i → Tm Δ (ez i)) (Az [ σ ]Tm) Az')
-                 {As' : Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
+                 {As' : Tm (Δ ▹ NatTy w ▹ A [ σ ⁺Nat ]Ty) (A [ σ ⁺Nat ]Ty [ sucσ ]Ty)}
                  (es : A [ sucσ ]Ty [ (σ ⁺Nat) ⁺ ]Ty ≡ A [ σ ⁺Nat ]Ty [ sucσ ]Ty)
-                 (ps : PathP (λ i → Tm (Δ ▹ NatTy ▹ A [ σ ⁺Nat ]Ty) (es i))
+                 (ps : PathP (λ i → Tm (Δ ▹ NatTy w ▹ A [ σ ⁺Nat ]Ty) (es i))
                              (As [ (σ ⁺Nat) ⁺ ]Tm) As')
                → Nat-elim A Az As [ σ ⁺Nat ]Tm ≡ Nat-elim (A [ σ ⁺Nat ]Ty) Az' As'
   -- equality types: reflexivity, equality reflection, and uniqueness of
   -- equality proofs
-  reflEq  : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqTy w A a a)
-  reflect : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b)) → a ≡ b
-  Eqη     : {w : HasEq t} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b))
+  reflEq  : {w : has Eq-types} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (EqTy w A a a)
+  reflect : {w : has Eq-types} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b)) → a ≡ b
+  Eqη     : {w : has Eq-types} {A : Ty Γ} {a b : Tm Γ A} (e : Tm Γ (EqTy w A a b))
           → PathP (λ i → Tm Γ (EqTy w A a (reflect e i))) (reflEq a) e
-  reflEq[]Tm : {w : HasEq t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
+  reflEq[]Tm : {w : has Eq-types} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
                (e : EqTy w A a a [ σ ]Ty ≡ EqTy w (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
              → PathP (λ i → Tm Δ (e i)) (reflEq a [ σ ]Tm) (reflEq (a [ σ ]Tm))
   -- identity types: reflexivity, also in the form that `reflSub` needs
   -- (Forded), the variable for the path retyped for the weakening `σ ⁺Id`
   -- (Forded), and the eliminator
-  reflId     : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (IdTy w A a a)
-  reflId[]Tm : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
+  reflId     : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A) → Tm Γ (IdTy w A a a)
+  reflId[]Tm : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
                (e : IdTy w A a a [ σ ]Ty ≡ IdTy w (A [ σ ]Ty) (a [ σ ]Tm) (a [ σ ]Tm))
              → PathP (λ i → Tm Δ (e i)) (reflId a [ σ ]Tm) (reflId (a [ σ ]Tm))
-  reflId'    : {w : HasId t} {A : Ty Γ} (a : Tm Γ A)
+  reflId'    : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A)
              → Tm Γ (IdFrom w a [ ⟨ a ⟩ ]Ty)
-  reflId≡reflId' : {w : HasId t} {A : Ty Γ} (a : Tm Γ A)
+  reflId≡reflId' : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A)
                    (e : IdTy w A a a ≡ IdFrom w a [ ⟨ a ⟩ ]Ty)
                  → PathP (λ i → Tm Γ (e i)) (reflId a) (reflId' a)
-  qId   : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
+  qId   : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
         → Tm (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm')) (IdFrom w a [ σ ⁺ ∘ p ]Ty)
-  qId≡q : {w : HasId t} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
+  qId≡q : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
           (e : IdFrom w a [ σ ⁺ ∘ p ]Ty ≡ IdFrom w (a [ σ ]Tm') [ p ]Ty)
         → PathP (λ i → Tm (IdCtx w (A [ σ ]Ty) (a [ σ ]Tm')) (e i)) (qId a σ) q
-  Id-elim  : {w : HasId t} {A : Ty Γ} (a : Tm Γ A)
+  Id-elim  : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A)
              (P : Ty (IdCtx w A a)) (d : Tm Γ (P [ reflSub a ]Ty))
            → Tm (IdCtx w A a) P
-  Id-elimβ : {w : HasId t} {A : Ty Γ} (a : Tm Γ A)
+  Id-elimβ : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A)
              (P : Ty (IdCtx w A a)) (d : Tm Γ (P [ reflSub a ]Ty))
            → Id-elim a P d [ reflSub a ]Tm ≡ d
-  Id-elim[]Tm : {w : HasId t} {A : Ty Γ} (a : Tm Γ A)
+  Id-elim[]Tm : {w : has Id-types} {A : Ty Γ} (a : Tm Γ A)
                 (P : Ty (IdCtx w A a)) (d : Tm Γ (P [ reflSub a ]Ty))
                 (σ : Subst Δ Γ)
                 {d' : Tm Δ (P [ σ ⁺Id ]Ty [ reflSub (a [ σ ]Tm') ]Ty)}

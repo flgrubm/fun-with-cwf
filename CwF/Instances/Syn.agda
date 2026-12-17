@@ -1,7 +1,7 @@
 -- | The syntactic model
 --
 -- This import has to come first as the module is parameterized by a Theory
-open import CwF.Models using (Theory; HasId; HasEq)
+open import CwF.Models using (Theory)
 
 module CwF.Instances.Syn (t : Theory) where
 
@@ -89,72 +89,72 @@ SynCwF .CwF.⟪⟫≡⁺∘⟨⟩           = ⟪⟫≡⁺∘⟨⟩
 
 -- The type formers
 
-SynΠ : Π-Structure SynCwF
-SynΠ .Π-Structure.ΠTy        = ΠTy
-SynΠ .Π-Structure.Π[]Ty      = Π[]Ty
-SynΠ .Π-Structure.ΠTmIso A B = iso app lam Πβ Πη
-SynΠ .Π-Structure.lam[]Tm {A = A} {B} f σ =
-  Π[]Ty A B σ , lam[]Tm f σ (Π[]Ty A B σ)
+SynΠ : has Π-types → Π-Structure SynCwF
+SynΠ w .Π-Structure.ΠTy        = ΠTy w
+SynΠ w .Π-Structure.Π[]Ty      = Π[]Ty w
+SynΠ w .Π-Structure.ΠTmIso A B = iso app lam Πβ Πη
+SynΠ w .Π-Structure.lam[]Tm {A = A} {B} f σ =
+  Π[]Ty w A B σ , lam[]Tm f σ (Π[]Ty w A B σ)
 
-SynΣ : Σ-Structure SynCwF
-SynΣ .Σ-Structure.ΣTy        = ΣTy
-SynΣ .Σ-Structure.Σ[]Ty      = Σ[]Ty
-SynΣ .Σ-Structure.ΣTmIso A B =
+SynΣ : has Σ-types → Σ-Structure SynCwF
+SynΣ w .Σ-Structure.ΣTy        = ΣTy w
+SynΣ w .Σ-Structure.Σ[]Ty      = Σ[]Ty w
+SynΣ w .Σ-Structure.ΣTmIso A B =
   iso (λ t → π₁ t , π₂ t) (λ ab → pair (ab .fst) (ab .snd))
       (λ ab → ΣPathP (Σβ₁ (ab .fst) (ab .snd) , Σβ₂ (ab .fst) (ab .snd))) Ση
-SynΣ .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
-  Σ[]Ty A B σ , pair[]Tm a b σ eb pb (Σ[]Ty A B σ)
+SynΣ w .Σ-Structure.pair[]Tm {A = A} {B} a b σ (eb , pb) =
+  Σ[]Ty w A B σ , pair[]Tm a b σ eb pb (Σ[]Ty w A B σ)
 
-Syn⊥ : ⊥-Structure SynCwF
-Syn⊥ .⊥-Structure.⊥Ty        = ⊥Ty
-Syn⊥ .⊥-Structure.⊥[]Ty      = ⊥[]Ty
-Syn⊥ .⊥-Structure.q⊥         = q⊥
-Syn⊥ .⊥-Structure.q⊥≡q σ     =
-  ⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p) , q⊥≡q σ (⊥[]Ty (σ ∘ p) ∙ sym (⊥[]Ty p))
-Syn⊥ .⊥-Structure.⊥-elim     = ⊥-elim
-Syn⊥ .⊥-Structure.⊥-elim[]Tm = ⊥-elim[]Tm
+Syn⊥ : has ⊥-type → ⊥-Structure SynCwF
+Syn⊥ w .⊥-Structure.⊥Ty        = ⊥Ty w
+Syn⊥ w .⊥-Structure.⊥[]Ty      = ⊥[]Ty w
+Syn⊥ w .⊥-Structure.q⊥         = q⊥
+Syn⊥ w .⊥-Structure.q⊥≡q σ     =
+  ⊥[]Ty w (σ ∘ p) ∙ sym (⊥[]Ty w p) , q⊥≡q σ (⊥[]Ty w (σ ∘ p) ∙ sym (⊥[]Ty w p))
+Syn⊥ w .⊥-Structure.⊥-elim     = ⊥-elim
+Syn⊥ w .⊥-Structure.⊥-elim[]Tm = ⊥-elim[]Tm
 
-SynUnit : Unit-Structure SynCwF
-SynUnit .Unit-Structure.UnitTy               = UnitTy
-SynUnit .Unit-Structure.Unit[]Ty             = Unit[]Ty
-SynUnit .Unit-Structure.UnitTmIso .Iso.fun _ = tt
-SynUnit .Unit-Structure.UnitTmIso .Iso.inv _ = unit
-SynUnit .Unit-Structure.UnitTmIso .Iso.sec _ = refl
-SynUnit .Unit-Structure.UnitTmIso .Iso.ret t = sym (Unitη t)
-SynUnit .Unit-Structure.unit[]Tm σ           = Unit[]Ty σ , unit[]Tm σ (Unit[]Ty σ)
+SynUnit : has Unit-type → Unit-Structure SynCwF
+SynUnit w .Unit-Structure.UnitTy               = UnitTy w
+SynUnit w .Unit-Structure.Unit[]Ty             = Unit[]Ty w
+SynUnit w .Unit-Structure.UnitTmIso .Iso.fun _ = tt
+SynUnit w .Unit-Structure.UnitTmIso .Iso.inv _ = unit
+SynUnit w .Unit-Structure.UnitTmIso .Iso.sec _ = refl
+SynUnit w .Unit-Structure.UnitTmIso .Iso.ret t = sym (Unitη t)
+SynUnit w .Unit-Structure.unit[]Tm σ           = Unit[]Ty w σ , unit[]Tm σ (Unit[]Ty w σ)
 
-SynBool : Bool-Structure SynCwF
-SynBool .Bool-Structure.BoolTy       = BoolTy
-SynBool .Bool-Structure.Bool[]Ty     = Bool[]Ty
-SynBool .Bool-Structure.Btrue        = Btrue
-SynBool .Bool-Structure.Bfalse       = Bfalse
-SynBool .Bool-Structure.Btrue[]Tm σ  = Bool[]Ty σ , Btrue[]Tm σ (Bool[]Ty σ)
-SynBool .Bool-Structure.Bfalse[]Tm σ = Bool[]Ty σ , Bfalse[]Tm σ (Bool[]Ty σ)
-SynBool .Bool-Structure.qBool        = qBool
-SynBool .Bool-Structure.qBool≡q σ    =
-  Bool[]Ty (σ ∘ p) ∙ sym (Bool[]Ty p) , qBool≡q σ (Bool[]Ty (σ ∘ p) ∙ sym (Bool[]Ty p))
-SynBool .Bool-Structure.Bool-elim A tf  = Bool-elim A (tf .fst) (tf .snd)
-SynBool .Bool-Structure.Bool-elimβ A tf =
+SynBool : has Bool-type → Bool-Structure SynCwF
+SynBool w .Bool-Structure.BoolTy       = BoolTy w
+SynBool w .Bool-Structure.Bool[]Ty     = Bool[]Ty w
+SynBool w .Bool-Structure.Btrue        = Btrue
+SynBool w .Bool-Structure.Bfalse       = Bfalse
+SynBool w .Bool-Structure.Btrue[]Tm σ  = Bool[]Ty w σ , Btrue[]Tm σ (Bool[]Ty w σ)
+SynBool w .Bool-Structure.Bfalse[]Tm σ = Bool[]Ty w σ , Bfalse[]Tm σ (Bool[]Ty w σ)
+SynBool w .Bool-Structure.qBool        = qBool
+SynBool w .Bool-Structure.qBool≡q σ    =
+  Bool[]Ty w (σ ∘ p) ∙ sym (Bool[]Ty w p) , qBool≡q σ (Bool[]Ty w (σ ∘ p) ∙ sym (Bool[]Ty w p))
+SynBool w .Bool-Structure.Bool-elim A tf  = Bool-elim A (tf .fst) (tf .snd)
+SynBool w .Bool-Structure.Bool-elimβ A tf =
   ΣPathP (Bool-elimβ-t A (tf .fst) (tf .snd) , Bool-elimβ-f A (tf .fst) (tf .snd))
-SynBool .Bool-Structure.Bool-elim[]Tm A tf σ (et , pt) (ef , pf) =
+SynBool w .Bool-Structure.Bool-elim[]Tm A tf σ (et , pt) (ef , pf) =
   Bool-elim[]Tm A (tf .fst) (tf .snd) σ et pt ef pf
 
-SynNat : Nat-Structure SynCwF
-SynNat .Nat-Structure.NatTy       = NatTy
-SynNat .Nat-Structure.Nat[]Ty     = Nat[]Ty
-SynNat .Nat-Structure.Nzero       = Nzero
-SynNat .Nat-Structure.Nzero[]Tm σ = Nat[]Ty σ , Nzero[]Tm σ (Nat[]Ty σ)
-SynNat .Nat-Structure.qNat        = qNat
-SynNat .Nat-Structure.qNat≡q σ    =
-  Nat[]Ty (σ ∘ p) ∙ sym (Nat[]Ty p) , qNat≡q σ (Nat[]Ty (σ ∘ p) ∙ sym (Nat[]Ty p))
-SynNat .Nat-Structure.Nsuc        = Nsuc
-SynNat .Nat-Structure.Nsuc[]Tm σ  = e , Nsuc[]Tm σ e
+SynNat : has Nat-type → Nat-Structure SynCwF
+SynNat w .Nat-Structure.NatTy       = NatTy w
+SynNat w .Nat-Structure.Nat[]Ty     = Nat[]Ty w
+SynNat w .Nat-Structure.Nzero       = Nzero
+SynNat w .Nat-Structure.Nzero[]Tm σ = Nat[]Ty w σ , Nzero[]Tm σ (Nat[]Ty w σ)
+SynNat w .Nat-Structure.qNat        = qNat
+SynNat w .Nat-Structure.qNat≡q σ    =
+  Nat[]Ty w (σ ∘ p) ∙ sym (Nat[]Ty w p) , qNat≡q σ (Nat[]Ty w (σ ∘ p) ∙ sym (Nat[]Ty w p))
+SynNat w .Nat-Structure.Nsuc        = Nsuc
+SynNat w .Nat-Structure.Nsuc[]Tm σ  = e , Nsuc[]Tm σ e
   where
-    e : NatTy [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy [ p ]Ty
-    e = cong (_[ σ ⁺Nat ]Ty) (Nat[]Ty p) ∙ Nat[]Ty _ ∙ sym (Nat[]Ty p)
-SynNat .Nat-Structure.Nat-elim    = Nat-elim
-SynNat .Nat-Structure.Nat-elimβ-z = Nat-elimβ-z
-SynNat .Nat-Structure.Nat-elimβ-s A Az As n = e , Nat-elimβ-s A Az As n e
+    e : NatTy w [ p ]Ty [ σ ⁺Nat ]Ty ≡ NatTy w [ p ]Ty
+    e = cong (_[ σ ⁺Nat ]Ty) (Nat[]Ty w p) ∙ Nat[]Ty w _ ∙ sym (Nat[]Ty w p)
+SynNat w .Nat-Structure.Nat-elim    = Nat-elim
+SynNat w .Nat-Structure.Nat-elimβ-z = Nat-elimβ-z
+SynNat w .Nat-Structure.Nat-elimβ-s A Az As n = e , Nat-elimβ-s A Az As n e
   where
     -- the pairing of `n` with the result of the recursive call
     pr = ⟪ ⟨ n ⟩ , Nat-elim A Az As [ ⟨ n ⟩ ]Tm ⟫
@@ -162,7 +162,7 @@ SynNat .Nat-Structure.Nat-elimβ-s A Az As n = e , Nat-elimβ-s A Az As n e
     e : A [ sucσ ]Ty [ pr ]Ty ≡ A [ suc⁺ ∘ ⟨ n ⟩ ]Ty
     e = sym ([][]Ty A pr (sucσ))
       ∙ cong (A [_]Ty) (assoc suc⁺ p pr ∙ cong (suc⁺ ∘_) (CwF.p⟪⟫ SynCwF ⟨ n ⟩ _))
-SynNat .Nat-Structure.Nat-elim[]Tm A Az As σ (ez , pz) (es , ps) =
+SynNat w .Nat-Structure.Nat-elim[]Tm A Az As σ (ez , pz) (es , ps) =
   Nat-elim[]Tm A Az As σ ez pz es ps
 
 -- Equality types
@@ -174,18 +174,18 @@ private
 -- It is opaque, with the equation that says so: the transport is in a
 -- family of terms of the syntax, and nothing should compute with it.
 opaque
-  eqIntroS : (w : HasEq t) {A : Ty Γ} {a b : Tm Γ A} → a ≡ b → Tm Γ (EqTy w A a b)
+  eqIntroS : (w : has Eq-types) {A : Ty Γ} {a b : Tm Γ A} → a ≡ b → Tm Γ (EqTy w A a b)
   eqIntroS {Γ = Γ} w {A} {a} e = subst (λ b → Tm Γ (EqTy w A a b)) e (reflEq a)
 
-  eqIntroS≡ : (w : HasEq t) {A : Ty Γ} {a b : Tm Γ A} (e : a ≡ b)
+  eqIntroS≡ : (w : has Eq-types) {A : Ty Γ} {a b : Tm Γ A} (e : a ≡ b)
             → eqIntroS w e S.≡Tm reflEq {w = w} a
   eqIntroS≡ w {A = A} {a} e = S.subst≡Tm (cong (EqTy w A a) e) (reflEq a)
 
-  eqIntroS-reflect : (w : HasEq t) {A : Ty Γ} {a b : Tm Γ A} (x : Tm Γ (EqTy w A a b))
+  eqIntroS-reflect : (w : has Eq-types) {A : Ty Γ} {a b : Tm Γ A} (x : Tm Γ (EqTy w A a b))
                    → eqIntroS w (reflect x) ≡ x
   eqIntroS-reflect w x = fromPathP (Eqη x)
 
-SynEq : HasEq t → Eq-Structure SynCwF
+SynEq : has Eq-types → Eq-Structure SynCwF
 SynEq w .Eq-Structure.EqTy   = EqTy w
 SynEq w .Eq-Structure.Eq[]Ty = Eq[]Ty w
 SynEq w .Eq-Structure.EqTmIso A a b =
@@ -198,11 +198,11 @@ SynEq w .Eq-Structure.eqIntro[]Tm {A = A} {a} {b} e σ =
 -- Identity types
 
 private
-  Id≡ : (w : HasId t) {A A' : Ty Γ} {a b : Tm Γ A} {a' b' : Tm Γ A'}
+  Id≡ : (w : has Id-types) {A A' : Ty Γ} {a b : Tm Γ A} {a' b' : Tm Γ A'}
         (T : A ≡ A') → a S.≡Tm a' → b S.≡Tm b' → IdTy w A a b ≡ IdTy w A' a' b'
   Id≡ w T x y i = IdTy w (T i) (S.≡Tm→PathP x T i) (S.≡Tm→PathP y T i)
 
-SynId : HasId t → Id-Structure SynCwF
+SynId : has Id-types → Id-Structure SynCwF
 SynId w .Id-Structure.IdTy   = IdTy w
 SynId w .Id-Structure.Id[]Ty = Id[]Ty w
 SynId w .Id-Structure.reflId = reflId
@@ -234,12 +234,12 @@ SynId w .Id-Structure.Id-elim[]Tm a P d σ (ed , pd) = Id-elim[]Tm a P d σ ed p
 -- The syntactic model
 
 Syn : Model SynCat t ℓ-zero ℓ-zero
-Syn .Model.cwf   = SynCwF
-Syn .Model.Πs    = SynΠ
-Syn .Model.Σs    = SynΣ
-Syn .Model.⊥s    = Syn⊥
-Syn .Model.Units = SynUnit
-Syn .Model.Bools = SynBool
-Syn .Model.Nats  = SynNat
-Syn .Model.Eqs   = SynEq
-Syn .Model.Ids   = SynId
+Syn .Model.cwf           = SynCwF
+Syn .Model.str Π-types   = SynΠ
+Syn .Model.str Σ-types   = SynΣ
+Syn .Model.str ⊥-type    = Syn⊥
+Syn .Model.str Unit-type = SynUnit
+Syn .Model.str Bool-type = SynBool
+Syn .Model.str Nat-type  = SynNat
+Syn .Model.str Eq-types  = SynEq
+Syn .Model.str Id-types  = SynId

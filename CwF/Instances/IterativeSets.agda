@@ -172,12 +172,12 @@ V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
 
 -- Now package everything up
 V-Model : (t : Theory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
-V-Model t .Model.cwf   = VCwF
-V-Model t .Model.Πs    = V-Π-Structure
-V-Model t .Model.Σs    = V-Σ-Structure
-V-Model t .Model.⊥s    = V-⊥-Structure
-V-Model t .Model.Units = V-Unit-Structure
-V-Model t .Model.Bools = V-Bool-Structure
-V-Model t .Model.Nats  = V-Nat-Structure
-V-Model t .Model.Eqs _ = V-Eq-Structure
-V-Model t .Model.Ids _ = V-Id-Structure
+V-Model t .Model.cwf             = VCwF
+V-Model t .Model.str Π-types   _ = V-Π-Structure
+V-Model t .Model.str Σ-types   _ = V-Σ-Structure
+V-Model t .Model.str ⊥-type    _ = V-⊥-Structure
+V-Model t .Model.str Unit-type _ = V-Unit-Structure
+V-Model t .Model.str Bool-type _ = V-Bool-Structure
+V-Model t .Model.str Nat-type  _ = V-Nat-Structure
+V-Model t .Model.str Eq-types  _ = V-Eq-Structure
+V-Model t .Model.str Id-types  _ = V-Id-Structure

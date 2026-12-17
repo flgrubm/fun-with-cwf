@@ -3,14 +3,11 @@ module SetUniverse.Instances.FinSets  where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv
-open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Unit
 open import Cubical.Data.SumFin
 open import Cubical.Data.Nat
-open import Cubical.Data.Empty.Properties using (uninhabEquiv)
-
-open import Cubical.Relation.Nullary using (Dec ; yes ; no)
+open import Cubical.Data.Bool using (Bool ; true ; false ; Bool→Type)
 
 open import SetUniverse.Base
 
@@ -44,23 +41,13 @@ module _ where
   hasBoolℕ .hasBool.BoolU   = 2
   hasBoolℕ .hasBool.BoolIso = equivToIso SumFin2≃Bool
 
-  -- the number of proofs of a decided proposition
-  decSize : {ℓ : Level} {P : Type ℓ}
-          → Dec P
-          → -------
-            ℕ
-  decSize (yes _) = 1
-  decSize (no _)  = 0
-
-  -- a decided proposition is the finite set of its proofs
-  decSizeIso : {ℓ : Level} {P : Type ℓ}
-             → isProp P
-             → (d : Dec P)
-             → ---------------------------
-               Iso (Fin (decSize d)) P
-  decSizeIso isPropP (yes x) = isContr→Iso isContrSumFin1 (inhProp→isContr x isPropP)
-  decSizeIso _       (no ¬x) = equivToIso (uninhabEquiv (λ ()) ¬x)
+  -- the truth value `b` as a finite set
+  Bool→ℕ≃ : (b : Bool)
+          → ----------------------------
+            Fin (Bool→ℕ b) ≃ Bool→Type b
+  Bool→ℕ≃ true  = Fin1≃Unit
+  Bool→ℕ≃ false = idEquiv _
 
   hasEqℕ : hasEq SetUniverseℕ
-  hasEqℕ .hasEq.EqU _ a b   = decSize (discreteFin a b)
-  hasEqℕ .hasEq.EqIso n a b = decSizeIso (isSetFin {k = n} a b) (discreteFin a b)
+  hasEqℕ .hasEq.EqU n a b   = Bool→ℕ (SumFin≡ n a b)
+  hasEqℕ .hasEq.EqIso n a b = equivToIso (compEquiv (Bool→ℕ≃ _) (invEquiv (SumFin≡≃ n a b)))

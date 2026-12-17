@@ -6,6 +6,10 @@ open import Cubical.Foundations.Equiv
 
 open import Cubical.Data.Unit
 open import Cubical.Data.SumFin
+import Cubical.Data.Fin as F
+import Cubical.Data.Fin.Properties as F
+open import Cubical.Data.Sigma
+open import Cubical.Relation.Nullary using (¬_)
 open import Cubical.Data.Nat
 open import Cubical.Data.Bool using (Bool ; true ; false ; Bool→Type)
 
@@ -51,3 +55,27 @@ module _ where
   hasEqℕ : hasEq SetUniverseℕ
   hasEqℕ .hasEq.EqU n a b   = Bool→ℕ (SumFin≡ n a b)
   hasEqℕ .hasEq.EqIso n a b = equivToIso (compEquiv (Bool→ℕ≃ _) (invEquiv (SumFin≡≃ n a b)))
+
+  -- The natural numbers are not finite: a bijection between `Fin n` and ℕ
+  -- would give an injection from `Fin (suc n)` to `Fin n`
+  ¬hasℕℕ : ¬ hasℕ SetUniverseℕ
+  ¬hasℕℕ h =
+    i≢j (F.Fin-fst-≡ {n = suc NatU} {i = i} {j = j} (isoInvInjective NatIso (i .fst) (j .fst)
+           (sym (SumFin→Fin→SumFin _) ∙∙ cong Fin→SumFin fi≡fj ∙∙ SumFin→Fin→SumFin _)))
+    where
+      open hasℕ h
+
+      f : F.Fin (suc NatU) → F.Fin NatU
+      f k = SumFin→Fin (NatIso .Iso.inv (k .fst))
+
+      ph = F.pigeonhole {m = NatU} {n = suc NatU} (0 , refl) f
+
+      i j : F.Fin (suc NatU)
+      i = ph .fst
+      j = ph .snd .fst
+
+      i≢j : ¬ i ≡ j
+      i≢j = ph .snd .snd .fst
+
+      fi≡fj : f i ≡ f j
+      fi≡fj = ph .snd .snd .snd

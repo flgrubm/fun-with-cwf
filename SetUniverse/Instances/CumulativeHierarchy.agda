@@ -9,17 +9,17 @@ open import Cubical.HITs.CumulativeHierarchy
 
 open import Cubical.Data.Sigma
 
-open import SetUniverse.Instances.IterativeSets renaming ( SetUniverseV to SetUniverseV⁰
-                                                          ; hasUnitV     to hasUnitV⁰
-                                                          ; hasΣV        to hasΣV⁰
-                                                          ; hasΠV        to hasΠV⁰ )
+open import SetUniverse.Instances.IterativeSets
+  renaming ( SetUniverseV to SetUniverseV⁰ ; hasUnitV to hasUnitV⁰ ; hasΣV to hasΣV⁰
+           ; hasΠV to hasΠV⁰ ; hasEqV to hasEqV⁰ ; has⊥V to has⊥V⁰ ; hasBoolV to hasBoolV⁰
+           ; hasℕV to hasℕV⁰ )
 open import SetUniverse.Base
 
 -- The set universe instance for the cumulative hierarchy.  It is the
 -- universe of iterative sets transported along V ≡ V⁰.  The universe
--- and its structure are transported as one Σ-type over the type of
--- codes, so that U is V ℓ definitionally and hasUnitV and hasΣV are
--- stated over SetUniverseV.
+-- and its structures are transported as one Σ-type over the type of
+-- codes, so that U is V ℓ definitionally and the structures are stated
+-- over SetUniverseV.
 module _ {ℓ : Level} where
 
   private
@@ -41,20 +41,41 @@ module _ {ℓ : Level} where
     V⁰≡mk i .SetUniverse.El      = SetUniverseV⁰ ℓ .SetUniverse.El
     V⁰≡mk i .SetUniverse.isSetEl = SetUniverseV⁰ ℓ .SetUniverse.isSetEl
 
-    UnitΣUniverse : Type (ℓ-suc ℓ) → Type (ℓ-suc ℓ)
-    UnitΣUniverse X = Σ[ f ∈ Fields X ] hasUnit (mk X f) × hasΣ (mk X f)
+    -- the structures of a set universe with the given fields
+    Structures : (X : Type (ℓ-suc ℓ)) → Fields X → Type (ℓ-suc ℓ)
+    Structures X f =
+      hasUnit SU × hasΣ SU × hasΠ SU × hasEq SU × has⊥ SU × hasBool SU × hasℕ SU
+      where SU = mk X f
 
-    V-UnitΣUniverse : UnitΣUniverse (V ℓ)
-    V-UnitΣUniverse = subst⁻ UnitΣUniverse V≡V⁰
-      ((isSetV⁰ , El⁰ , isSetEl⁰) , subst hasUnit V⁰≡mk (hasUnitV⁰ ℓ) , subst hasΣ V⁰≡mk (hasΣV⁰ ℓ))
+    V-Universe : Σ[ f ∈ Fields (V ℓ) ] Structures (V ℓ) f
+    V-Universe =
+      subst⁻ (λ X → Σ[ f ∈ Fields X ] Structures X f) V≡V⁰
+        ( (isSetV⁰ , El⁰ , isSetEl⁰)
+        , subst hasUnit V⁰≡mk (hasUnitV⁰ ℓ) , subst hasΣ V⁰≡mk (hasΣV⁰ ℓ)
+        , subst hasΠ V⁰≡mk (hasΠV⁰ ℓ) , subst hasEq V⁰≡mk (hasEqV⁰ ℓ)
+        , subst has⊥ V⁰≡mk (has⊥V⁰ ℓ) , subst hasBool V⁰≡mk (hasBoolV⁰ ℓ)
+        , subst hasℕ V⁰≡mk (hasℕV⁰ ℓ) )
 
   SetUniverseV : SetUniverse (ℓ-suc ℓ) ℓ
-  SetUniverseV = mk (V ℓ) (V-UnitΣUniverse .fst)
+  SetUniverseV = mk (V ℓ) (V-Universe .fst)
 
   hasUnitV : hasUnit SetUniverseV
-  hasUnitV = V-UnitΣUniverse .snd .fst
+  hasUnitV = V-Universe .snd .fst
 
   hasΣV : hasΣ SetUniverseV
-  hasΣV = V-UnitΣUniverse .snd .snd
+  hasΣV = V-Universe .snd .snd .fst
 
-  -- TODO: implement hasΠV : hasΠ SetUniverseV, this is a bit more tedious but should be easy using the SIP
+  hasΠV : hasΠ SetUniverseV
+  hasΠV = V-Universe .snd .snd .snd .fst
+
+  hasEqV : hasEq SetUniverseV
+  hasEqV = V-Universe .snd .snd .snd .snd .fst
+
+  has⊥V : has⊥ SetUniverseV
+  has⊥V = V-Universe .snd .snd .snd .snd .snd .fst
+
+  hasBoolV : hasBool SetUniverseV
+  hasBoolV = V-Universe .snd .snd .snd .snd .snd .snd .fst
+
+  hasℕV : hasℕ SetUniverseV
+  hasℕV = V-Universe .snd .snd .snd .snd .snd .snd .snd

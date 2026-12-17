@@ -37,6 +37,10 @@ open import Cubical.Data.IterativeSets.Bool
 
 open import Utils.VCat -- TODO: upstream?
 
+open import CwF.Instances.SetUniverse
+open import SetUniverse.Properties using (UCat)
+open import SetUniverse.Instances.IterativeSets
+
 open Category hiding (_∘_)
 open Algebraic
 open Iso
@@ -181,3 +185,23 @@ V-Model fs .Model.str Bool-type _ = V-Bool-Structure
 V-Model fs .Model.str Nat-type  _ = V-Nat-Structure
 V-Model fs .Model.str Eq-types  _ = V-Eq-Structure
 V-Model fs .Model.str Id-types  _ = V-Id-Structure
+
+-- | The same model through the set universe of iterative sets
+--
+-- The iterative sets form a set universe with all the structures, so the
+-- general construction of CwF.Instances.SetUniverse applies to them as well.
+-- The laws hold by refl for the direct construction above, which is why it
+-- is the one to use; this one is for comparison.
+
+VU-Cat : (ℓ : Level) → Category (ℓ-suc ℓ) ℓ
+VU-Cat ℓ = UCat (SetUniverseV ℓ)
+
+VU-CwF : CwF (VU-Cat ℓ) (ℓ-suc ℓ) ℓ
+VU-CwF {ℓ} = UCwF (SetUniverseV ℓ) (hasUnitV ℓ) (hasΣV ℓ)
+
+VU-Model : (fs : TypeFormers) → Model (VU-Cat ℓ) fs (ℓ-suc ℓ) ℓ
+VU-Model {ℓ} fs =
+  U-Model (SetUniverseV ℓ) (hasUnitV ℓ) (hasΣV ℓ) fs
+    (λ f _ → supportsAll (SetUniverseV ℓ) (hasUnitV ℓ) (hasΣV ℓ)
+               (hasΠV ℓ) (hasEqV ℓ) (has⊥V ℓ) (hasBoolV ℓ) (hasℕV ℓ) f)
+

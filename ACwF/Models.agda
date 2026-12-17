@@ -21,18 +21,16 @@ open import ACwF.EqToId
 -- The theories that have models below: the core (no equality type), and
 -- intensional and extensional type theory without universes
 data Theory : Type where
-  tt₀ itt₀ ett₀ : Theory
+  TT₀ ITT₀ ETT₀ : Theory
 
 -- The theories with identity types, and those with equality types
 HasId : Theory → Type
-HasId tt₀  = Empty.⊥
-HasId itt₀ = Unit
-HasId ett₀ = Empty.⊥
+HasId ITT₀ = Unit
+HasId _    = Empty.⊥
 
 HasEq : Theory → Type
-HasEq tt₀  = Empty.⊥
-HasEq itt₀ = Empty.⊥
-HasEq ett₀ = Unit
+HasEq ETT₀ = Unit
+HasEq _    = Empty.⊥
 
 -- A model of the theory `t` over the category `C`: a CwF with Π, Σ, ⊥, Unit,
 -- Bool and Nat, and no universes, with identity types if `t` has them and
@@ -57,22 +55,15 @@ record Model {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (t : Theory) (�
 
 -- TODO (maybe): define ITT and ETT with a hierarchy of universes closed under type formers
 
-module _ {ℓOb ℓHom : Level} (C : Category ℓOb ℓHom) (ℓTy ℓTm : Level) where
-
-  -- The core, intensional and extensional type theory
-  TT₀ ITT₀ ETT₀ : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm)))
-  TT₀  = Model C tt₀ ℓTy ℓTm
-  ITT₀ = Model C itt₀ ℓTy ℓTm
-  ETT₀ = Model C ett₀ ℓTy ℓTm
-
-  -- Every model of extensional type theory is a model of intensional type theory
-  ETT₀→ITT₀ : ETT₀ → ITT₀
-  ETT₀→ITT₀ M .Model.cwf   = M .Model.cwf
-  ETT₀→ITT₀ M .Model.Πs    = M .Model.Πs
-  ETT₀→ITT₀ M .Model.Σs    = M .Model.Σs
-  ETT₀→ITT₀ M .Model.⊥s    = M .Model.⊥s
-  ETT₀→ITT₀ M .Model.Units = M .Model.Units
-  ETT₀→ITT₀ M .Model.Bools = M .Model.Bools
-  ETT₀→ITT₀ M .Model.Nats  = M .Model.Nats
-  ETT₀→ITT₀ M .Model.Eqs ()
-  ETT₀→ITT₀ M .Model.Ids _ = Eq→Id (M .Model.Eqs tt)
+-- Every model of extensional type theory is a model of intensional type theory
+ETT₀→ITT₀ : {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
+          → Model C ETT₀ ℓTy ℓTm → Model C ITT₀ ℓTy ℓTm
+ETT₀→ITT₀ M .Model.cwf   = M .Model.cwf
+ETT₀→ITT₀ M .Model.Πs    = M .Model.Πs
+ETT₀→ITT₀ M .Model.Σs    = M .Model.Σs
+ETT₀→ITT₀ M .Model.⊥s    = M .Model.⊥s
+ETT₀→ITT₀ M .Model.Units = M .Model.Units
+ETT₀→ITT₀ M .Model.Bools = M .Model.Bools
+ETT₀→ITT₀ M .Model.Nats  = M .Model.Nats
+ETT₀→ITT₀ M .Model.Eqs ()
+ETT₀→ITT₀ M .Model.Ids _ = Eq→Id (M .Model.Eqs tt)

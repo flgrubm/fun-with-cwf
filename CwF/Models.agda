@@ -82,15 +82,6 @@ record Model (C : Category ℓOb ℓHom) (t : TypeTheory) (ℓTy ℓTm : Level)
     cwf : Algebraic.CwF C ℓTy ℓTm
     str : (f : TypeFormer) → Has t f → Structure f cwf
 
-  Πs    = str Π-types
-  Σs    = str Σ-types
-  ⊥s    = str ⊥-type
-  Units = str Unit-type
-  Bools = str Bool-type
-  Nats  = str Nat-type
-  Eqs   = str Eq-types
-  Ids   = str Id-types
-
 -- TODO: define ITT₁ and ETT₁ with one universe closed under the type formers
 
 -- TODO (maybe): define ITT and ETT with a hierarchy of universes closed under type formers

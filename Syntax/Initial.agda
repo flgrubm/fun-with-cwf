@@ -45,12 +45,8 @@ open import Syntax.ElimProp t
 module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
                   (K : Model-Morphism t Syn N) where
 
-  open Model N
-    renaming ( cwf to M ; Πs to MΠ ; Σs to MΣ ; ⊥s to M⊥ ; Units to MU ; Bools to MB
-             ; Nats to MN ; Eqs to ME ; Ids to MI )
-  open Model-Morphism K using ()
-    renaming ( cwfMor to F ; Πmor to FΠ ; Σmor to FΣ ; ⊥mor to F⊥ ; Unitmor to FU
-             ; Boolmor to FB ; Natmor to FN ; Eqmor to FE ; Idmor to FI )
+  open Model N renaming (cwf to M)
+  open Model-Morphism K renaming (cwfMor to F)
 
   private
     module C  = Category C
@@ -182,8 +178,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Unit-type) where
 
     private
-      module MU = Unit-Structure (MU w)
-      module FU = Unit-Morphism (FU w)
+      module MU = Unit-Structure (str Unit-type w)
+      module FU = Unit-Morphism (mor Unit-type w)
 
     opaque
       UnitR : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ (UnitTy w) MU.UnitTy
@@ -199,8 +195,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has ⊥-type) where
 
     private
-      module M⊥ = ⊥-Structure (M⊥ w)
-      module F⊥ = ⊥-Morphism (F⊥ w)
+      module M⊥ = ⊥-Structure (str ⊥-type w)
+      module F⊥ = ⊥-Morphism (mor ⊥-type w)
 
     opaque
       ⊥R : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ (⊥Ty w) M⊥.⊥Ty
@@ -216,8 +212,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Bool-type) where
 
     private
-      module MB = Bool-Structure (MB w)
-      module FB = Bool-Morphism (FB w)
+      module MB = Bool-Structure (str Bool-type w)
+      module FB = Bool-Morphism (mor Bool-type w)
 
     opaque
       BoolR : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ (BoolTy w) MB.BoolTy
@@ -244,8 +240,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Nat-type) where
 
     private
-      module MN = Nat-Structure (MN w)
-      module FN = Nat-Morphism (FN w)
+      module MN = Nat-Structure (str Nat-type w)
+      module FN = Nat-Morphism (mor Nat-type w)
 
     opaque
       NatR : (Γᴾ : F₀ Γ ≡ G) → TyR Γᴾ (NatTy w) MN.NatTy
@@ -279,8 +275,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Π-types) where
 
     private
-      module MΠ = Π-Structure (MΠ w)
-      module FΠ = Π-Morphism (FΠ w)
+      module MΠ = Π-Structure (str Π-types w)
+      module FΠ = Π-Morphism (mor Π-types w)
 
     opaque
       ΠR : (A : Ty Γ) (B : Ty (Γ ▹ A)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
@@ -313,8 +309,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Σ-types) where
 
     private
-      module MΣ = Σ-Structure (MΣ w)
-      module FΣ = Σ-Morphism (FΣ w)
+      module MΣ = Σ-Structure (str Σ-types w)
+      module FΣ = Σ-Morphism (mor Σ-types w)
 
     opaque
       ΣR : (A : Ty Γ) (B : Ty (Γ ▹ A)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
@@ -360,8 +356,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Eq-types) where
 
     private
-      module E   = Eq-Structure (ME w)
-      module FEq = Eq-Morphism (FE w)
+      module E   = Eq-Structure (str Eq-types w)
+      module FEq = Eq-Morphism (mor Eq-types w)
 
     opaque
       EqR : (A : Ty Γ) (a b : Tm Γ A) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) → TyR Γᴾ A AM
@@ -389,8 +385,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   module _ (w : has Id-types) where
 
     private
-      module I   = Id-Structure (MI w)
-      module FId = Id-Morphism (FI w)
+      module I   = Id-Structure (str Id-types w)
+      module FId = Id-Morphism (mor Id-types w)
       module SI  = Id-Structure (SynId w)
 
     opaque
@@ -501,19 +497,21 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.unitᴹ Γᴾ {w}                   = unitR w _ Γᴾ
   methods .Methods.⊥ᴹ Γᴾ w                        = ⊥R w Γᴾ
   methods .Methods.q⊥ᴹ Δᴾ {w} σ                   =
-    qVar Δᴾ (⊥R w Δᴾ) (⊥-Structure.q⊥≡q (Syn⊥ w) σ) (⊥-Structure.q⊥≡q (M⊥ w) _)
+    qVar Δᴾ (⊥R w Δᴾ) (⊥-Structure.q⊥≡q (Syn⊥ w) σ) (⊥-Structure.q⊥≡q (str ⊥-type w) _)
   methods .Methods.⊥-elimᴹ Γᴾ {w} {A} Aᴾ          = ⊥-elimR w A _ Γᴾ (⊥R w Γᴾ) _ Aᴾ
   methods .Methods.Boolᴹ Γᴾ w                     = BoolR w Γᴾ
   methods .Methods.trueᴹ Γᴾ {w}                   = trueR w _ Γᴾ
   methods .Methods.falseᴹ Γᴾ {w}                  = falseR w _ Γᴾ
   methods .Methods.qBoolᴹ Δᴾ {w} σ                =
-    qVar Δᴾ (BoolR w Δᴾ) (Bool-Structure.qBool≡q (SynBool w) σ) (Bool-Structure.qBool≡q (MB w) _)
+    qVar Δᴾ (BoolR w Δᴾ) (Bool-Structure.qBool≡q (SynBool w) σ)
+         (Bool-Structure.qBool≡q (str Bool-type w) _)
   methods .Methods.Bool-elimᴹ Γᴾ {w} {A} Aᴾ {t} tᴾ {f} fᴾ =
     Bool-elimR w A t f _ Γᴾ (BoolR w Γᴾ) _ Aᴾ _ tᴾ _ fᴾ
   methods .Methods.Natᴹ Γᴾ w                      = NatR w Γᴾ
   methods .Methods.zeroᴹ Γᴾ {w}                   = zeroR w _ Γᴾ
   methods .Methods.qNatᴹ Δᴾ {w} σ                 =
-    qVar Δᴾ (NatR w Δᴾ) (Nat-Structure.qNat≡q (SynNat w) σ) (Nat-Structure.qNat≡q (MN w) _)
+    qVar Δᴾ (NatR w Δᴾ) (Nat-Structure.qNat≡q (SynNat w) σ)
+         (Nat-Structure.qNat≡q (str Nat-type w) _)
   methods .Methods.sucᴹ Γᴾ {w}                    = sucR w _ Γᴾ (NatR w Γᴾ)
   methods .Methods.Nat-elimᴹ Γᴾ {w} {A} Aᴾ {Az} zᴾ {As} sᴾ =
     Nat-elimR w A Az As _ Γᴾ (NatR w Γᴾ) _ Aᴾ _ zᴾ _ sᴾ
@@ -531,7 +529,7 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.reflId'ᴹ Γᴾ {w} Aᴾ {a} aᴾ      = reflIdR w a _ Γᴾ _ Aᴾ _ aᴾ .snd
   methods .Methods.qIdᴹ Δᴾ Γᴾ {w} Aᴾ {a} aᴾ {σ} σᴾ =
     qVar (▹R Δᴾ ([]TyR Aᴾ σᴾ)) (IdFromR w Δᴾ ([]TyR Aᴾ σᴾ) ([]TmR aᴾ σᴾ))
-         (Id-Structure.qId≡q (SynId w) a σ) (Id-Structure.qId≡q (MI w) _ _)
+         (Id-Structure.qId≡q (SynId w) a σ) (Id-Structure.qId≡q (str Id-types w) _ _)
   methods .Methods.Id-elimᴹ Γᴾ {w} Aᴾ {a} aᴾ {P} Pᴾ {d} dᴾ =
     Id-elimR w a P d _ Γᴾ _ Aᴾ _ aᴾ (IdFromR w Γᴾ Aᴾ aᴾ) _ Pᴾ _ dᴾ
 

@@ -1,7 +1,7 @@
 -- The syntactic model is initial
-open import CwF.Models using (Theory)
+open import CwF.Models using (TypeTheory)
 
-module Syntax.Initial (t : Theory) where
+module Syntax.Initial (t : TypeTheory) where
 
 open import Agda.Primitive using (_⊔_)
 

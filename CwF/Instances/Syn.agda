@@ -1,9 +1,9 @@
 -- | The syntactic model
 --
--- This import has to come first as the module is parameterized by a Theory
-open import CwF.Models using (Theory)
+-- This import has to come first as the module is parameterized by a TypeTheory
+open import CwF.Models using (TypeTheory)
 
-module CwF.Instances.Syn (t : Theory) where
+module CwF.Instances.Syn (t : TypeTheory) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism

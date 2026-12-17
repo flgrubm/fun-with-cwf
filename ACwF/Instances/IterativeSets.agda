@@ -24,6 +24,7 @@ open import ACwF.Nat
 open import ACwF.Unit
 open import ACwF.Bool
 open import ACwF.Empty
+open import ACwF.W
 open import ACwF.Models
 
 open import Cubical.Data.IterativeSets.Base renaming (V⁰ to V ; El⁰ to El ; isSetEl⁰ to isSetEl)
@@ -34,6 +35,8 @@ open import Cubical.Data.IterativeSets.Identity
 open import Cubical.Data.IterativeSets.Nat
 open import Cubical.Data.IterativeSets.Empty
 open import Cubical.Data.IterativeSets.Bool
+open import Cubical.Data.IterativeSets.W
+open import Cubical.Data.W.W using (sup-W)
 
 open import Utils.VCat -- TODO: upstream?
 
@@ -190,3 +193,69 @@ V-ITT₀ = V-Model itt₀
 
 V-ETT₀ : ETT₀ (VCat ℓ) (ℓ-suc ℓ) ℓ
 V-ETT₀ = V-Model ett₀
+
+-- `El (W⁰ A B)` is `W`, so the constructor is `sup-W` and the eliminator is
+-- structural recursion on the tree.
+private
+  open module VCatOps {ℓ : Level} = Category (VCat ℓ) using (_∘_)
+  open module VΠOps {ℓ : Level} = Π-Structure (V-Π-Structure {ℓ}) using () renaming (ΠTy to ΠTyV)
+
+  WTyV : {Γ : V {ℓ}} (A : Ty Γ) (B : Ty (Γ ▹ A))
+       → -------------------------------------
+         Ty Γ
+  WTyV A B x = W⁰ (A x) (λ a → B (x , a))
+
+  NodeV : {Γ : V {ℓ}} (A : Ty Γ) (B : Ty (Γ ▹ A))
+        → -------------------------------------
+          V
+  NodeV A B = _ ▹ A ▹ ΠTyV B (WTyV A B [ p ∘ p ]Ty)
+
+  module _ {Γ : V {ℓ}} {A : Ty Γ} {B : Ty (Γ ▹ A)} where
+
+    supSubV : El (NodeV A B) → El (Γ ▹ WTyV A B)
+    supSubV ((x , a) , f) = x , sup-W a f
+
+    branchSubV : El (NodeV A B ▹ B [ p ]Ty) → El (Γ ▹ WTyV A B)
+    branchSubV (((x , _) , f) , b) = x , f b
+
+    MethodTyV : (P : Ty (Γ ▹ WTyV A B))
+              → ---------------------------
+                Ty (NodeV A B)
+    MethodTyV P = ΠTyV (ΠTyV (B [ p ]Ty) (P [ branchSubV ]Ty)) (P [ supSubV ]Ty [ p ]Ty)
+
+    -- structural recursion on the tree
+    elimV : (P : Ty (Γ ▹ WTyV A B)) (m : Tm (NodeV A B) (MethodTyV P))
+            (x : El Γ) (w : El (WTyV A B x))
+          → ----------------------------------------------------------
+            El (P (x , w))
+    elimV P m x (sup-W a f) = m ((x , a) , f) (λ b → elimV P m x (f b))
+
+  -- the eliminator commutes with substitution, given related methods
+  elimV[] : {Γ Δ : V {ℓ}} {A : Ty Γ} {B : Ty (Γ ▹ A)} (P : Ty (Γ ▹ WTyV A B))
+            (m : Tm (NodeV A B) (MethodTyV P)) (σ : El Δ → El Γ)
+            {m' : Tm (NodeV (A [ σ ]Ty) (B [ σ ⁺ ]Ty)) (MethodTyV (P [ σ ⁺ ]Ty))}
+            (pm : m [ (λ ((x , a) , f) → (σ x , a) , f) ]Tm ≡ m')
+            (x : El Δ) (w : El (WTyV A B (σ x)))
+          → -------------------------------------------------------------------
+            elimV P m (σ x) w ≡ elimV (P [ σ ⁺ ]Ty) m' x w
+  elimV[] P m σ pm x (sup-W a f) =
+    cong₂ (λ g ih → g ih) (funExt⁻ pm ((x , a) , f))
+          (funExt λ b → elimV[] P m σ pm x (f b))
+
+open W-Structure
+
+V-W-Structure : W-Structure (VCwF {ℓ}) V-Π-Structure
+V-W-Structure .WTy                = WTyV
+V-W-Structure .W[]Ty _ _ _        = refl
+V-W-Structure .qW _               = q
+V-W-Structure .qW≡q _             = refl , refl
+V-W-Structure .qNode _            = q
+V-W-Structure .qNode≡q _          = refl , refl
+V-W-Structure .Wsup ((x , a) , f) = sup-W a f
+V-W-Structure .Wsup[]Tm _         = refl , refl
+V-W-Structure .qSubtrees          = q
+V-W-Structure .qSubtrees≡q        = refl , refl
+V-W-Structure .W-elim P m (x , w) = elimV P m x w
+V-W-Structure .W-elimβ _ _        = refl , refl
+V-W-Structure .W-elim[]Tm P m σ pm =
+  funExt λ (x , w) → elimV[] P m σ (≡Tm→≡ pm) x w

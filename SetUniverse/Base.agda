@@ -6,6 +6,7 @@ open import Cubical.Foundations.Function
 open import Cubical.Foundations.HLevels
 
 open import Cubical.Data.Sigma
+open import Cubical.Data.W.W using () renaming (W to 𝕎)
 open import Cubical.Data.Unit
 
 -- A "set universe" is a set U of codes with a decoding function
@@ -133,3 +134,13 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
     field
       BoolU   : U
       BoolIso : Iso (El BoolU) Bool
+
+  -- W-types: a code for the type of well-founded trees with labels in `A`
+  -- and branching `B`, decoding to `W` up to an iso.
+  record hasW : Type (ℓ-max ℓU ℓEl) where
+    no-eta-equality
+
+    field
+      WU   : (A : U) (B : El A → U) → U
+      WIso : (A : U) (B : El A → U)
+           → Iso (El (WU A B)) (𝕎 (El A) (λ a → El (B a)))

@@ -34,3 +34,4 @@ module _ (ℓ : Level) where
   hasΠUnit .hasΠ.PiIso _ _ .Iso.sec _ _ _ = tt*
   hasΠUnit .hasΠ.PiIso _ _ .Iso.ret tt* = refl
 
+  -- No `hasW`: W with one label and one branch is empty, not `Unit*`.

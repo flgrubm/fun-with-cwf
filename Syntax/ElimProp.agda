@@ -14,9 +14,9 @@
 -- Motive and methods are records so that a proof by induction (see Initial)
 -- can give each case as a separate named clause.
 --
-open import CwF.Models using (Theory; Former)
+open import CwF.Models using (TypeTheory; TypeFormer)
 
-module Syntax.ElimProp (t : Theory) where
+module Syntax.ElimProp (t : TypeTheory) where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -25,7 +25,7 @@ open import Cubical.Foundations.Path using (isProp→SquareP)
 
 open import Syntax.Base t
 
-open Former
+open TypeFormer
 
 private
   variable

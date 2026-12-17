@@ -10,9 +10,9 @@
 -- everything by refl, except that the laws for the eliminators are stated
 -- over paths of contexts that are here only equal to refl.
 --
-open import CwF.Models using (Theory)
+open import CwF.Models using (TypeTheory)
 
-module Syntax.Recursor (t : Theory) where
+module Syntax.Recursor (t : TypeTheory) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws using (rUnit; lUnit)

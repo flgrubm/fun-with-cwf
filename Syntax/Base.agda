@@ -1,14 +1,14 @@
 -- The syntax of type theory, as a QIIT for the theory t
-open import CwF.Models using (Theory; Has; Former)
+open import CwF.Models using (TypeTheory; Has; TypeFormer)
 
-module Syntax.Base (t : Theory) where
+module Syntax.Base (t : TypeTheory) where
 
 open import Cubical.Foundations.Prelude
 
-open Former
+open TypeFormer
 
 -- The theory has the type former f
-has : Former → Type
+has : TypeFormer → Type
 has = Has t
 
 infixl 30 _▹_

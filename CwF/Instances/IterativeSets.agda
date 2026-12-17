@@ -171,7 +171,7 @@ V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
   funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
 -- Now package everything up
-V-Model : (t : Theory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
+V-Model : (t : TypeTheory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
 V-Model t .Model.cwf             = VCwF
 V-Model t .Model.str Π-types   _ = V-Π-Structure
 V-Model t .Model.str Σ-types   _ = V-Σ-Structure

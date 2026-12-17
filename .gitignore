@@ -11,3 +11,8 @@ _build/
 # nix build
 result
 result-*
+
+# Agda profiling output and Emacs lock/autosave files
+profile.log
+\#*#
+.#*

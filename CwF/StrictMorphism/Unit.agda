@@ -1,0 +1,44 @@
+module CwF.StrictMorphism.Unit where
+
+open import Agda.Primitive using (_⊔_)
+
+open import Cubical.Foundations.Prelude
+
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor
+
+open import CwF.Base
+open import CwF.Unit
+open import CwF.StrictMorphism.Base
+
+open Category
+open Functor
+
+module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
+         {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'}
+         (F : CwFMorphism C D X Y) (SX : Unit-Structure X) (SY : Unit-Structure Y) where
+
+  open CwFMorphism F
+
+  private
+    module Y = Algebraic.CwF Y
+    module SX = Unit-Structure SX
+    module SY = Unit-Structure SY
+
+    F₀ : C .ob → D .ob
+    F₀ = ctxMorph .F-ob
+
+  private
+    variable
+      Γ : C .ob
+
+  record Unit-Morphism : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
+
+    no-eta-equality
+
+    field
+      preservesUnitTy : tyMorph (SX.UnitTy {Γ}) ≡ SY.UnitTy
+
+  isPropUnit-Morphism : isProp Unit-Morphism
+  isPropUnit-Morphism a b i .Unit-Morphism.preservesUnitTy =
+    Y.isSetTy _ _ _ (a .Unit-Morphism.preservesUnitTy) (b .Unit-Morphism.preservesUnitTy) i

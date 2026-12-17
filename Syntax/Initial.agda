@@ -1,5 +1,5 @@
 -- The syntactic model is initial
-open import ACwF.Models using (Theory; HasId; HasEq)
+open import CwF.Models using (Theory; HasId; HasEq)
 
 module Syntax.Initial (t : Theory) where
 
@@ -14,27 +14,27 @@ open import Cubical.Categories.Functor
 
 open import Cubical.Data.Sigma
 
-open import ACwF.Base
-open import ACwF.Pi
-open import ACwF.Sigma
-open import ACwF.Empty
-open import ACwF.Unit
-open import ACwF.Bool
-open import ACwF.Nat
-open import ACwF.Eq
-open import ACwF.Id
-open import ACwF.Models
-open import ACwF.StrictMorphism.Base
-open import ACwF.StrictMorphism.Pi
-open import ACwF.StrictMorphism.Sigma
-open import ACwF.StrictMorphism.Empty
-open import ACwF.StrictMorphism.Unit
-open import ACwF.StrictMorphism.Bool
-open import ACwF.StrictMorphism.Nat
-open import ACwF.StrictMorphism.Eq
-open import ACwF.StrictMorphism.Id
-open import ACwF.StrictMorphism.Models
-open import ACwF.Instances.Syn t
+open import CwF.Base
+open import CwF.Pi
+open import CwF.Sigma
+open import CwF.Empty
+open import CwF.Unit
+open import CwF.Bool
+open import CwF.Nat
+open import CwF.Eq
+open import CwF.Id
+open import CwF.Models
+open import CwF.StrictMorphism.Base
+open import CwF.StrictMorphism.Pi
+open import CwF.StrictMorphism.Sigma
+open import CwF.StrictMorphism.Empty
+open import CwF.StrictMorphism.Unit
+open import CwF.StrictMorphism.Bool
+open import CwF.StrictMorphism.Nat
+open import CwF.StrictMorphism.Eq
+open import CwF.StrictMorphism.Id
+open import CwF.StrictMorphism.Models
+open import CwF.Instances.Syn t
 
 open import Syntax.Base t
 open import Syntax.Recursor t

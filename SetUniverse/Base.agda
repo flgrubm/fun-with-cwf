@@ -146,6 +146,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   -- | Set quotients: a code for the quotient of `A` by a relation `R`,
   -- decoding to the set quotient (up to an iso; `idIso` for V⁰).
   record hasQuotient : Type (ℓ-max ℓU ℓEl) where
+    no-eta-equality
+
     field
       Quot    : (A : U) (R : El A → El A → U) → U
       QuotIso : (A : U) (R : El A → El A → U)

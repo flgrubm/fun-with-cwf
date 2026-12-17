@@ -138,6 +138,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   -- W-types: a code for the type of well-founded trees with labels in `A`
   -- and branching `B`, decoding to `W` up to an iso.
   record hasW : Type (ℓ-max ℓU ℓEl) where
+    no-eta-equality
+
     field
       WU   : (A : U) (B : El A → U) → U
       WIso : (A : U) (B : El A → U)

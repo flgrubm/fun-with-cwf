@@ -44,8 +44,13 @@
           # Typechecks every module of the library (`agda --build-library`).
           default = pkgs.agdaPackages.mkDerivation {
             pname = "fun-with-cwf";
-            version = "0-unstable-${self.lastModifiedDate or "dirty"}";
-            src = ./.;
+            version = "0";
+            # Only the files Agda reads, and no commit date in the version, so
+            # that a commit that leaves them alone does not typecheck again.
+            src = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.fileFilter (file: file.hasExt "agda" || file.hasExt "agda-lib") ./.;
+            };
             libraryName = "FunWithCwf";
             libraryFile = "funwithcwf.agda-lib";
             buildInputs = [ (cubicalFor system) ];

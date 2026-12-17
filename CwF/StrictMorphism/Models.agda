@@ -63,15 +63,6 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
       cwfMor : CwFMorphism C D M.cwf N.cwf
       mor    : (f : TypeFormer) (w : Has t f) → Morphism f cwfMor (M.str f w) (N.str f w)
 
-    Πmor    = mor Π-types
-    Σmor    = mor Σ-types
-    ⊥mor    = mor ⊥-type
-    Unitmor = mor Unit-type
-    Boolmor = mor Bool-type
-    Natmor  = mor Nat-type
-    Eqmor   = mor Eq-types
-    Idmor   = mor Id-types
-
   open Model-Morphism
 
   -- Two of them are equal as soon as their morphisms of CwFs are:

@@ -47,21 +47,19 @@ open import Syntax.Base t
 -- The interpretation of the syntax in a model N
 module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm) where
 
-  open Model N
-    renaming ( cwf to M ; Πs to MΠ ; Σs to MΣ ; ⊥s to M⊥ ; Units to MU ; Bools to MB
-             ; Nats to MN ; Eqs to ME ; Ids to MI )
+  open Model N renaming (cwf to M)
 
   private
     module C = Category C
     module M = Algebraic.CwF M
-    module MΠ (w : has Π-types) = Π-Structure (MΠ w)
-    module MΣ (w : has Σ-types) = Σ-Structure (MΣ w)
-    module M⊥ (w : has ⊥-type) = ⊥-Structure (M⊥ w)
-    module MU (w : has Unit-type) = Unit-Structure (MU w)
-    module MB (w : has Bool-type) = Bool-Structure (MB w)
-    module MN (w : has Nat-type) = Nat-Structure (MN w)
-    module ME (w : has Eq-types) = Eq-Structure (ME w)
-    module MI (w : has Id-types) = Id-Structure (MI w)
+    module MΠ (w : has Π-types) = Π-Structure (str Π-types w)
+    module MΣ (w : has Σ-types) = Σ-Structure (str Σ-types w)
+    module M⊥ (w : has ⊥-type) = ⊥-Structure (str ⊥-type w)
+    module MU (w : has Unit-type) = Unit-Structure (str Unit-type w)
+    module MB (w : has Bool-type) = Bool-Structure (str Bool-type w)
+    module MN (w : has Nat-type) = Nat-Structure (str Nat-type w)
+    module ME (w : has Eq-types) = Eq-Structure (str Eq-types w)
+    module MI (w : has Id-types) = Id-Structure (str Id-types w)
 
   private
     -- uniqueness of equality proofs in the form of the syntax
@@ -431,12 +429,12 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-morphism .preservesq      = M.≡Tm→PathP M.reflTm _
 
   -- ... and of the type formers
-  ⟦⟧-Π : (w : has Π-types) → Π-Morphism ⟦⟧-morphism (SynΠ w) (MΠ w)
+  ⟦⟧-Π : (w : has Π-types) → Π-Morphism ⟦⟧-morphism (SynΠ w) (str Π-types w)
   ⟦⟧-Π w .Π-Morphism.preservesΠTy A B pB        = cong (MΠ.ΠTy w ⟦ A ⟧Ty) pB
   ⟦⟧-Π w .Π-Morphism.preserves-lam {A = A} f pB pf =
     cong (MΠ.ΠTy w ⟦ A ⟧Ty) pB , (λ i → MΠ.lam w (pf i))
 
-  ⟦⟧-Σ : (w : has Σ-types) → Σ-Morphism ⟦⟧-morphism (SynΣ w) (MΣ w)
+  ⟦⟧-Σ : (w : has Σ-types) → Σ-Morphism ⟦⟧-morphism (SynΣ w) (str Σ-types w)
   ⟦⟧-Σ w .Σ-Morphism.preservesΣTy A B pB = cong (MΣ.ΣTy w ⟦ A ⟧Ty) pB
   ⟦⟧-Σ w .Σ-Morphism.preserves-pair {A = A} a b pB pb =
       cong (MΣ.ΣTy w ⟦ A ⟧Ty) pB
@@ -448,7 +446,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     ▹loop : {G : C.ob} {T : M.Ty G} (e : T ≡ T) → refl ≡ refl ∙ cong (G M.▹_) e
     ▹loop {G} e = rUnit refl ∙ cong (λ e → refl ∙ cong (G M.▹_) e) (M.isSetTy _ _ _ refl e)
 
-  ⟦⟧-⊥ : (w : has ⊥-type) → ⊥-Morphism ⟦⟧-morphism (Syn⊥ w) (M⊥ w)
+  ⟦⟧-⊥ : (w : has ⊥-type) → ⊥-Morphism ⟦⟧-morphism (Syn⊥ w) (str ⊥-type w)
   ⟦⟧-⊥ w .⊥-Morphism.preserves⊥Ty = refl
   ⟦⟧-⊥ w .⊥-Morphism.preserves-⊥-elim {Γ} A e {A'} =
     J (λ d _ → (pA : PathP (λ i → M.Ty (d i)) ⟦ A ⟧Ty A')
@@ -456,10 +454,10 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
       (λ pA i → M⊥.⊥-elim w (pA i))
       (▹loop e)
 
-  ⟦⟧-Unit : (w : has Unit-type) → Unit-Morphism ⟦⟧-morphism (SynUnit w) (MU w)
+  ⟦⟧-Unit : (w : has Unit-type) → Unit-Morphism ⟦⟧-morphism (SynUnit w) (str Unit-type w)
   ⟦⟧-Unit w .Unit-Morphism.preservesUnitTy = refl
 
-  ⟦⟧-Bool : (w : has Bool-type) → Bool-Morphism ⟦⟧-morphism (SynBool w) (MB w)
+  ⟦⟧-Bool : (w : has Bool-type) → Bool-Morphism ⟦⟧-morphism (SynBool w) (str Bool-type w)
   ⟦⟧-Bool w .Bool-Morphism.preservesBoolTy  = refl
   ⟦⟧-Bool w .Bool-Morphism.preserves-Btrue  = M.reflTm
   ⟦⟧-Bool w .Bool-Morphism.preserves-Bfalse = M.reflTm
@@ -494,7 +492,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
       J> (J> (J> λ pz es ps →
         cong₂ (MN.Nat-elim w A) (M.≡Tm→≡ pz) (M.≡Tm→≡ (es , ps))))
 
-  ⟦⟧-Nat : (w : has Nat-type) → Nat-Morphism ⟦⟧-morphism (SynNat w) (MN w)
+  ⟦⟧-Nat : (w : has Nat-type) → Nat-Morphism ⟦⟧-morphism (SynNat w) (str Nat-type w)
   ⟦⟧-Nat w .Nat-Morphism.preservesNatTy  = refl
   ⟦⟧-Nat w .Nat-Morphism.preserves-Nzero = M.reflTm
   ⟦⟧-Nat w .Nat-Morphism.preserves-Nsuc {Γ} e =
@@ -505,7 +503,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-Nat w .Nat-Morphism.preserves-Nat-elim {Γ} A Az As e {A'} pA pz es ps =
     Nat-elim-pres w ⟦ A ⟧Ty ⟦ Az ⟧Tm ⟦ As ⟧Tm _ (▹loop e) A' pA _ (lUnit _) pz es ps
 
-  ⟦⟧-Eq : (w : has Eq-types) → Eq-Morphism ⟦⟧-morphism (SynEq w) (ME w)
+  ⟦⟧-Eq : (w : has Eq-types) → Eq-Morphism ⟦⟧-morphism (SynEq w) (str Eq-types w)
   ⟦⟧-Eq w .Eq-Morphism.preservesEqTy A a b = refl
   ⟦⟧-Eq w .Eq-Morphism.preserves-eqIntro {A = A} {a} {b} e =
           CwFMorphism.tmMorph≡Tm ⟦⟧-morphism (eqIntroS≡ w e)
@@ -528,7 +526,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     Id-elim-pres w a P d =
       J> (J> (J> λ pd → cong (MI.Id-elim w a P) (M.≡Tm→≡ pd)))
 
-  ⟦⟧-Id : (w : has Id-types) → Id-Morphism ⟦⟧-morphism (SynId w) (MI w)
+  ⟦⟧-Id : (w : has Id-types) → Id-Morphism ⟦⟧-morphism (SynId w) (str Id-types w)
   ⟦⟧-Id w .Id-Morphism.preservesIdTy A a b = refl
   ⟦⟧-Id w .Id-Morphism.preserves-reflId a  = M.reflTm
   ⟦⟧-Id w .Id-Morphism.preserves-Id-elim a P d e {P'} pP pd =

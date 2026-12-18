@@ -7,6 +7,7 @@ open import Cubical.Categories.Category
 
 open import CwF.Base
 open import CwF.Pi
+open import CwF.PiWithoutEta
 open import CwF.Sigma
 open import CwF.Empty
 open import CwF.Unit
@@ -20,6 +21,8 @@ open import CwF.Eq
 -- The type formers that a type theory can have
 data TypeFormer : Type where
   Π-types Σ-types ⊥-type Unit-type Bool-type Nat-type Eq-types Id-types : TypeFormer
+  -- function types without the η-rule
+  Π-types-without-η : TypeFormer
 
 TypeFormers : Type₁
 TypeFormers = ℙ TypeFormer
@@ -41,6 +44,7 @@ Structure Bool-type = Bool-Structure
 Structure Nat-type  = Nat-Structure
 Structure Eq-types  = Eq-Structure
 Structure Id-types  = Id-Structure
+Structure Π-types-without-η = ΠWithoutEta-Structure
 
 -- A model over the category C: a CwF with the type formers of fs
 record Model (C : Category ℓOb ℓHom) (fs : TypeFormers) (ℓTy ℓTm : Level)

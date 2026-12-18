@@ -20,6 +20,7 @@ open import CwF.StrictMorphism.Bool
 open import CwF.StrictMorphism.Nat
 open import CwF.StrictMorphism.Eq
 open import CwF.StrictMorphism.Id
+open import CwF.StrictMorphism.PiWithoutEta
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
          {X : Algebraic.CwF C ℓTy ℓTm} {Y : Algebraic.CwF D ℓTy' ℓTm'} where
@@ -35,6 +36,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   Morphism Nat-type  = Nat-Morphism
   Morphism Eq-types  = Eq-Morphism
   Morphism Id-types  = Id-Morphism
+  Morphism Π-types-without-η = ΠWithoutEta-Morphism
 
   isPropMorphism : (f : TypeFormer) (F : CwFMorphism C D X Y)
                    (SX : Structure f X) (SY : Structure f Y)
@@ -47,6 +49,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   isPropMorphism Nat-type  = isPropNat-Morphism
   isPropMorphism Eq-types  = isPropEq-Morphism
   isPropMorphism Id-types  = isPropId-Morphism
+  isPropMorphism Π-types-without-η = isPropΠWithoutEta-Morphism
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 

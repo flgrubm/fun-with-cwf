@@ -15,6 +15,7 @@ open import Cubical.Data.Unit using (tt)
 
 open import CwF.Base
 open import CwF.Pi
+open import CwF.PiWithoutEta
 open import CwF.Sigma
 open import CwF.Empty
 open import CwF.Unit
@@ -95,6 +96,16 @@ SynΠ w .Π-Structure.Π[]Ty      = Π[]Ty w
 SynΠ w .Π-Structure.ΠTmIso A B = iso app lam Πβ Πη
 SynΠ w .Π-Structure.lam[]Tm {A = A} {B} f σ =
   Π[]Ty w A B σ , lam[]Tm f σ (Π[]Ty w A B σ)
+
+SynΠ⁻ : has Π-types-without-η → ΠWithoutEta-Structure SynCwF
+SynΠ⁻ w .ΠWithoutEta-Structure.ΠTy   = Π⁻Ty w
+SynΠ⁻ w .ΠWithoutEta-Structure.Π[]Ty = Π⁻[]Ty w
+SynΠ⁻ w .ΠWithoutEta-Structure.lam   = lam⁻
+SynΠ⁻ w .ΠWithoutEta-Structure.app   = app⁻
+SynΠ⁻ w .ΠWithoutEta-Structure.Πβ    = Π⁻β
+SynΠ⁻ w .ΠWithoutEta-Structure.lam[]Tm {A = A} {B} f σ =
+  Π⁻[]Ty w A B σ , lam⁻[]Tm f σ (Π⁻[]Ty w A B σ)
+SynΠ⁻ w .ΠWithoutEta-Structure.app[]Tm F σ (e , pF) = app⁻[]Tm F σ e pF
 
 SynΣ : has Σ-types → Σ-Structure SynCwF
 SynΣ w .Σ-Structure.ΣTy        = ΣTy w
@@ -243,3 +254,4 @@ Syn .Model.str Bool-type = SynBool
 Syn .Model.str Nat-type  = SynNat
 Syn .Model.str Eq-types  = SynEq
 Syn .Model.str Id-types  = SynId
+Syn .Model.str Π-types-without-η = SynΠ⁻

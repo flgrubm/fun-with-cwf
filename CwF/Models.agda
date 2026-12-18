@@ -15,13 +15,12 @@ open import CwF.Nat
 open import CwF.Id
 open import CwF.Eq
 
--- | Type formers and theories
+-- | Type formers
 
 -- The type formers that a type theory can have
 data TypeFormer : Type where
   Π-types Σ-types ⊥-type Unit-type Bool-type Nat-type Eq-types Id-types : TypeFormer
 
--- A collection of type formers
 TypeFormers : Type₁
 TypeFormers = ℙ TypeFormer
 

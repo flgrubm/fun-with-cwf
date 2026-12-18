@@ -27,9 +27,9 @@ DecPropCwF : Algebraic.CwF DecPropCat ℓ-zero ℓ-zero
 DecPropCwF = UCwF DecProp-SetUniverse hasUnitDecProp hasΣDecProp
 
 -- The model, for any theory
-DecProp-Model : (t : TypeTheory) → Model DecPropCat t ℓ-zero ℓ-zero
-DecProp-Model t .Model.cwf     = DecPropCwF
-DecProp-Model t .Model.str f _ = str f
+DecProp-Model : (fs : TypeFormers) → Model DecPropCat fs ℓ-zero ℓ-zero
+DecProp-Model fs .Model.cwf     = DecPropCwF
+DecProp-Model fs .Model.str f _ = str f
   where
     str : (f : TypeFormer) → Structure f DecPropCwF
     str Π-types   = U-Structure _ _ _ Π-types hasΠDecProp

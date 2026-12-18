@@ -10,6 +10,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Unit
 open import Cubical.Data.Empty as ⊥ using ()
 open import Cubical.Relation.Nullary using (¬_)
+open import Cubical.Foundations.Powerset using (_∈_)
 
 open import Cubical.Categories.Category
 
@@ -26,10 +27,10 @@ FinSetCat = UCat SetUniverseℕ
 FinSetCwF : Algebraic.CwF FinSetCat ℓ-zero ℓ-zero
 FinSetCwF = UCwF SetUniverseℕ hasUnitℕ hasΣℕ
 
-FinSet-Model : (t : TypeTheory) → ¬ Has t Nat-type → Model FinSetCat t ℓ-zero ℓ-zero
-FinSet-Model t ¬Nat = U-Model SetUniverseℕ hasUnitℕ hasΣℕ t supports
+FinSet-Model : (fs : TypeFormers) → ¬ (Nat-type ∈ fs) → Model FinSetCat fs ℓ-zero ℓ-zero
+FinSet-Model fs ¬Nat = U-Model SetUniverseℕ hasUnitℕ hasΣℕ fs supports
   where
-    supports : (f : TypeFormer) → Has t f → Supports SetUniverseℕ hasUnitℕ hasΣℕ f
+    supports : (f : TypeFormer) → f ∈ fs → Supports SetUniverseℕ hasUnitℕ hasΣℕ f
     supports Π-types   _ = hasΠℕ
     supports Σ-types   _ = tt*
     supports ⊥-type    _ = has⊥ℕ

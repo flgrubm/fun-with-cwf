@@ -50,9 +50,9 @@ Unit-Nat-Structure : Nat-Structure (UnitCwF {ℓ})
 Unit-Nat-Structure = Prop-Nat-Structure _ _ _ (λ _ → isPropUnit*)
 
 -- The model, for any theory
-Unit-Model : (t : TypeTheory) → Model (UnitCat ℓ) t ℓ ℓ
-Unit-Model t .Model.cwf = UnitCwF
-Unit-Model {ℓ} t .Model.str f _ = str f
+Unit-Model : (fs : TypeFormers) → Model (UnitCat ℓ) fs ℓ ℓ
+Unit-Model fs .Model.cwf = UnitCwF
+Unit-Model {ℓ} fs .Model.str f _ = str f
   where
     str : (f : TypeFormer) → Structure f UnitCwF
     str Π-types   = U-Structure _ _ _ Π-types (hasΠUnit ℓ)

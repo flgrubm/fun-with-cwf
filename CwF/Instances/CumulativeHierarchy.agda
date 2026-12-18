@@ -27,7 +27,7 @@ CumulativeCat ℓ = UCat (SetUniverseV {ℓ})
 CumulativeCwF : Algebraic.CwF (CumulativeCat ℓ) (ℓ-suc ℓ) ℓ
 CumulativeCwF = UCwF SetUniverseV hasUnitV hasΣV
 
-Cumulative-Model : (t : TypeTheory) → Model (CumulativeCat ℓ) t (ℓ-suc ℓ) ℓ
-Cumulative-Model t =
-  U-Model SetUniverseV hasUnitV hasΣV t
+Cumulative-Model : (fs : TypeFormers) → Model (CumulativeCat ℓ) fs (ℓ-suc ℓ) ℓ
+Cumulative-Model fs =
+  U-Model SetUniverseV hasUnitV hasΣV fs
     (λ f _ → supportsAll SetUniverseV hasUnitV hasΣV hasΠV hasEqV has⊥V hasBoolV hasℕV f)

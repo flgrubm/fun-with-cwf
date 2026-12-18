@@ -26,8 +26,8 @@ IRCat ℓ = UCat (SetUniverseIR {ℓ})
 IRCwF : Algebraic.CwF (IRCat ℓ) ℓ ℓ
 IRCwF = UCwF SetUniverseIR hasUnitIR hasΣIR
 
-IR-Model : (t : TypeTheory) → Model (IRCat ℓ) t ℓ ℓ
-IR-Model t =
-  U-Model SetUniverseIR hasUnitIR hasΣIR t
+IR-Model : (fs : TypeFormers) → Model (IRCat ℓ) fs ℓ ℓ
+IR-Model fs =
+  U-Model SetUniverseIR hasUnitIR hasΣIR fs
     (λ f _ → supportsAll SetUniverseIR hasUnitIR hasΣIR
                hasΠIR hasEqIR has⊥IR hasBoolIR hasℕIR f)

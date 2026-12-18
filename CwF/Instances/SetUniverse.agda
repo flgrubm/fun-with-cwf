@@ -12,6 +12,7 @@ open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Equiv.Properties
 open import Cubical.Foundations.Function
+open import Cubical.Foundations.Powerset using (_∈_)
 
 open import Cubical.Functions.FunExtEquiv
 
@@ -467,8 +468,8 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) (hasUnitSU : hasUnit
   U-Structure Eq-types  = U-Eq-Structure
   U-Structure Id-types  = U-Id-Structure
 
-  U-Model : (t : TypeTheory) → ((f : TypeFormer) → Has t f → Supports f)
-          → Model (UCat SU) t (ℓ-max ℓU ℓEl) ℓEl
+  U-Model : (fs : TypeFormers) → ((f : TypeFormer) → f ∈ fs → Supports f)
+          → Model (UCat SU) fs (ℓ-max ℓU ℓEl) ℓEl
   U-Model t s .Model.cwf     = UCwF
   U-Model t s .Model.str f w = U-Structure f (s f w)
 

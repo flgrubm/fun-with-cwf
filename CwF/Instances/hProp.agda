@@ -43,9 +43,9 @@ hProp-Nat-Structure : Nat-Structure (hPropCwF {ℓ})
 hProp-Nat-Structure = Prop-Nat-Structure _ _ _ snd
 
 -- The model, for any theory
-hProp-Model : (t : TypeTheory) → Model (hPropCat ℓ) t (ℓ-suc ℓ) ℓ
-hProp-Model t .Model.cwf = hPropCwF
-hProp-Model {ℓ} t .Model.str f _ = str f
+hProp-Model : (fs : TypeFormers) → Model (hPropCat ℓ) fs (ℓ-suc ℓ) ℓ
+hProp-Model fs .Model.cwf = hPropCwF
+hProp-Model {ℓ} fs .Model.str f _ = str f
   where
     str : (f : TypeFormer) → Structure f hPropCwF
     str Π-types   = U-Structure _ _ _ Π-types (hasΠ-hProp ℓ)

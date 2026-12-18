@@ -35,6 +35,39 @@ module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
   UCat .⋆Assoc _ _ _ = refl
   UCat .isSetHom {y = y} = isSet→ (isSetEl y)
 
+-- | Equality of elements of possibly different codes: a path of codes and a
+-- path of elements over it.  As U is a set the path of codes is irrelevant,
+-- so such equalities compose without keeping track of it.
+module ElPath {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where
+
+  open SetUniverse SU
+
+  private
+    variable
+      c c' c'' : U
+
+  infix 4 _≡El_
+  infixr 30 _∙El_
+
+  _≡El_ : El c → El c' → Type (ℓ-max ℓU ℓEl)
+  _≡El_ {c} {c'} x y = Σ[ e ∈ c ≡ c' ] PathP (λ i → El (e i)) x y
+
+  pathEl : {e : c ≡ c'} {x : El c} {y : El c'} → PathP (λ i → El (e i)) x y → x ≡El y
+  pathEl h = _ , h
+
+  symEl : {x : El c} {y : El c'} → x ≡El y → y ≡El x
+  symEl (e , h) = sym e , symP h
+
+  _∙El_ : {x : El c} {y : El c'} {z : El c''} → x ≡El y → y ≡El z → x ≡El z
+  (e , h) ∙El (e' , h') = e ∙ e' , compPathP' {B = El} h h'
+
+  -- over any path of codes
+  ≡El→PathP : {x : El c} {y : El c'} → x ≡El y → (e : c ≡ c') → PathP (λ i → El (e i)) x y
+  ≡El→PathP (_ , h) _ = ElPathP SU h
+
+  ≡El→≡ : {x y : El c} → x ≡El y → x ≡ y
+  ≡El→≡ h = ≡El→PathP h refl
+
 private variable ℓ ℓ' : Level
 
 module _ {ℓU ℓEl : Level} (SU : SetUniverse ℓU ℓEl) where

@@ -1,4 +1,5 @@
---Strict morphisms of models: morphisms of CwFs preserving all the type formers up to a path
+-- Strict morphisms of models: morphisms of CwFs preserving all the
+-- type formers up to a path
 module CwF.StrictMorphism.Models where
 
 open import Agda.Primitive using (_⊔_)
@@ -35,7 +36,6 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
   Morphism Eq-types  = Eq-Morphism
   Morphism Id-types  = Id-Morphism
 
-  -- ... which is a property
   isPropMorphism : (f : TypeFormer) (F : CwFMorphism C D X Y)
                    (SX : Structure f X) (SY : Structure f Y)
                  → isProp (Morphism f F SX SY)
@@ -65,10 +65,11 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
   open Model-Morphism
 
-  -- Two of them are equal as soon as their morphisms of CwFs are:
-  -- preserving a type former is a property
+  -- Two of them are equal as soon as their morphisms of CwFs are
   Model-Morphism≡ : {t : TypeTheory} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
-                    {F G : Model-Morphism t M N} → F .cwfMor ≡ G .cwfMor → F ≡ G
+                    {F G : Model-Morphism t M N}
+                  → F .cwfMor ≡ G .cwfMor
+                  → F ≡ G
   Model-Morphism≡ c i .cwfMor = c i
   Model-Morphism≡ {M = M} {N} {F} {G} c i .mor f w =
     isProp→PathP (λ i → isPropMorphism f (c i) (M .Model.str f w) (N .Model.str f w))

@@ -142,6 +142,16 @@ module _ {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) where
            → PT (▹ᴹ Γᴾ Aᴾ) B → {t : Tm Γ (ΠTy w A B)}
            → Pt Γᴾ t → Pt (▹ᴹ Γᴾ Aᴾ) (app {w = w} t)
 
+      -- Π-types without η
+      Π⁻ᴹ   : (Γᴾ : PC Γ) (w : has Π-types-without-η) {A : Ty Γ} (Aᴾ : PT Γᴾ A) {B : Ty (Γ ▹ A)}
+            → PT (▹ᴹ Γᴾ Aᴾ) B → PT Γᴾ (Π⁻Ty w A B)
+      lam⁻ᴹ : (Γᴾ : PC Γ) {w : has Π-types-without-η} {A : Ty Γ} (Aᴾ : PT Γᴾ A) {B : Ty (Γ ▹ A)}
+             {f : Tm (Γ ▹ A) B}
+           → Pt (▹ᴹ Γᴾ Aᴾ) f → Pt Γᴾ (lam⁻ {w = w} f)
+      app⁻ᴹ : (Γᴾ : PC Γ) {w : has Π-types-without-η} {A : Ty Γ} (Aᴾ : PT Γᴾ A) {B : Ty (Γ ▹ A)}
+           → PT (▹ᴹ Γᴾ Aᴾ) B → {t : Tm Γ (Π⁻Ty w A B)}
+           → Pt Γᴾ t → Pt (▹ᴹ Γᴾ Aᴾ) (app⁻ {w = w} t)
+
       -- Σ-types
       Σᴹ    : (Γᴾ : PC Γ) (w : has Σ-types) {A : Ty Γ} (Aᴾ : PT Γᴾ A) {B : Ty (Γ ▹ A)}
             → PT (▹ᴹ Γᴾ Aᴾ) B → PT Γᴾ (ΣTy w A B)
@@ -348,6 +358,9 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
     Π[]TyH : (w : has Π-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
            → PathP (λ i → PT (elimCon Δ) (Π[]Ty w A B σ i))
                    (elimTy (ΠTy w A B [ σ ]Ty)) (elimTy (ΠTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
+    Π⁻[]TyH : (w : has Π-types-without-η) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+           → PathP (λ i → PT (elimCon Δ) (Π⁻[]Ty w A B σ i))
+                   (elimTy (Π⁻Ty w A B [ σ ]Ty)) (elimTy (Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty)))
     ⊥-elim[]TmH : (w : has ⊥-type) (A : Ty (Γ ▹ ⊥Ty w)) (σ : Subst Δ Γ)
                 → PathP (λ i → Pt (elimCon (Δ ▹ ⊥Ty w)) (⊥-elim[]Tm {w = w} A σ i))
                         (elimTm (⊥-elim {w = w} A [ σ ⁺⊥ ]Tm))
@@ -407,6 +420,18 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
                (e : ΠTy w A B [ σ ]Ty ≡ ΠTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
              → PathP (λ i → Pt (elimCon Δ) (lam[]Tm {w = w} f σ e i))
                      (elimTm (lam {w = w} f [ σ ]Tm)) (elimTm (lam {w = w} (f [ σ ⁺ ]Tm)))
+    lam⁻[]TmH : (w : has Π-types-without-η) {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B)
+               (σ : Subst Δ Γ)
+               (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+             → PathP (λ i → Pt (elimCon Δ) (lam⁻[]Tm {w = w} f σ e i))
+                     (elimTm (lam⁻ {w = w} f [ σ ]Tm)) (elimTm (lam⁻ {w = w} (f [ σ ⁺ ]Tm)))
+    app⁻[]TmH : (w : has Π-types-without-η) {A : Ty Γ} {B : Ty (Γ ▹ A)}
+                (F : Tm Γ (Π⁻Ty w A B)) (σ : Subst Δ Γ)
+                {F' : Tm Δ (Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
+                (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+                (pF : PathP (λ i → Tm Δ (e i)) (F [ σ ]Tm) F')
+              → PathP (λ i → Pt (elimCon (Δ ▹ A [ σ ]Ty)) (app⁻[]Tm {w = w} F σ e pF i))
+                      (elimTm (app⁻ F [ σ ⁺ ]Tm)) (elimTm (app⁻ F'))
 
   elimCon ε       = εᴹ
   elimCon (Γ ▹ A) = ▹ᴹ (elimCon Γ) (elimTy A)
@@ -475,6 +500,8 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
           ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Natᴹ (elimCon Γ) w) (elimSubst σ)) (Natᴹ (elimCon Δ) w) i
   elimTy (ΠTy {Γ = Γ} w A B) = Πᴹ (elimCon Γ) w (elimTy A) (elimTy B)
   elimTy (Π[]Ty w A B σ i) = Π[]TyH w A B σ i
+  elimTy (Π⁻Ty {Γ = Γ} w A B) = Π⁻ᴹ (elimCon Γ) w (elimTy A) (elimTy B)
+  elimTy (Π⁻[]Ty w A B σ i) = Π⁻[]TyH w A B σ i
   elimTy (ΣTy {Γ = Γ} w A B) = Σᴹ (elimCon Γ) w (elimTy A) (elimTy B)
   elimTy (Σ[]Ty w A B σ i) = Σ[]TyH w A B σ i
   elimTy (IdTy {Γ = Γ} w A a b) = Idᴹ (elimCon Γ) w (elimTy A) (elimTm a) (elimTm b)
@@ -573,6 +600,15 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
     patht (elimCon Γ) (Πη {w = w} u)
           (lamᴹ (elimCon Γ) (elimTy A) (appᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u))) (elimTm u) i
   elimTm (lam[]Tm {w = w} f σ e i) = lam[]TmH w f σ e i
+  -- Π-types without η
+  elimTm (lam⁻ {Γ = Γ} {A = A} {B = B} f) = lam⁻ᴹ (elimCon Γ) (elimTy A) (elimTm f)
+  elimTm (app⁻ {Γ = Γ} {A = A} {B = B} u) = app⁻ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)
+  elimTm (Π⁻β {Γ = Γ} {w = w} {A = A} {B = B} f i) =
+    patht (▹ᴹ (elimCon Γ) (elimTy A)) (Π⁻β {w = w} f)
+          (app⁻ᴹ (elimCon Γ) (elimTy A) (elimTy B) (lam⁻ᴹ (elimCon Γ) (elimTy A) (elimTm f)))
+          (elimTm f) i
+  elimTm (lam⁻[]Tm {w = w} f σ e i) = lam⁻[]TmH w f σ e i
+  elimTm (app⁻[]Tm {w = w} F σ e pF i) = app⁻[]TmH w F σ e pF i
   -- Σ-types
   elimTm (pair {Γ = Γ} {A = A} {B = B} a b) = pairᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm a) (elimTm b)
   elimTm (π₁ {Γ = Γ} {A = A} {B = B} u) = π₁ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm u)
@@ -695,6 +731,32 @@ module Elim {ℓC ℓS ℓT ℓt : Level} (P : Motive ℓC ℓS ℓT ℓt) (m : 
           (lamᴹ (elimCon Δ) Aσ
                 ([]Tmᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTm f)
                        (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+
+  Π⁻[]TyH {Γ = Γ} {Δ = Δ} w A B σ =
+    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
+    pathT (elimCon Δ) (Π⁻[]Ty w A B σ)
+          ([]Tyᴹ (elimCon Δ) (elimCon Γ) (Π⁻ᴹ (elimCon Γ) w (elimTy A) (elimTy B)) (elimSubst σ))
+          (Π⁻ᴹ (elimCon Δ) w Aσ
+              ([]Tyᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTy B)
+                     (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+
+  lam⁻[]TmH {Γ = Γ} {Δ = Δ} w {A = A} {B = B} f σ e =
+    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in
+    patht (elimCon Δ) (lam⁻[]Tm {w = w} f σ e)
+          ([]Tmᴹ (elimCon Δ) (elimCon Γ) (lam⁻ᴹ (elimCon Γ) (elimTy A) (elimTm f)) (elimSubst σ))
+          (lam⁻ᴹ (elimCon Δ) Aσ
+                ([]Tmᴹ (▹ᴹ (elimCon Δ) Aσ) (▹ᴹ (elimCon Γ) (elimTy A)) (elimTm f)
+                       (⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ))))
+
+  app⁻[]TmH {Γ = Γ} {Δ = Δ} w {A = A} {B = B} F σ {F'} e pF =
+    let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
+        ΔA = ▹ᴹ (elimCon Δ) Aσ
+        ΓA = ▹ᴹ (elimCon Γ) (elimTy A)
+        wk = ⁺ᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ)
+    in
+    patht ΔA (app⁻[]Tm {w = w} F σ e pF)
+          ([]Tmᴹ ΔA ΓA (app⁻ᴹ (elimCon Γ) (elimTy A) (elimTy B) (elimTm F)) wk)
+          (app⁻ᴹ (elimCon Δ) Aσ ([]Tyᴹ ΔA ΓA (elimTy B) wk) (elimTm F'))
 
   Σ[]TyH {Γ = Γ} {Δ = Δ} w A B σ =
     let Aσ = []Tyᴹ (elimCon Δ) (elimCon Γ) (elimTy A) (elimSubst σ) in

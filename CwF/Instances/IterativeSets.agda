@@ -17,6 +17,7 @@ open import Cubical.Categories.Category
 open import CwF.Base
 open import CwF.Sigma
 open import CwF.Pi
+open import CwF.PiWithoutEta
 open import CwF.Eq
 open import CwF.Id
 open import CwF.EqToId
@@ -181,3 +182,4 @@ V-Model fs .Model.str Bool-type _ = V-Bool-Structure
 V-Model fs .Model.str Nat-type  _ = V-Nat-Structure
 V-Model fs .Model.str Eq-types  _ = V-Eq-Structure
 V-Model fs .Model.str Id-types  _ = V-Id-Structure
+V-Model fs .Model.str Π-types-without-η _ = Π→ΠWithoutEta VCwF V-Π-Structure

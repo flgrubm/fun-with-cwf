@@ -22,6 +22,7 @@ open import Cubical.Categories.Functor
 
 open import CwF.Base
 open import CwF.Pi
+open import CwF.PiWithoutEta
 open import CwF.Sigma
 open import CwF.Empty
 open import CwF.Unit
@@ -33,6 +34,7 @@ open import CwF.Models
 open import CwF.StrictMorphism.Base
 open import CwF.StrictMorphism.Models
 open import CwF.StrictMorphism.Pi
+open import CwF.StrictMorphism.PiWithoutEta
 open import CwF.StrictMorphism.Sigma
 open import CwF.StrictMorphism.Empty
 open import CwF.StrictMorphism.Unit
@@ -60,6 +62,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
     module MN (w : has Nat-type) = Nat-Structure (str Nat-type w)
     module ME (w : has Eq-types) = Eq-Structure (str Eq-types w)
     module MI (w : has Id-types) = Id-Structure (str Id-types w)
+    module MP (w : has Π-types-without-η) = ΠWithoutEta-Structure (str Π-types-without-η w)
 
   private
     -- uniqueness of equality proofs in the form of the syntax
@@ -85,6 +88,20 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
              (eM : MΠ.ΠTy w AM BM M.[ σM ]Ty ≡ MΠ.ΠTy w (AM M.[ σM ]Ty) (BM M.[ σM M.⁺ ]Ty))
            → PathP (λ i → M.Tm D (eM i)) (MΠ.lam w fM M.[ σM ]Tm) (MΠ.lam w (fM M.[ σM M.⁺ ]Tm))
     lam[]M w G D AM BM fM σM eM = M.≡Tm→PathP (MΠ.lam[]Tm w fM σM) eM
+
+    lam⁻[]M : (w : has Π-types-without-η) (G D : C.ob) (AM : M.Ty G) (BM : M.Ty (G M.▹ AM))
+              (fM : M.Tm (G M.▹ AM) BM) (σM : C [ D , G ])
+              (eM : MP.ΠTy w AM BM M.[ σM ]Ty ≡ MP.ΠTy w (AM M.[ σM ]Ty) (BM M.[ σM M.⁺ ]Ty))
+            → PathP (λ i → M.Tm D (eM i)) (MP.lam w fM M.[ σM ]Tm) (MP.lam w (fM M.[ σM M.⁺ ]Tm))
+    lam⁻[]M w G D AM BM fM σM eM = M.≡Tm→PathP (MP.lam[]Tm w fM σM) eM
+
+    app⁻[]M : (w : has Π-types-without-η) (G D : C.ob) (AM : M.Ty G) (BM : M.Ty (G M.▹ AM))
+              (FM : M.Tm G (MP.ΠTy w AM BM)) (σM : C [ D , G ])
+              (F'M : M.Tm D (MP.ΠTy w (AM M.[ σM ]Ty) (BM M.[ σM M.⁺ ]Ty)))
+              (eM : MP.ΠTy w AM BM M.[ σM ]Ty ≡ MP.ΠTy w (AM M.[ σM ]Ty) (BM M.[ σM M.⁺ ]Ty))
+              (pM : PathP (λ i → M.Tm D (eM i)) (FM M.[ σM ]Tm) F'M)
+            → MP.app w FM M.[ σM M.⁺ ]Tm ≡ MP.app w F'M
+    app⁻[]M w G D AM BM FM σM F'M eM pM = MP.app[]Tm w FM σM (eM , pM)
 
     pair[]M : (w : has Σ-types) (G D : C.ob) (AM : M.Ty G) (BM : M.Ty (G M.▹ AM)) (aM : M.Tm G AM)
               (bM : M.Tm G (BM M.[ M.⟨ aM ⟩ ]Ty)) (σM : C [ D , G ])
@@ -158,6 +175,19 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
              → PathP (λ i → M.Tm ⟦ Δ ▹ A [ σ ]Ty ⟧Con ⟦ e i ⟧Ty) ⟦ q [ σ ⁺ ]Tm ⟧Tm ⟦ q ⟧Tm
     ⟦Π[]Ty⟧ : (w : has Π-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
             → ⟦ ΠTy w A B [ σ ]Ty ⟧Ty ≡ ⟦ ΠTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty) ⟧Ty
+    ⟦Π⁻[]Ty⟧ : (w : has Π-types-without-η) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+             → ⟦ Π⁻Ty w A B [ σ ]Ty ⟧Ty ≡ ⟦ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty) ⟧Ty
+    ⟦lam⁻[]Tm⟧ : (w : has Π-types-without-η) {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B)
+                 (σ : Subst Δ Γ)
+                 (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+               → PathP (λ i → M.Tm ⟦ Δ ⟧Con ⟦ e i ⟧Ty)
+                       ⟦ lam⁻ f [ σ ]Tm ⟧Tm ⟦ lam⁻ (f [ σ ⁺ ]Tm) ⟧Tm
+    ⟦app⁻[]Tm⟧ : (w : has Π-types-without-η) {A : Ty Γ} {B : Ty (Γ ▹ A)}
+                 (F : Tm Γ (Π⁻Ty w A B)) (σ : Subst Δ Γ)
+                 {F' : Tm Δ (Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
+                 (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+                 (pF : PathP (λ i → Tm Δ (e i)) (F [ σ ]Tm) F')
+               → ⟦ app⁻ F [ σ ⁺ ]Tm ⟧Tm ≡ ⟦ app⁻ F' ⟧Tm
     ⟦Id[]Ty⟧ : (w : has Id-types) (A : Ty Γ) (a b : Tm Γ A) (σ : Subst Δ Γ)
              → ⟦ IdTy w A a b [ σ ]Ty ⟧Ty ≡ ⟦ IdTy w (A [ σ ]Ty) (a [ σ ]Tm) (b [ σ ]Tm) ⟧Ty
     ⟦qId⟧ : (w : has Id-types) {A : Ty Γ} (a : Tm Γ A) (σ : Subst Δ Γ)
@@ -292,6 +322,8 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦ Eq[]Ty w A a b σ i ⟧Ty    = ⟦Eq[]Ty⟧ w A a b σ i
   ⟦ ΠTy w A B ⟧Ty               = MΠ.ΠTy w ⟦ A ⟧Ty ⟦ B ⟧Ty
   ⟦ Π[]Ty w A B σ i ⟧Ty         = ⟦Π[]Ty⟧ w A B σ i
+  ⟦ Π⁻Ty w A B ⟧Ty              = MP.ΠTy w ⟦ A ⟧Ty ⟦ B ⟧Ty
+  ⟦ Π⁻[]Ty w A B σ i ⟧Ty        = ⟦Π⁻[]Ty⟧ w A B σ i
 
   -- | Terms
 
@@ -336,6 +368,11 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦ Πβ {w = w} f i ⟧Tm                = MΠ.Πβ w ⟦ f ⟧Tm i
   ⟦ Πη {w = w} F i ⟧Tm                = MΠ.Πη w ⟦ F ⟧Tm i
   ⟦ lam[]Tm {w = w} f σ e i ⟧Tm       = ⟦lam[]Tm⟧ w f σ e i
+  ⟦ lam⁻ {w = w} f ⟧Tm                = MP.lam w ⟦ f ⟧Tm
+  ⟦ app⁻ {w = w} F ⟧Tm                = MP.app w ⟦ F ⟧Tm
+  ⟦ Π⁻β {w = w} f i ⟧Tm               = MP.Πβ w ⟦ f ⟧Tm i
+  ⟦ lam⁻[]Tm {w = w} f σ e i ⟧Tm      = ⟦lam⁻[]Tm⟧ w f σ e i
+  ⟦ app⁻[]Tm {w = w} F σ e pF i ⟧Tm   = ⟦app⁻[]Tm⟧ w F σ e pF i
   ⟦ pair {w = w} a b ⟧Tm              = MΣ.pair w ⟦ a ⟧Tm ⟦ b ⟧Tm
   ⟦ π₁ {w = w} t ⟧Tm                  = MΣ.π₁ w ⟦ t ⟧Tm
   ⟦ π₂ {w = w} t ⟧Tm                  = MΣ.π₂ w ⟦ t ⟧Tm
@@ -375,6 +412,12 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦Π[]Ty⟧ {Γ} {Δ} w A B σ    = MΠ.Π[]Ty w {Γ = ⟦ Γ ⟧Con} {Δ = ⟦ Δ ⟧Con} ⟦ A ⟧Ty ⟦ B ⟧Ty ⟦ σ ⟧Subst
   ⟦lam[]Tm⟧ {Γ} {Δ} w {A} {B} f σ e =
     lam[]M w ⟦ Γ ⟧Con ⟦ Δ ⟧Con ⟦ A ⟧Ty ⟦ B ⟧Ty ⟦ f ⟧Tm ⟦ σ ⟧Subst (λ i → ⟦ e i ⟧Ty)
+  ⟦Π⁻[]Ty⟧ {Γ} {Δ} w A B σ   = MP.Π[]Ty w {Γ = ⟦ Γ ⟧Con} {Δ = ⟦ Δ ⟧Con} ⟦ A ⟧Ty ⟦ B ⟧Ty ⟦ σ ⟧Subst
+  ⟦lam⁻[]Tm⟧ {Γ} {Δ} w {A} {B} f σ e =
+    lam⁻[]M w ⟦ Γ ⟧Con ⟦ Δ ⟧Con ⟦ A ⟧Ty ⟦ B ⟧Ty ⟦ f ⟧Tm ⟦ σ ⟧Subst (λ i → ⟦ e i ⟧Ty)
+  ⟦app⁻[]Tm⟧ {Γ} {Δ} w {A} {B} F σ {F'} e pF =
+    app⁻[]M w ⟦ Γ ⟧Con ⟦ Δ ⟧Con ⟦ A ⟧Ty ⟦ B ⟧Ty ⟦ F ⟧Tm ⟦ σ ⟧Subst ⟦ F' ⟧Tm
+            (λ i → ⟦ e i ⟧Ty) (λ i → ⟦ pF i ⟧Tm)
   ⟦Eq[]Ty⟧ {Γ} {Δ} w A a b σ =
     ME.Eq[]Ty w {Γ = ⟦ Γ ⟧Con} {Δ = ⟦ Δ ⟧Con} ⟦ A ⟧Ty ⟦ a ⟧Tm ⟦ b ⟧Tm ⟦ σ ⟧Subst
   ⟦Id[]Ty⟧ {Γ} {Δ} w A a b σ =
@@ -433,6 +476,14 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-Π w .Π-Morphism.preservesΠTy A B pB        = cong (MΠ.ΠTy w ⟦ A ⟧Ty) pB
   ⟦⟧-Π w .Π-Morphism.preserves-lam {A = A} f pB pf =
     cong (MΠ.ΠTy w ⟦ A ⟧Ty) pB , (λ i → MΠ.lam w (pf i))
+
+  ⟦⟧-Π⁻ : (w : has Π-types-without-η)
+        → ΠWithoutEta-Morphism ⟦⟧-morphism (SynΠ⁻ w) (str Π-types-without-η w)
+  ⟦⟧-Π⁻ w .ΠWithoutEta-Morphism.preservesΠTy A B pB = cong (MP.ΠTy w ⟦ A ⟧Ty) pB
+  ⟦⟧-Π⁻ w .ΠWithoutEta-Morphism.preserves-lam {A = A} f pB pf =
+    cong (MP.ΠTy w ⟦ A ⟧Ty) pB , (λ i → MP.lam w (pf i))
+  ⟦⟧-Π⁻ w .ΠWithoutEta-Morphism.preserves-app {A = A} t pB pt i =
+    MP.app w (M.≡Tm→PathP pt (cong (MP.ΠTy w ⟦ A ⟧Ty) pB) i)
 
   ⟦⟧-Σ : (w : has Σ-types) → Σ-Morphism ⟦⟧-morphism (SynΣ w) (str Σ-types w)
   ⟦⟧-Σ w .Σ-Morphism.preservesΣTy A B pB = cong (MΣ.ΣTy w ⟦ A ⟧Ty) pB
@@ -544,3 +595,4 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
   ⟦⟧-model .Model-Morphism.mor Nat-type  = ⟦⟧-Nat
   ⟦⟧-model .Model-Morphism.mor Eq-types  = ⟦⟧-Eq
   ⟦⟧-model .Model-Morphism.mor Id-types  = ⟦⟧-Id
+  ⟦⟧-model .Model-Morphism.mor Π-types-without-η = ⟦⟧-Π⁻

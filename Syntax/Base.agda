@@ -101,6 +101,10 @@ data Ty where
   ΠTy   : has Π-types → (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
   Π[]Ty : (w : has Π-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
         → ΠTy w A B [ σ ]Ty ≡ ΠTy w (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
+  -- Π-types without η
+  Π⁻Ty   : has Π-types-without-η → (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
+  Π⁻[]Ty : (w : has Π-types-without-η) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
+         → Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty') (B [ σ ⁺ ]Ty)
   -- Σ-types
   ΣTy   : has Σ-types → (A : Ty Γ) (B : Ty (Γ ▹ A)) → Ty Γ
   Σ[]Ty : (w : has Σ-types) (A : Ty Γ) (B : Ty (Γ ▹ A)) (σ : Subst Δ Γ)
@@ -185,6 +189,23 @@ data Tm where
   lam[]Tm : {w : has Π-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (σ : Subst Δ Γ)
             (e : ΠTy w A B [ σ ]Ty ≡ ΠTy w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
           → PathP (λ i → Tm Δ (e i)) (lam f [ σ ]Tm) (lam (f [ σ ⁺ ]Tm))
+  -- Π-types without η: the substitution law for app⁻ is a constructor, as it
+  -- does not follow from the one for lam⁻
+  lam⁻ : {w : has Π-types-without-η} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B)
+       → Tm Γ (Π⁻Ty w A B)
+  app⁻ : {w : has Π-types-without-η} {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (Π⁻Ty w A B))
+       → Tm (Γ ▹ A) B
+  Π⁻β  : {w : has Π-types-without-η} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B)
+       → app⁻ (lam⁻ {w = w} f) ≡ f
+  lam⁻[]Tm : {w : has Π-types-without-η} {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B)
+             (σ : Subst Δ Γ)
+             (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+           → PathP (λ i → Tm Δ (e i)) (lam⁻ f [ σ ]Tm) (lam⁻ (f [ σ ⁺ ]Tm))
+  app⁻[]Tm : {w : has Π-types-without-η} {A : Ty Γ} {B : Ty (Γ ▹ A)} (F : Tm Γ (Π⁻Ty w A B))
+             (σ : Subst Δ Γ) {F' : Tm Δ (Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))}
+             (e : Π⁻Ty w A B [ σ ]Ty ≡ Π⁻Ty w (A [ σ ]Ty) (B [ σ ⁺ ]Ty))
+             (pF : PathP (λ i → Tm Δ (e i)) (F [ σ ]Tm) F')
+           → app⁻ F [ σ ⁺ ]Tm ≡ app⁻ F'
   -- Σ-types
   pair : {w : has Σ-types} {A : Ty Γ} {B : Ty (Γ ▹ A)} (a : Tm Γ A) (b : Tm Γ (B [ ⟨ a ⟩ ]Ty))
        → Tm Γ (ΣTy w A B)

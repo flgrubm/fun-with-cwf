@@ -16,6 +16,7 @@ open import Cubical.Data.Sigma
 
 open import CwF.Base
 open import CwF.Pi
+open import CwF.PiWithoutEta
 open import CwF.Sigma
 open import CwF.Empty
 open import CwF.Unit
@@ -26,6 +27,7 @@ open import CwF.Id
 open import CwF.Models
 open import CwF.StrictMorphism.Base
 open import CwF.StrictMorphism.Pi
+open import CwF.StrictMorphism.PiWithoutEta
 open import CwF.StrictMorphism.Sigma
 open import CwF.StrictMorphism.Empty
 open import CwF.StrictMorphism.Unit
@@ -304,6 +306,32 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
         in ∙refl (λ e → F.tmMorph (app t) M.≡Tm[ e ] MΠ.app tM)
                  ((Bᴾ' , uᴾ) M.▷Tm M.≡→≡Tm (sym (MΠ.Πβ u) ∙ cong MΠ.app l))
 
+  -- | Π-types without η
+
+  module _ (w : has Π-types-without-η) where
+
+    private
+      module MP = ΠWithoutEta-Structure (str Π-types-without-η w)
+      module FP = ΠWithoutEta-Morphism (mor Π-types-without-η w)
+
+    opaque
+      Π⁻R : (A : Ty Γ) (B : Ty (Γ ▹ A)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G) (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM)
+            (BM : M.Ty (G M.▹ AM)) → TyR (▹R Γᴾ Aᴾ) B BM → TyR Γᴾ (Π⁻Ty w A B) (MP.ΠTy AM BM)
+      Π⁻R A B = J> J> λ BM Bᴾ → FP.preservesΠTy A B (unTy Bᴾ)
+
+      lam⁻R : {A : Ty Γ} {B : Ty (Γ ▹ A)} (f : Tm (Γ ▹ A) B) (G : C.ob) (Γᴾ : F₀ Γ ≡ G)
+              (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM) {BM : M.Ty (G M.▹ AM)} (fM : M.Tm (G M.▹ AM) BM)
+            → TmR (▹R Γᴾ Aᴾ) f fM → TmR Γᴾ (lam⁻ {w = w} f) (MP.lam fM)
+      lam⁻R f = J> J> λ fM fᴾ → FP.preserves-lam f (unTm fᴾ .fst) (unTm fᴾ .snd)
+
+      -- here app is preserved by assumption
+      app⁻R : {A : Ty Γ} {B : Ty (Γ ▹ A)} (t : Tm Γ (Π⁻Ty w A B)) (G : C.ob) (Γᴾ : F₀ Γ ≡ G)
+              (AM : M.Ty G) (Aᴾ : TyR Γᴾ A AM) (BM : M.Ty (G M.▹ AM)) → TyR (▹R Γᴾ Aᴾ) B BM
+            → (tM : M.Tm G (MP.ΠTy AM BM)) → TmR Γᴾ t tM → TmR (▹R Γᴾ Aᴾ) (app⁻ t) (MP.app tM)
+      app⁻R t = J> J> λ BM Bᴾ tM tᴾ →
+        ∙refl (λ e → F.tmMorph (app⁻ t) M.≡Tm[ e ] MP.app tM)
+              (unTy Bᴾ , FP.preserves-app t (unTy Bᴾ) tᴾ)
+
   -- | Σ-types
 
   module _ (w : has Σ-types) where
@@ -518,6 +546,9 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
   methods .Methods.Πᴹ Γᴾ w {A} Aᴾ {B} Bᴾ          = ΠR w A B _ Γᴾ _ Aᴾ _ Bᴾ
   methods .Methods.lamᴹ Γᴾ {w} Aᴾ {f = f} fᴾ      = lamR w f _ Γᴾ _ Aᴾ _ fᴾ
   methods .Methods.appᴹ Γᴾ {w} Aᴾ Bᴾ {t} tᴾ       = appR w t _ Γᴾ _ Aᴾ _ Bᴾ _ tᴾ
+  methods .Methods.Π⁻ᴹ Γᴾ w {A} Aᴾ {B} Bᴾ         = Π⁻R w A B _ Γᴾ _ Aᴾ _ Bᴾ
+  methods .Methods.lam⁻ᴹ Γᴾ {w} Aᴾ {f = f} fᴾ     = lam⁻R w f _ Γᴾ _ Aᴾ _ fᴾ
+  methods .Methods.app⁻ᴹ Γᴾ {w} Aᴾ Bᴾ {t} tᴾ      = app⁻R w t _ Γᴾ _ Aᴾ _ Bᴾ _ tᴾ
   methods .Methods.Σᴹ Γᴾ w {A} Aᴾ {B} Bᴾ          = ΣR w A B _ Γᴾ _ Aᴾ _ Bᴾ
   methods .Methods.pairᴹ Γᴾ {w} Aᴾ Bᴾ {a} aᴾ {b} bᴾ = pairR w a b _ Γᴾ _ Aᴾ _ Bᴾ _ aᴾ _ bᴾ
   methods .Methods.π₁ᴹ Γᴾ {w} Aᴾ Bᴾ {t} tᴾ        = πR w t _ Γᴾ _ Aᴾ _ Bᴾ _ tᴾ .fst

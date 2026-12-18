@@ -10,9 +10,9 @@
 -- everything by refl, except that the laws for the eliminators are stated
 -- over paths of contexts that are here only equal to refl.
 --
-open import CwF.Models using (TypeTheory)
+open import CwF.Models using (TypeFormers)
 
-module Syntax.Recursor (t : TypeTheory) where
+module Syntax.Recursor (fs : TypeFormers) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.GroupoidLaws using (rUnit; lUnit)
@@ -40,12 +40,12 @@ open import CwF.StrictMorphism.Bool
 open import CwF.StrictMorphism.Nat
 open import CwF.StrictMorphism.Eq
 open import CwF.StrictMorphism.Id
-open import CwF.Instances.Syn t
+open import CwF.Instances.Syn fs
 
-open import Syntax.Base t
+open import Syntax.Base fs
 
 -- The interpretation of the syntax in a model N
-module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm) where
+module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C fs ℓTy ℓTm) where
 
   open Model N renaming (cwf to M)
 
@@ -534,7 +534,7 @@ module _ {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Mod
 
   -- | The interpretation, as a morphism of models
 
-  ⟦⟧-model : Model-Morphism t Syn N
+  ⟦⟧-model : Model-Morphism fs Syn N
   ⟦⟧-model .Model-Morphism.cwfMor        = ⟦⟧-morphism
   ⟦⟧-model .Model-Morphism.mor Π-types   = ⟦⟧-Π
   ⟦⟧-model .Model-Morphism.mor Σ-types   = ⟦⟧-Σ

@@ -1,9 +1,9 @@
 -- | The syntactic model
 --
--- This import has to come first as the module is parameterized by a TypeTheory
-open import CwF.Models using (TypeTheory)
+-- This import has to come first as the module is parameterized by some TypeFormers
+open import CwF.Models using (TypeFormers)
 
-module CwF.Instances.Syn (t : TypeTheory) where
+module CwF.Instances.Syn (fs : TypeFormers) where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -24,7 +24,7 @@ open import CwF.Eq
 open import CwF.Id
 open import CwF.Models
 
-open import Syntax.Base t
+open import Syntax.Base fs
 
 -- The category of contexts and substitutions
 SynCat : Category ℓ-zero ℓ-zero
@@ -233,7 +233,7 @@ SynId w .Id-Structure.Id-elim[]Tm a P d σ (ed , pd) = Id-elim[]Tm a P d σ ed p
 
 -- The syntactic model
 
-Syn : Model SynCat t ℓ-zero ℓ-zero
+Syn : Model SynCat fs ℓ-zero ℓ-zero
 Syn .Model.cwf           = SynCwF
 Syn .Model.str Π-types   = SynΠ
 Syn .Model.str Σ-types   = SynΣ

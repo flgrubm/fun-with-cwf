@@ -171,13 +171,13 @@ V-Nat-Structure .Nat-Structure.Nat-elim[]Tm A Az As σ pz ps =
   funExt (V-Nat-elim[] A Az As σ (≡Tm→≡ pz) (≡Tm→≡ ps))
 
 -- Now package everything up
-V-Model : (t : TypeTheory) → Model (VCat ℓ) t (ℓ-suc ℓ) ℓ
-V-Model t .Model.cwf             = VCwF
-V-Model t .Model.str Π-types   _ = V-Π-Structure
-V-Model t .Model.str Σ-types   _ = V-Σ-Structure
-V-Model t .Model.str ⊥-type    _ = V-⊥-Structure
-V-Model t .Model.str Unit-type _ = V-Unit-Structure
-V-Model t .Model.str Bool-type _ = V-Bool-Structure
-V-Model t .Model.str Nat-type  _ = V-Nat-Structure
-V-Model t .Model.str Eq-types  _ = V-Eq-Structure
-V-Model t .Model.str Id-types  _ = V-Id-Structure
+V-Model : (fs : TypeFormers) → Model (VCat ℓ) fs (ℓ-suc ℓ) ℓ
+V-Model fs .Model.cwf             = VCwF
+V-Model fs .Model.str Π-types   _ = V-Π-Structure
+V-Model fs .Model.str Σ-types   _ = V-Σ-Structure
+V-Model fs .Model.str ⊥-type    _ = V-⊥-Structure
+V-Model fs .Model.str Unit-type _ = V-Unit-Structure
+V-Model fs .Model.str Bool-type _ = V-Bool-Structure
+V-Model fs .Model.str Nat-type  _ = V-Nat-Structure
+V-Model fs .Model.str Eq-types  _ = V-Eq-Structure
+V-Model fs .Model.str Id-types  _ = V-Id-Structure

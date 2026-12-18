@@ -6,7 +6,7 @@ open import Agda.Primitive using (_⊔_)
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
-
+open import Cubical.Foundations.Powerset using (_∈_)
 open import Cubical.Categories.Category
 
 open import CwF.Base
@@ -50,7 +50,7 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'}
 
 module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
-  record Model-Morphism (t : TypeTheory) (M : Model C t ℓTy ℓTm) (N : Model D t ℓTy' ℓTm')
+  record Model-Morphism (fs : TypeFormers) (M : Model C fs ℓTy ℓTm) (N : Model D fs ℓTy' ℓTm')
          : Type (ℓOb ⊔ ℓHom ⊔ ℓOb' ⊔ ℓHom' ⊔ ℓTy ⊔ ℓTm ⊔ ℓTy' ⊔ ℓTm') where
 
     no-eta-equality
@@ -61,12 +61,12 @@ module _ {C : Category ℓOb ℓHom} {D : Category ℓOb' ℓHom'} where
 
     field
       cwfMor : CwFMorphism C D M.cwf N.cwf
-      mor    : (f : TypeFormer) (w : Has t f) → Morphism f cwfMor (M.str f w) (N.str f w)
+      mor    : (f : TypeFormer) (w : f ∈ fs) → Morphism f cwfMor (M.str f w) (N.str f w)
 
   open Model-Morphism
 
   -- Two of them are equal as soon as their morphisms of CwFs are
-  Model-Morphism≡ : {t : TypeTheory} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
+  Model-Morphism≡ : {t : TypeFormers} {M : Model C t ℓTy ℓTm} {N : Model D t ℓTy' ℓTm'}
                     {F G : Model-Morphism t M N}
                   → F .cwfMor ≡ G .cwfMor
                   → F ≡ G

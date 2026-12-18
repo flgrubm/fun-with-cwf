@@ -1,7 +1,7 @@
 -- The syntactic model is initial
-open import CwF.Models using (TypeTheory)
+open import CwF.Models using (TypeFormers)
 
-module Syntax.Initial (t : TypeTheory) where
+module Syntax.Initial (fs : TypeFormers) where
 
 open import Agda.Primitive using (_⊔_)
 
@@ -34,16 +34,16 @@ open import CwF.StrictMorphism.Nat
 open import CwF.StrictMorphism.Eq
 open import CwF.StrictMorphism.Id
 open import CwF.StrictMorphism.Models
-open import CwF.Instances.Syn t
+open import CwF.Instances.Syn fs
 
-open import Syntax.Base t
-open import Syntax.Recursor t
-open import Syntax.ElimProp t
+open import Syntax.Base fs
+open import Syntax.Recursor fs
+open import Syntax.ElimProp fs
 
 -- | Every morphism out of the syntax is the interpretation
 
-module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
-                  (K : Model-Morphism t Syn N) where
+module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
+                  (N : Model C fs ℓTy ℓTm) (K : Model-Morphism fs Syn N) where
 
   open Model N renaming (cwf to M)
   open Model-Morphism K renaming (cwfMor to F)
@@ -558,7 +558,8 @@ module Uniqueness {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
 
 -- | The syntax is the initial model: the space of model morphisms from Syn to N is contractible
 
-Syn-initial : {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom} (N : Model C t ℓTy ℓTm)
-            → isContr (Model-Morphism t Syn N)
+Syn-initial : {ℓOb ℓHom ℓTy ℓTm : Level} {C : Category ℓOb ℓHom}
+              (N : Model C fs ℓTy ℓTm)
+            → isContr (Model-Morphism fs Syn N)
 Syn-initial N .fst   = ⟦⟧-model N
 Syn-initial N .snd K = Model-Morphism≡ (sym (Uniqueness.unique N K))

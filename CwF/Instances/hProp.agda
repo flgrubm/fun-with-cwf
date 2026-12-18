@@ -82,9 +82,9 @@ hProp-Nat-Structure .Nat-Structure.Nat-elim[]Tm A _ _ σ _ _ =
 
 -- | The model, for any theory
 
-hProp-Model : (t : TypeTheory) → Model (hPropCat ℓ) t (ℓ-suc ℓ) ℓ
-hProp-Model t .Model.cwf = hPropCwF
-hProp-Model {ℓ} t .Model.str f _ = str f
+hProp-Model : (fs : TypeFormers) → Model (hPropCat ℓ) fs (ℓ-suc ℓ) ℓ
+hProp-Model fs .Model.cwf = hPropCwF
+hProp-Model {ℓ} fs .Model.str f _ = str f
   where
     SU = hProp-SetUniverse ℓ
     U  = hasUnit-hProp ℓ

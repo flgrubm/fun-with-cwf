@@ -18,9 +18,9 @@
 --
 -- Only the interpretation of the syntax (Syntax.Recursor) is needed, not
 -- its uniqueness.
-open import CwF.Models using (TypeTheory; TypeFormer)
+open import CwF.Models using (TypeFormer; TypeFormers)
 
-module Independence.Smith (t : TypeTheory) where
+module Independence.Smith (fs : TypeFormers) where
 
 open import Cubical.Foundations.Prelude
 
@@ -34,8 +34,8 @@ open import Cubical.Data.IterativeSets.Base using (El⁰; isSetV⁰)
 open import CwF.Instances.hProp
 open import CwF.Instances.IterativeSets
 
-open import Syntax.Base t
-open import Syntax.Recursor t
+open import Syntax.Base fs
+open import Syntax.Recursor fs
 
 open TypeFormer
 
@@ -49,7 +49,7 @@ module _ {A : Ty ε} (a b : Tm ε A) (w⊥ : has ⊥-type) where
     ¬distinct : Tm (ε ▹ IdTy wI A a b) (⊥Ty w⊥) → ⊥
     ¬distinct c =
       ⟦_⟧Tm M c (tt* , ⟦_⟧Ty M A tt* .snd _ _) .lower
-      where M = hProp-Model {ℓ-zero} t
+      where M = hProp-Model {ℓ-zero} fs
 
     -- also not as a function into the empty type
     ¬distinct-Π : (wΠ : has Π-types) → Tm ε (ΠTy wΠ (IdTy wI A a b) (⊥Ty w⊥)) → ⊥
@@ -61,7 +61,7 @@ module _ {A : Ty ε} (a b : Tm ε A) (w⊥ : has ⊥-type) where
     ¬distinct-Eq : Tm (ε ▹ EqTy wE A a b) (⊥Ty w⊥) → ⊥
     ¬distinct-Eq c =
       ⟦_⟧Tm M c (tt* , ⟦_⟧Ty M A tt* .snd _ _) .lower
-      where M = hProp-Model {ℓ-zero} t
+      where M = hProp-Model {ℓ-zero} fs
 
     ¬distinct-Eq-Π : (wΠ : has Π-types) → Tm ε (ΠTy wΠ (EqTy wE A a b) (⊥Ty w⊥)) → ⊥
     ¬distinct-Eq-Π wΠ f = ¬distinct-Eq (app f)
@@ -97,7 +97,7 @@ module _ (wB : has Bool-type) where
 
     -- true = false is not provable
     ¬true≡false : Tm ε true≡false → ⊥
-    ¬true≡false a = true≢false (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} t) a tt*))
+    ¬true≡false a = true≢false (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} fs) a tt*))
 
   -- | Equality types
 
@@ -115,7 +115,7 @@ module _ (wB : has Bool-type) where
     ¬true≢false-Eq-Π w⊥ = ¬distinct-Eq-Π tr fa w⊥ wE
 
     ¬true≡false-Eq : Tm ε true≡false → ⊥
-    ¬true≡false-Eq a = true≢false (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} t) a tt*))
+    ¬true≡false-Eq a = true≢false (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} fs) a tt*))
 
 -- | Zero and one (Peano's fourth axiom)
 --
@@ -139,11 +139,11 @@ module _ (wN : has Nat-type) where
 
     private
       -- one is interpreted by 1 in iterative sets
-      ⟦one⟧ : ⟦_⟧Tm (V-Model {ℓ-zero} t) one tt* ≡ lift 1
+      ⟦one⟧ : ⟦_⟧Tm (V-Model {ℓ-zero} fs) one tt* ≡ lift 1
       ⟦one⟧ =
-        sym (subst (λ c → PathP (λ i → El⁰ (c i)) (lift 1) (⟦_⟧Tm (V-Model t) one tt*))
-                   (isSetV⁰ _ _ (λ i → ⟦_⟧Ty (V-Model t) (e i) tt*) refl)
-                   (λ i → ⟦_⟧Tm (V-Model t) (h i) tt*))
+        sym (subst (λ c → PathP (λ i → El⁰ (c i)) (lift 1) (⟦_⟧Tm (V-Model fs) one tt*))
+                   (isSetV⁰ _ _ (λ i → ⟦_⟧Ty (V-Model fs) (e i) tt*) refl)
+                   (λ i → ⟦_⟧Tm (V-Model fs) (h i) tt*))
 
     -- | Identity types
 
@@ -164,7 +164,7 @@ module _ (wN : has Nat-type) where
 
       -- zero = one is not provable
       ¬zero≡one : Tm ε zero≡one → ⊥
-      ¬zero≡one a = znots (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} t) a tt* ∙ ⟦one⟧))
+      ¬zero≡one a = znots (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} fs) a tt* ∙ ⟦one⟧))
 
     -- | Equality types
 
@@ -182,7 +182,7 @@ module _ (wN : has Nat-type) where
       ¬zero≢one-Eq-Π w⊥ = ¬distinct-Eq-Π zero' one w⊥ wE
 
       ¬zero≡one-Eq : Tm ε zero≡one → ⊥
-      ¬zero≡one-Eq a = znots (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} t) a tt* ∙ ⟦one⟧))
+      ¬zero≡one-Eq a = znots (cong lower (⟦_⟧Tm (V-Model {ℓ-zero} fs) a tt* ∙ ⟦one⟧))
 
   -- There is such a term
   one-exists : Σ[ one ∈ Tm ε NTy ] Σ[ e ∈ NTy [ p ]Ty [ ⟨ zero' ⟩ ]Ty ≡ NTy ]

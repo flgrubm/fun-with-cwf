@@ -1,7 +1,9 @@
 -- The syntax of type theory, as a QIIT for the theory t
-open import CwF.Models using (TypeTheory; Has; TypeFormer)
+open import CwF.Models using (TypeFormer ; TypeFormers)
 
-module Syntax.Base (t : TypeTheory) where
+module Syntax.Base (fs : TypeFormers) where
+
+open import Cubical.Foundations.Powerset using (_∈_)
 
 open import Cubical.Foundations.Prelude
 
@@ -9,7 +11,7 @@ open TypeFormer
 
 -- The theory has the type former f
 has : TypeFormer → Type
-has = Has t
+has f = f ∈ fs
 
 infixl 30 _▹_
 infixr 9  _∘_

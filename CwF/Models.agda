@@ -21,13 +21,9 @@ open import CwF.Eq
 data TypeFormer : Type where
   Π-types Σ-types ⊥-type Unit-type Bool-type Nat-type Eq-types Id-types : TypeFormer
 
--- A type theory is a collection of type formers
-TypeTheory : Type₁
-TypeTheory = ℙ TypeFormer
-
--- The type theory t has the type former f
-Has : TypeTheory → TypeFormer → Type
-Has t f = f ∈ t
+-- A collection of type formers
+TypeFormers : Type₁
+TypeFormers = ℙ TypeFormer
 
 -- | Models
 
@@ -47,18 +43,18 @@ Structure Nat-type  = Nat-Structure
 Structure Eq-types  = Eq-Structure
 Structure Id-types  = Id-Structure
 
--- A model of t over the category C: a CwF with the type formers of t
-record Model (C : Category ℓOb ℓHom) (t : TypeTheory) (ℓTy ℓTm : Level)
+-- A model over the category C: a CwF with the type formers of fs
+record Model (C : Category ℓOb ℓHom) (fs : TypeFormers) (ℓTy ℓTm : Level)
        : Type (ℓ-suc (ℓ-max (ℓ-max ℓOb ℓHom) (ℓ-max ℓTy ℓTm))) where
 
   no-eta-equality
 
   field
     cwf : Algebraic.CwF C ℓTy ℓTm
-    str : (f : TypeFormer) → Has t f → Structure f cwf
+    str : (f : TypeFormer) → f ∈ fs → Structure f cwf
 
 -- A model of a theory is a model of every theory with fewer type formers
-reduce : {C : Category ℓOb ℓHom} {t t' : TypeTheory}
+reduce : {C : Category ℓOb ℓHom} {t t' : TypeFormers}
        → t ⊆ t' → Model C t' ℓTy ℓTm → Model C t ℓTy ℓTm
 reduce i M .Model.cwf     = M .Model.cwf
 reduce i M .Model.str f w = M .Model.str f (i f w)
